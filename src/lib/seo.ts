@@ -9,11 +9,11 @@ export const SITE_URL =
 
 export const BRAND_NAME = "Journeys by Jibu Thomas";
 export const FOUNDER_NAME = "Jibu Thomas";
-export const FOUNDER_TITLE = "Founder & Bespoke Travel Designer";
+export const FOUNDER_TITLE = "Founder & Tour Designer";
 
 export const BUSINESS_INFO = {
   name: BRAND_NAME,
-  legalName: "Journeys by Jibu Thomas Destination Management Atelier",
+  legalName: "Journeys by Jibu Thomas Tour Operator & Destination Management",
   alternateName: "Journeys by Jibu",
   url: SITE_URL,
   logo: `${SITE_URL}/images/logo.webp`,
@@ -26,7 +26,7 @@ export const BUSINESS_INFO = {
     name: FOUNDER_NAME,
     jobTitle: FOUNDER_TITLE,
     description:
-      "Destination designer and Kerala travel architect with over two decades of on-the-ground experience curating slow-paced, privately chauffeured journeys.",
+      "Kerala tour operator and destination specialist with over two decades of on-the-ground experience curating slow-paced, privately chauffeured South India journeys.",
     url: `${SITE_URL}/about`,
     sameAs: [
       "https://www.linkedin.com/in/jibutravels",

@@ -44,22 +44,22 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Journeys by Jibu Thomas | Bespoke Travel Design & Kerala Destination Management",
+    default: "Journeys by Jibu Thomas | Kerala Tour Operator | South India Travel",
     template: "%s | Journeys by Jibu Thomas",
   },
   description:
-    "Boutique travel design and destination management atelier based in Kerala, India. Specialising in personalised holidays, privately curated journeys, and authentic travel experiences across Kerala and South India. Travel, Tailored Around You.",
+    "Journeys by Jibu Thomas is a trusted Kerala tour operator. Founder Jibu designs tailor-made, private South India holidays with genuine local care. Enquire today.",
   keywords: [
-    "Kerala luxury travel",
+    "Kerala tour operator",
+    "Kerala travel agency",
     "Journeys by Jibu Thomas",
-    "Bespoke Kerala holidays",
-    "Personalised South India itineraries",
-    "Munnar boutique tea retreats",
-    "Alleppey private luxury houseboat",
-    "Kerala private chauffeur tours",
-    "Wayanad rainforest stays",
-    "Fort Kochi heritage walking journeys",
-    "South India destination management",
+    "Private tour operator Kerala",
+    "South India tour operator",
+    "Tailor-made Kerala tours",
+    "Kerala travel specialist",
+    "Private chauffeur tour Kerala",
+    "Best tour planner in Kerala",
+    "Kerala private travel experiences",
   ],
   authors: [{ name: "Jibu Thomas", url: SITE_URL }],
   creator: "Jibu Thomas",
@@ -73,9 +73,9 @@ export const metadata: Metadata = {
     canonical: "/",
   },
   openGraph: {
-    title: "Journeys by Jibu Thomas | Travel, Tailored Around You",
+    title: "Journeys by Jibu Thomas | Kerala Tour Operator | South India Travel",
     description:
-      "Privately curated journeys, authentic local experiences, and boutique travel coordination across Kerala and South India.",
+      "Journeys by Jibu Thomas is a trusted Kerala tour operator. Founder Jibu designs tailor-made, private South India holidays with genuine local care. Enquire today.",
     url: SITE_URL,
     siteName: "Journeys by Jibu Thomas",
     locale: "en_US",
@@ -85,15 +85,15 @@ export const metadata: Metadata = {
         url: "/images/loading-screen-bg.webp",
         width: 1200,
         height: 630,
-        alt: "Journeys by Jibu Thomas - Kerala bespoke travel atelier",
+        alt: "Journeys by Jibu Thomas - Kerala Tour Operator & South India Travel Specialist",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Journeys by Jibu Thomas | Bespoke Kerala Travel",
+    title: "Journeys by Jibu Thomas | Kerala Tour Operator",
     description:
-      "Founder-led bespoke travel design and boutique destination management across Kerala and South India.",
+      "Founder-led Kerala tour operator crafting private, tailor-made South India journeys with unhurried local care.",
     images: ["/images/loading-screen-bg.webp"],
   },
   robots: {
@@ -122,12 +122,14 @@ const jsonLd = {
       logo: BUSINESS_INFO.logo,
       image: BUSINESS_INFO.image,
       description:
-        "Boutique travel design and bespoke destination management company based in Kerala, India. Specialising in personalised holidays, private itineraries, and authentic experiences across Kerala and South India.",
+        "Founder-led Kerala tour operator and South India travel specialist. Specialising in private tailor-made holidays, handpicked boutique stays, and dedicated private chauffeurs designed directly by Jibu Thomas.",
       founder: {
         "@type": "Person",
         "@id": `${SITE_URL}/#founder`,
         name: "Jibu Thomas",
-        jobTitle: "Founder & Bespoke Travel Designer",
+        jobTitle: "Founder & Tour Designer",
+        description:
+          "Kerala tour operator and destination specialist with over two decades of experience designing unhurried, privately guided South India journeys.",
         url: `${SITE_URL}/about`,
       },
       telephone: BUSINESS_INFO.telephone,

@@ -59,59 +59,32 @@ export default function CurtainVideoReveal({
     };
   }, [isFullCover, mounted]);
 
-  // For isFullCover = false: Use scroll handler for fixed background curtain portal
+  // Zero-lag visibility tracking using native IntersectionObserver
   useEffect(() => {
-    if (isFullCover) return;
+    if (isFullCover || !spacerRef.current) return;
 
-    const handleScroll = () => {
-      if (!spacerRef.current) return;
-      const rect = spacerRef.current.getBoundingClientRect();
-      const windowHeight = window.innerHeight;
-      const scrollY = window.scrollY || window.pageYOffset;
-
-      // 1. Only activate once scrolled past Hero
-      const isPastHero = scrollY > windowHeight * 0.6;
-
-      // 2. Activate as user approaches spacer
-      const isApproaching = rect.top <= windowHeight * 1.5;
-
-      // 3. Deactivate once following section has fully scrolled over the spacer
-      const isCovered = rect.bottom < -100;
-
-      const active = isPastHero && isApproaching && !isCovered;
-      setIsActive(active);
-
-      if (videoRef.current) {
-        if (active) {
-          if (videoRef.current.paused) {
-            videoRef.current.play().catch(() => { });
-          }
-        } else {
-          if (!videoRef.current.paused) {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        const active = entry.isIntersecting;
+        setIsActive(active);
+        if (videoRef.current) {
+          if (active) {
+            videoRef.current.play().catch(() => {});
+          } else {
             videoRef.current.pause();
           }
         }
+      },
+      {
+        rootMargin: "25% 0px 25% 0px",
+        threshold: 0,
       }
-    };
+    );
 
-    let ticking = false;
-    const onScrollOrResize = () => {
-      if (!ticking) {
-        window.requestAnimationFrame(() => {
-          handleScroll();
-          ticking = false;
-        });
-        ticking = true;
-      }
-    };
-
-    window.addEventListener("scroll", onScrollOrResize, { passive: true });
-    window.addEventListener("resize", onScrollOrResize, { passive: true });
-    handleScroll();
+    observer.observe(spacerRef.current);
 
     return () => {
-      window.removeEventListener("scroll", onScrollOrResize);
-      window.removeEventListener("resize", onScrollOrResize);
+      observer.disconnect();
     };
   }, [isFullCover, mounted]);
 

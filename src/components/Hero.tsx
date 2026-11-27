@@ -74,11 +74,11 @@ export default function Hero() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isHeroVisible, setIsHeroVisible] = useState(true);
   const heroSectionRef = useRef<HTMLElement>(null);
+  const frameRef = useRef<HTMLDivElement>(null);
+  const bottomBarRef = useRef<HTMLDivElement>(null);
   const videoRefs = useRef<(HTMLVideoElement | null)[]>([]);
 
-  // Scroll-linked shrinking reveal animation (TravelTrendzz Hero Model)
-  const [scrollProgress, setScrollProgress] = useState(0);
-
+  // Zero-rerender GPU-accelerated scroll physics
   useEffect(() => {
     let ticking = false;
     const handleScroll = () => {
@@ -88,9 +88,24 @@ export default function Hero() {
           ticking = false;
           const scrollY = window.scrollY;
           const vh = window.innerHeight;
-          // Progress from 0 (at very top) to 1 (scrolled 75% of viewport)
+          if (scrollY > vh * 1.1) return; // Completely idle once scrolled past hero
           const p = Math.min(1, Math.max(0, scrollY / (vh * 0.75)));
-          setScrollProgress(p);
+
+          if (frameRef.current) {
+            const scale = 1 - p * 0.12;
+            const radius = p * 36;
+            frameRef.current.style.transform = `scale(${scale})`;
+            frameRef.current.style.borderRadius = `${radius}px`;
+            frameRef.current.style.boxShadow =
+              p > 0.04 ? "0 25px 70px rgba(24, 61, 43, 0.35)" : "none";
+          }
+
+          if (bottomBarRef.current) {
+            const op = Math.max(0, 1 - p * 1.8);
+            bottomBarRef.current.style.opacity = `${op}`;
+            bottomBarRef.current.style.transform = `translate3d(0, ${-p * 35}px, 0)`;
+            bottomBarRef.current.style.visibility = op <= 0.02 ? "hidden" : "visible";
+          }
         });
       }
     };
@@ -148,12 +163,6 @@ export default function Hero() {
 
   const currentSlide = heroSlides[currentIndex] || heroSlides[0];
 
-  // TravelTrendzz Shrinking Physics Calculations
-  const heroScale = 1 - scrollProgress * 0.12; // 1.0 down to 0.88
-  const heroRadius = scrollProgress * 36; // 0px to 36px rounded corners
-  const textOpacity = Math.max(0, 1 - scrollProgress * 1.8);
-  const textTranslateY = -scrollProgress * 35; // upward drift
-
   return (
     <section
       ref={heroSectionRef}
@@ -166,14 +175,9 @@ export default function Hero() {
         revealing the website's background with subtle 3D depth and shadow!
       */}
       <div
+        ref={frameRef}
         className="relative w-full h-[100dvh] overflow-hidden bg-[#183D2B] transition-shadow duration-300"
         style={{
-          transform: `scale(${heroScale})`,
-          borderRadius: `${heroRadius}px`,
-          boxShadow:
-            scrollProgress > 0.04
-              ? "0 25px 70px rgba(24, 61, 43, 0.35)"
-              : "none",
           transformOrigin: "50% 50%",
           willChange: "transform, border-radius, box-shadow",
         }}
@@ -236,11 +240,9 @@ export default function Hero() {
           3. Right: Plan Your Journey action button
         */}
         <div
+          ref={bottomBarRef}
           className="absolute bottom-4 sm:bottom-6 md:bottom-8 lg:bottom-10 inset-x-0 z-30 px-3 sm:px-6 md:px-8 lg:px-12 pointer-events-none transition-all"
           style={{
-            opacity: textOpacity,
-            transform: `translateY(${textTranslateY}px)`,
-            visibility: textOpacity <= 0.02 ? "hidden" : "visible",
             willChange: "transform, opacity",
           }}
         >

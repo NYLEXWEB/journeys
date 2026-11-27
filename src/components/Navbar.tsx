@@ -254,7 +254,7 @@ export default function Navbar() {
 
       const dockTop = window.innerWidth < 640 ? 12 : 16;
 
-      if (!isHomepage) {
+      if (!isHomepage || window.scrollY > window.innerHeight) {
         if (!isDockedRef.current) {
           isDockedRef.current = true;
           setIsDocked(true);

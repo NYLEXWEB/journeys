@@ -5,7 +5,7 @@
 
 export const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ||
-  "https://journeysbyjibuthomas.com";
+  "https://www.journeysbyjibuthomas.com";
 
 export const BRAND_NAME = "Journeys by Jibu Thomas";
 export const FOUNDER_NAME = "Jibu Thomas";

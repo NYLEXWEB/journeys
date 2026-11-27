@@ -1,4 +1,5 @@
 import React from "react";
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import Navbar from "@/components/Navbar";
@@ -8,10 +9,43 @@ import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { Compass, UserCheck, Heart, ShieldCheck, ArrowLeft, ArrowUpRight, CheckCircle2, MapPin } from "lucide-react";
 import AboutHashHandler from "./AboutHashHandler";
 import { getLiveWebsiteContent } from "@/lib/contentService";
+import { generateBreadcrumbSchema, SITE_URL } from "@/lib/seo";
 
-export const metadata = {
-  title: "About Us | Journeys by Jibu Thomas",
-  description: "Learn about Journeys by Jibu Thomas, our two decades of destination craftsmanship, travel philosophy, and bespoke boutique standards in Kerala and South India.",
+export const metadata: Metadata = {
+  title: "About Jibu Thomas & Our Travel Atelier | Two Decades of Craftsmanship",
+  description:
+    "Meet founder Jibu Thomas and learn about our bespoke Kerala travel atelier. Two decades of destination craftsmanship, slow-paced philosophy, and private boutique holidays across South India.",
+  keywords: [
+    "About Jibu Thomas",
+    "Kerala travel designer biography",
+    "Bespoke Kerala travel philosophy",
+    "South India boutique travel agency",
+    "Private chauffeur standard Kerala",
+  ],
+  alternates: {
+    canonical: "/about",
+  },
+  openGraph: {
+    title: "About Jibu Thomas & Our Travel Atelier | Journeys by Jibu Thomas",
+    description:
+      "Two decades of destination craftsmanship, authentic local encounters, and boutique travel standards across Kerala and South India.",
+    url: `${SITE_URL}/about`,
+    type: "profile",
+    images: [
+      {
+        url: "/images/generated/fort-kochi-heritage.webp",
+        width: 1200,
+        height: 630,
+        alt: "Jibu Thomas - Founder & Bespoke Travel Designer",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "About Jibu Thomas | Bespoke Kerala Travel Atelier",
+    description: "Two decades of destination craftsmanship in Kerala and South India.",
+    images: ["/images/generated/fort-kochi-heritage.webp"],
+  },
 };
 
 export default async function AboutPage() {
@@ -19,22 +53,57 @@ export default async function AboutPage() {
   const about = content?.about || {};
   const storyImage = about.storyImage || "/images/generated/tea-plantation-approach.webp";
   const jibuImage = about.jibuImage || "/images/generated/fort-kochi-heritage.webp";
-  return (
-    <div className="min-h-screen bg-[#FFFCF5] text-[#242424] flex flex-col font-sans selection:bg-[#183D2B] selection:text-[#FFFCF5]">
-      <Navbar />
 
-      <main className="flex-1 pt-28 sm:pt-36 pb-20">
-        <AboutHashHandler />
-        {/* Editorial Top Bar / Breadcrumb */}
-        <div className="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 mb-8">
-          <Link
-            href="/#about"
-            className="inline-flex items-center gap-2 text-xs uppercase tracking-widest text-[#8B5E35] hover:text-[#183D2B] transition-colors font-medium"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Return to Home</span>
-          </Link>
-        </div>
+  const breadcrumbSchema = generateBreadcrumbSchema([
+    { name: "Home", path: "/" },
+    { name: "About Us", path: "/about" },
+  ]);
+
+  const aboutPageSchema = {
+    "@context": "https://schema.org",
+    "@type": "AboutPage",
+    "@id": `${SITE_URL}/about#webpage`,
+    url: `${SITE_URL}/about`,
+    name: "About Journeys by Jibu Thomas & Founder",
+    description:
+      "The founding vision, biography of founder Jibu Thomas, and the four pillars of slow, mindful travel across South India.",
+    isPartOf: { "@id": `${SITE_URL}/#website` },
+    mainEntity: { "@id": `${SITE_URL}/#founder` },
+  };
+
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(aboutPageSchema),
+        }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(breadcrumbSchema),
+        }}
+      />
+      <div className="min-h-screen bg-[#FFFCF5] text-[#242424] flex flex-col font-sans selection:bg-[#183D2B] selection:text-[#FFFCF5]">
+        <Navbar />
+
+        <main className="flex-1 pt-28 sm:pt-36 pb-20">
+          <AboutHashHandler />
+          {/* Editorial Top Bar / Semantic Breadcrumb */}
+          <nav aria-label="Breadcrumb" className="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 mb-8">
+            <ol className="flex items-center gap-2 text-xs uppercase tracking-widest text-[#8B5E35] font-medium">
+              <li>
+                <Link href="/" className="hover:text-[#183D2B] transition-colors">
+                  Home
+                </Link>
+              </li>
+              <li aria-hidden="true">&bull;</li>
+              <li className="text-[#183D2B] font-semibold" aria-current="page">
+                About Atelier &amp; Founder
+              </li>
+            </ol>
+          </nav>
 
         {/* Hero Banner */}
         <header className="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 pb-16 sm:pb-20 border-b border-[#E9E0D2]">
@@ -152,7 +221,7 @@ export default async function AboutPage() {
 
               <div className="pt-2 flex items-center gap-4">
                 <a
-                  href="https://wa.me/919447000000?text=Hello%20Jibu%2C%20I%20would%20like%20to%20plan%20a%20private%20journey."
+                  href="https://wa.me/919847030110?text=Hello%20Jibu%2C%20I%20would%20like%20to%20plan%20a%20private%20journey."
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#25D366] hover:bg-[#20ba59] text-white text-xs uppercase tracking-widest font-semibold transition-all duration-300 shadow-md hover:shadow-lg hover:scale-105 active:scale-95"
@@ -315,7 +384,7 @@ export default async function AboutPage() {
             </div>
             <div className="flex flex-col sm:flex-row items-center gap-3 w-full sm:w-auto">
               <a
-                href="https://wa.me/919447000000?text=Hello%20Jibu%2C%20I%20would%20like%20to%20plan%20a%20journey."
+                href="https://wa.me/919847030110?text=Hello%20Jibu%2C%20I%20would%20like%20to%20plan%20a%20journey."
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-full bg-[#25D366] hover:bg-[#20ba59] text-white text-xs uppercase tracking-widest font-semibold transition-all shadow-md"
@@ -338,5 +407,6 @@ export default async function AboutPage() {
       <Footer />
       <FloatingWhatsApp />
     </div>
+    </>
   );
 }

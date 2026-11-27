@@ -210,7 +210,7 @@ export default function JournalClient() {
               <div className="relative h-64 sm:h-80 w-full rounded-3xl overflow-hidden shadow-inner group">
                 <Image
                   src={art.image}
-                  alt={art.title}
+                  alt={`${art.title} - Kerala travel guide`}
                   fill
                   sizes="(max-width: 1024px) 100vw, 40vw"
                   className="object-cover transition-transform duration-700 group-hover:scale-105"
@@ -274,7 +274,7 @@ export default function JournalClient() {
                 </Link>
 
                 <a
-                  href={`https://wa.me/919447000000?text=${encodeURIComponent(`Hello Jibu, I read your article "${art.title}" and would like some guidance on my dates.`)}`}
+                  href={`https://wa.me/919847030110?text=${encodeURIComponent(`Hello Jibu, I read your article "${art.title}" and would like some guidance on my dates.`)}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 text-xs uppercase tracking-wider text-[#183D2B] hover:text-[#8B5E35] font-semibold transition-colors"

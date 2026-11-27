@@ -205,18 +205,22 @@ export default function GoogleReviews() {
     <section id="reviews" className="pt-10 sm:pt-14 md:pt-16 pb-10 sm:pb-12 md:pb-14 bg-[#FFFCF5] relative">
       <div className="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
 
-        {/* Section Header */}
-        <div className="flex items-center gap-2.5 sm:gap-3 flex-wrap sm:flex-nowrap mb-5 sm:mb-6">
-          <span className="w-2.5 h-2.5 rounded-full bg-[#8B5E35] animate-pulse shrink-0" />
-          <h2 className="text-xl min-[400px]:text-2xl sm:text-3xl lg:text-4xl font-sans font-light tracking-[0.1em] sm:tracking-[0.12em] uppercase">
-            <span className="text-[#183D2B]">
-              GOOGLE{" "}
-            </span>
-            <span className="text-[#8B5E35]">
-              REVIEWS
-            </span>
-          </h2>
-          <span className="h-[1.5px] w-8 min-[400px]:w-12 sm:w-20 bg-[#8B5E35]/40 shrink-0" />
+        {/* Section Header with Apple-Style Slim Minimalist Typography */}
+        <div className="mb-6 sm:mb-8">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 sm:pb-5 border-b border-[#E9E0D2]">
+            <div className="space-y-2">
+              <span className="text-[11px] font-mono tracking-[0.25em] uppercase text-[#8B5E35] font-semibold flex items-center gap-2">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#8B5E35] animate-pulse" />
+                VERIFIED GUEST EXPERIENCES &bull; GOOGLE REVIEWS
+              </span>
+              <h2 className="text-2xl min-[400px]:text-3xl sm:text-4xl lg:text-5xl font-sans font-light tracking-[-0.03em] text-[#183D2B] leading-[1.15]">
+                Words from Travelers Who <span className="font-normal text-[#8B5E35]">Journeyed With Jibu</span>.
+              </h2>
+            </div>
+            <p className="text-xs sm:text-sm font-light text-[#242424]/75 max-w-sm leading-relaxed self-start md:self-end">
+              Unfiltered testimonials from travelers across the UK, USA, Australia &amp; Europe.
+            </p>
+          </div>
         </div>
 
         {/* Compact Authentic Google Review Header Bar (Seamlessly merged with Journeys brand theme) */}

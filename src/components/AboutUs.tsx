@@ -64,23 +64,20 @@ export default function AboutUs() {
       <div className="absolute top-1/4 right-0 w-[450px] h-[450px] bg-[#E9E0D2]/25 rounded-full blur-3xl pointer-events-none -mr-40" />
 
       <div className="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        {/* Section Header */}
-        <ScrollReveal className="mb-6 sm:mb-8">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <div className="flex items-center gap-2.5 sm:gap-3 flex-wrap sm:flex-nowrap">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#8B5E35] animate-pulse shrink-0" />
-              <h2 className="text-xl min-[400px]:text-2xl sm:text-3xl lg:text-4xl font-sans font-light tracking-[0.1em] sm:tracking-[0.12em] uppercase">
-                <span className="text-[#183D2B]">
-                  ABOUT{" "}
-                </span>
-                <span className="text-[#8B5E35]">
-                  US
-                </span>
+        {/* Section Header with Apple-Style Slim Minimalist Typography */}
+        <ScrollReveal className="mb-8 sm:mb-10">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 sm:pb-6 border-b border-[#E9E0D2]">
+            <div className="space-y-2">
+              <span className="text-[11px] font-mono tracking-[0.25em] uppercase text-[#8B5E35] font-semibold flex items-center gap-2">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#8B5E35] animate-pulse" />
+                ABOUT THE ATELIER &bull; FOUNDING VISION
+              </span>
+              <h2 className="text-2xl min-[400px]:text-3xl sm:text-4xl lg:text-5xl font-sans font-light tracking-[-0.03em] text-[#183D2B] leading-[1.15]">
+                South India, Experienced with <span className="italic font-serif text-[#8B5E35]">Soul &amp; Precision</span>.
               </h2>
-              <span className="h-[1.5px] w-8 min-[400px]:w-12 sm:w-20 bg-[#8B5E35]/40 shrink-0" />
             </div>
-            <p className="text-[11px] sm:text-xs font-sans font-medium uppercase tracking-[0.22em] text-[#8B5E35]">
-              Personally planned &bull; Locally known &bull; Privately travelled
+            <p className="text-xs sm:text-sm font-light text-[#242424]/75 max-w-md leading-relaxed self-start md:self-end">
+              Personally planned &bull; Locally known &bull; Privately travelled across Western Ghats highlands, backwaters &amp; historic coasts.
             </p>
           </div>
         </ScrollReveal>
@@ -125,7 +122,7 @@ export default function AboutUs() {
               <div className="lg:col-span-5 relative h-80 sm:h-96 rounded-3xl overflow-hidden shadow-lg border-2 border-white">
                 <Image
                   src={about.storyImage || "/images/generated/tea-plantation-approach.webp"}
-                  alt="Munnar tea highlands"
+                  alt="Munnar tea highlands and colonial tea estate bungalow"
                   fill
                   sizes="(max-width: 1024px) 100vw, 45vw"
                   className="object-cover"
@@ -183,7 +180,7 @@ export default function AboutUs() {
               <div className="lg:col-span-5 relative h-80 sm:h-96 rounded-3xl overflow-hidden shadow-lg border-2 border-white bg-[#183D2B]">
                 <Image
                   src={about.jibuImage || "/images/generated/fort-kochi-heritage.webp"}
-                  alt="Jibu Thomas"
+                  alt="Jibu Thomas - Founder and Bespoke Travel Designer in Fort Kochi"
                   fill
                   sizes="(max-width: 1024px) 100vw, 40vw"
                   className="object-cover opacity-90"

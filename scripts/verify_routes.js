@@ -7,7 +7,12 @@ const routes = [
   '/experiences',
   '/about',
   '/blog',
-  '/contact'
+  '/journal',
+  '/contact',
+  '/plan-your-journey',
+  '/robots.txt',
+  '/sitemap.xml',
+  '/llms.txt'
 ];
 
 let completed = 0;

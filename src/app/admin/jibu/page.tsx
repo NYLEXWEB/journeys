@@ -2457,7 +2457,7 @@ export default function AdminPage() {
                       <input
                         name="phoneNumber"
                         defaultValue={content?.contactInfo?.phoneNumber || ""}
-                        placeholder="+919447000000"
+                        placeholder="+919847030110"
                         className="w-full px-4 py-3 rounded-2xl border border-[#E9E0D2] focus:border-[#183D2B] outline-none text-xs"
                       />
                     </div>
@@ -2646,7 +2646,7 @@ export default function AdminPage() {
                       </h3>
 
                       {[
-                        { platform: "WhatsApp", field: "social_whatsapp", defaultUrl: "https://wa.me/919447000000" },
+                        { platform: "WhatsApp", field: "social_whatsapp", defaultUrl: "https://wa.me/919847030110" },
                         { platform: "Instagram", field: "social_instagram", defaultUrl: "https://instagram.com" },
                         { platform: "Facebook", field: "social_facebook", defaultUrl: "https://facebook.com" },
                         { platform: "YouTube", field: "social_youtube", defaultUrl: "https://youtube.com" },

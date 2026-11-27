@@ -1,90 +1,94 @@
 import { MetadataRoute } from "next";
+import { SITE_URL } from "@/lib/seo";
 import { connectDB } from "@/lib/db";
-import { DestinationModel } from "@/models/Destination";
-import { INITIAL_DESTINATIONS } from "@/lib/seedData";
+import { JournalModel } from "@/models/Journal";
+import { INITIAL_JOURNAL } from "@/lib/seedData";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://journeysbyjibu.com";
-
-  // Base core pages
+  // Base core canonical indexable pages
   const staticRoutes: MetadataRoute.Sitemap = [
     {
-      url: `${baseUrl}`,
+      url: `${SITE_URL}`,
       lastModified: new Date(),
       changeFrequency: "daily",
       priority: 1.0,
     },
     {
-      url: `${baseUrl}/destinations`,
-      lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 0.9,
-    },
-    {
-      url: `${baseUrl}/journeys`,
-      lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 0.95,
-    },
-    {
-      url: `${baseUrl}/experiences`,
-      lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 0.9,
-    },
-    {
-      url: `${baseUrl}/blog`,
-      lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 0.9,
-    },
-    {
-      url: `${baseUrl}/journal`,
-      lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 0.9,
-    },
-    {
-      url: `${baseUrl}/about`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.85,
-    },
-    {
-      url: `${baseUrl}/plan-your-journey`,
+      url: `${SITE_URL}/plan-your-journey`,
       lastModified: new Date(),
       changeFrequency: "daily",
       priority: 0.95,
     },
     {
-      url: `${baseUrl}/contact`,
+      url: `${SITE_URL}/destinations`,
+      lastModified: new Date(),
+      changeFrequency: "weekly",
+      priority: 0.9,
+    },
+    {
+      url: `${SITE_URL}/journeys`,
+      lastModified: new Date(),
+      changeFrequency: "weekly",
+      priority: 0.9,
+    },
+    {
+      url: `${SITE_URL}/experiences`,
+      lastModified: new Date(),
+      changeFrequency: "weekly",
+      priority: 0.9,
+    },
+    {
+      url: `${SITE_URL}/blog`,
+      lastModified: new Date(),
+      changeFrequency: "weekly",
+      priority: 0.9,
+    },
+    {
+      url: `${SITE_URL}/journal`,
+      lastModified: new Date(),
+      changeFrequency: "weekly",
+      priority: 0.85,
+    },
+    {
+      url: `${SITE_URL}/about`,
+      lastModified: new Date(),
+      changeFrequency: "monthly",
+      priority: 0.85,
+    },
+    {
+      url: `${SITE_URL}/contact`,
       lastModified: new Date(),
       changeFrequency: "monthly",
       priority: 0.8,
     },
   ];
 
-  // Dynamic destination routes from DB / seed fallback
-  let destinationSlugs: string[] = [];
+  // Dynamic individual blog stories
+  let journalIds: string[] = [];
   try {
-    await connectDB();
-    const destinations = await DestinationModel.find({ isPublished: true }).select("id").lean();
-    if (destinations && destinations.length > 0) {
-      destinationSlugs = destinations.map((d: any) => d.id);
+    const conn = await connectDB();
+    if (conn) {
+      const articles = await JournalModel.find({ isPublished: true })
+        .select("id updatedAt")
+        .lean();
+      if (articles && articles.length > 0) {
+        journalIds = articles.map((a: any) => a.id);
+      } else {
+        journalIds = INITIAL_JOURNAL.map((j) => j.id);
+      }
     } else {
-      destinationSlugs = INITIAL_DESTINATIONS.map((d) => d.id);
+      journalIds = INITIAL_JOURNAL.map((j) => j.id);
     }
   } catch {
-    destinationSlugs = INITIAL_DESTINATIONS.map((d) => d.id);
+    journalIds = INITIAL_JOURNAL.map((j) => j.id);
   }
 
-  const destinationRoutes: MetadataRoute.Sitemap = destinationSlugs.map((slug) => ({
-    url: `${baseUrl}/destinations#${slug}`,
+  const blogRoutes: MetadataRoute.Sitemap = journalIds.map((id) => ({
+    url: `${SITE_URL}/blog/${id}`,
     lastModified: new Date(),
     changeFrequency: "weekly",
-    priority: 0.85,
+    priority: 0.8,
   }));
 
-  return [...staticRoutes, ...destinationRoutes];
+  return [...staticRoutes, ...blogRoutes];
 }
-

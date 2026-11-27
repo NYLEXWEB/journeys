@@ -15,10 +15,39 @@ import FloatingWhatsApp from "@/components/FloatingWhatsApp";
 import StackingSection from "@/components/StackingSection";
 import CurtainVideoReveal from "@/components/CurtainVideoReveal";
 import CurtainImageReveal from "@/components/CurtainImageReveal";
+import { INITIAL_FAQS } from "@/lib/seedData";
+import { generateFAQSchema } from "@/lib/schemas";
+import { SITE_URL } from "@/lib/seo";
 
 export default function Home() {
+  const faqSchema = generateFAQSchema(INITIAL_FAQS);
+  const homePageSchema = {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "@id": `${SITE_URL}/#webpage`,
+    url: SITE_URL,
+    name: "Journeys by Jibu Thomas | Bespoke Travel Design & Kerala Destination Management",
+    description:
+      "Boutique travel design and bespoke destination management company based in Kerala, India. Specialising in personalised holidays, private itineraries, and authentic experiences across Kerala and South India.",
+    isPartOf: { "@id": `${SITE_URL}/#website` },
+    about: { "@id": `${SITE_URL}/#organization` },
+  };
+
   return (
-    <SmoothScroll>
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(faqSchema),
+        }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(homePageSchema),
+        }}
+      />
+      <SmoothScroll>
       <div className="min-h-screen bg-[#FFFCF5] text-[#242424] flex flex-col font-sans selection:bg-[#183D2B] selection:text-[#FFFCF5]">
         {/* Editorial Navigation with Exact Site Hierarchy Mega-menus */}
         <Navbar />
@@ -98,5 +127,6 @@ export default function Home() {
         <FloatingWhatsApp />
       </div>
     </SmoothScroll>
+    </>
   );
 }

@@ -19,6 +19,8 @@ import {
   Share2,
   Sparkles,
 } from "lucide-react";
+import { generateArticleSchema } from "@/lib/schemas";
+import { generateBreadcrumbSchema, SITE_URL } from "@/lib/seo";
 
 
 
@@ -57,27 +59,42 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!article) {
     return {
       title: "Story Not Found | Journeys by Jibu Thomas",
+      robots: { index: false, follow: true },
     };
   }
 
+  const imageUrl = article.image.startsWith("http")
+    ? article.image
+    : `${SITE_URL}${article.image}`;
+
   return {
-    title: `${article.title} | Journeys by Jibu Thomas`,
+    title: `${article.title} | Kerala Travel Journal`,
     description: article.summary,
     alternates: {
       canonical: `/blog/${article.id}`,
     },
+    authors: [{ name: "Jibu Thomas", url: `${SITE_URL}/about` }],
     openGraph: {
       title: `${article.title} | Kerala Travel Journal`,
       description: article.summary,
-      url: `https://journeysbyjibuthomas.com/blog/${article.id}`,
+      url: `${SITE_URL}/blog/${article.id}`,
+      type: "article",
+      publishedTime: "2026-01-15T08:00:00+05:30",
+      authors: ["Jibu Thomas"],
       images: [
         {
-          url: article.image,
+          url: imageUrl,
           width: 1200,
           height: 630,
           alt: article.title,
         },
       ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: article.title,
+      description: article.summary,
+      images: [imageUrl],
     },
   };
 }
@@ -90,24 +107,50 @@ export default async function BlogPostPage({ params }: Props) {
     notFound();
   }
 
-  return (
-    <div className="min-h-screen bg-[#FFFCF5] text-[#242424] flex flex-col font-sans selection:bg-[#183D2B] selection:text-[#FFFCF5]">
-      <Navbar />
+  const articleSchema = generateArticleSchema(article);
+  const breadcrumbSchema = generateBreadcrumbSchema([
+    { name: "Home", path: "/" },
+    { name: "Travel Blog", path: "/blog" },
+    { name: article.title, path: `/blog/${article.id}` },
+  ]);
 
-      <main className="flex-1 pt-28 sm:pt-36 pb-20">
-        <article className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 space-y-10 sm:space-y-12">
-          {/* Breadcrumb Navigation */}
-          <div className="flex items-center gap-2 text-xs uppercase tracking-widest text-[#8B5E35]">
-            <Link
-              href="/blog"
-              className="inline-flex items-center gap-1.5 hover:text-[#183D2B] transition-colors font-medium"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Back to Travel Blog</span>
-            </Link>
-            <span className="text-[#E9E0D2]">&bull;</span>
-            <span className="text-[#242424]/60 truncate">{article.category}</span>
-          </div>
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(articleSchema),
+        }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(breadcrumbSchema),
+        }}
+      />
+      <div className="min-h-screen bg-[#FFFCF5] text-[#242424] flex flex-col font-sans selection:bg-[#183D2B] selection:text-[#FFFCF5]">
+        <Navbar />
+
+        <main className="flex-1 pt-28 sm:pt-36 pb-20">
+          <article className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 space-y-10 sm:space-y-12">
+            {/* Semantic Breadcrumb Navigation */}
+            <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs uppercase tracking-widest text-[#8B5E35]">
+              <ol className="flex items-center gap-2 flex-wrap">
+                <li>
+                  <Link
+                    href="/blog"
+                    className="inline-flex items-center gap-1.5 hover:text-[#183D2B] transition-colors font-medium"
+                  >
+                    <ArrowLeft className="w-3.5 h-3.5" />
+                    <span>Travel Blog</span>
+                  </Link>
+                </li>
+                <li aria-hidden="true" className="text-[#E9E0D2]">&bull;</li>
+                <li className="text-[#242424]/60 truncate" aria-current="page">
+                  {article.category}
+                </li>
+              </ol>
+            </nav>
 
           {/* Article Header */}
           <header className="space-y-5 max-w-4xl">
@@ -203,7 +246,7 @@ export default async function BlogPostPage({ params }: Props) {
 
                 <div className="space-y-3 pt-2">
                   <a
-                    href={`https://wa.me/919447000000?text=${encodeURIComponent(
+                    href={`https://wa.me/919847030110?text=${encodeURIComponent(
                       `Hello Jibu, I just read your article "${article.title}" and would like to ask some questions regarding travel planning.`
                     )}`}
                     target="_blank"
@@ -238,5 +281,6 @@ export default async function BlogPostPage({ params }: Props) {
       <Footer />
       <FloatingWhatsApp />
     </div>
+    </>
   );
 }

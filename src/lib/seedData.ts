@@ -532,10 +532,10 @@ export const INITIAL_REVIEWS = [
 ];
 
 export const INITIAL_CONTACT_INFO = {
-  whatsappNumber: "919447000000",
+  whatsappNumber: "919847030110",
   whatsappMessage: "Hello Jibu, I would like to enquire about planning a luxury journey to Kerala.",
-  phoneNumber: "+919447000000",
-  phoneDisplay: "+91 (0) 9447 000 000",
+  phoneNumber: "+919847030110",
+  phoneDisplay: "+91 98470 30110",
   email: "contact@journeysbyjibuthomas.com",
   address: "Kochi, Kerala • South India",
   conciergeTitle: "Direct Consultation with Jibu Thomas",
@@ -549,7 +549,7 @@ export const INITIAL_FOOTER_CONTENT = {
   atelierDescription: "Boutique destination management company based in Kerala, India. Privately curated holidays across South India.",
   copyrightText: "© 2026 Journeys by Jibu Thomas. All rights reserved.",
   socialLinks: [
-    { platform: "WhatsApp", url: "https://wa.me/919447000000", active: true },
+    { platform: "WhatsApp", url: "https://wa.me/919847030110", active: true },
     { platform: "Instagram", url: "https://instagram.com", active: true },
     { platform: "Facebook", url: "https://facebook.com", active: true },
     { platform: "YouTube", url: "https://youtube.com", active: true },

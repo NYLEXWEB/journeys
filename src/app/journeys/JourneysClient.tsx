@@ -397,7 +397,7 @@ export default function JourneysClient() {
                   </Link>
 
                   <a
-                    href={`https://wa.me/919447000000?text=${encodeURIComponent(`Hello Jibu, I am interested in customizing the "${journey.title}" (${journey.duration}). Could you share your recommendations?`)}`}
+                    href={`https://wa.me/919847030110?text=${encodeURIComponent(`Hello Jibu, I am interested in customizing the "${journey.title}" (${journey.duration}). Could you share your recommendations?`)}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() => trackWhatsAppClick("journeys_page_card", journey.title)}
@@ -493,7 +493,7 @@ export default function JourneysClient() {
               Plan Your Journey
             </Link>
             <a
-              href="https://wa.me/919447000000?text=Hello%20Jibu,%20I%20am%20interested%20in%20planning%20a%20bespoke%20journey%20to%20Kerala."
+              href="https://wa.me/919847030110?text=Hello%20Jibu,%20I%20am%20interested%20in%20planning%20a%20bespoke%20journey%20to%20Kerala."
               target="_blank"
               rel="noopener noreferrer"
               className="px-6 py-4 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs uppercase tracking-widest font-semibold transition-all border border-white/20 flex items-center gap-2 active:scale-95"

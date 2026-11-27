@@ -33,28 +33,21 @@ export default function FAQ() {
       <div className="absolute bottom-10 right-0 w-96 h-96 rounded-full bg-[#8B5E35]/[0.03] blur-3xl pointer-events-none" />
 
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        {/* Section Header */}
-        <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-4 mb-6 sm:mb-8">
-          <div className="flex items-center gap-2.5 sm:gap-3 flex-wrap sm:flex-nowrap">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#8B5E35] animate-pulse shrink-0" />
-            <h2 className="text-xl min-[400px]:text-2xl sm:text-3xl lg:text-4xl font-sans font-light tracking-[0.1em] sm:tracking-[0.12em] uppercase">
-              <span className="text-[#183D2B]">
-                FREQUENTLY ASKED{" "}
+        {/* Section Header with Apple-Style Slim Minimalist Typography */}
+        <div className="mb-8 sm:mb-10">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 sm:pb-6 border-b border-[#E9E0D2]">
+            <div className="space-y-2">
+              <span className="text-[11px] font-mono tracking-[0.25em] uppercase text-[#8B5E35] font-semibold flex items-center gap-2">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#8B5E35] animate-pulse" />
+                PRACTICAL GUIDANCE &bull; FREQUENTLY ASKED QUESTIONS
               </span>
-              <span className="text-[#8B5E35]">
-                QUESTIONS
-              </span>
-            </h2>
-            <span className="h-[1.5px] w-8 min-[400px]:w-12 sm:w-20 bg-[#8B5E35]/40 shrink-0" />
-          </div>
-
-          <div className="flex items-center gap-2">
-            <Link prefetch={true} href="/about"
-              className="inline-flex items-center gap-1 text-xs text-[#8B5E35] hover:text-[#183D2B] font-medium"
-            >
-              <span>Learn about our travel philosophy</span>
-              <ArrowUpRight className="w-3.5 h-3.5" />
-            </Link>
+              <h2 className="text-2xl min-[400px]:text-3xl sm:text-4xl lg:text-5xl font-sans font-light tracking-[-0.03em] text-[#183D2B] leading-[1.15]">
+                Everything You Need to Know Before <span className="font-normal text-[#8B5E35]">You Arrive</span>.
+              </h2>
+            </div>
+            <p className="text-xs sm:text-sm font-light text-[#242424]/75 max-w-sm leading-relaxed self-start md:self-end">
+              Direct clarity regarding chauffeurs, pacing, boutique stays, and our planning standards.
+            </p>
           </div>
         </div>
 
@@ -158,7 +151,7 @@ export default function FAQ() {
 
           <div className="flex flex-col sm:flex-row items-center gap-3 shrink-0 w-full sm:w-auto">
             <a
-              href="https://wa.me/919447000000?text=Hello%20Jibu,%20I%20have%20a%20question%20regarding%20planning%20a%20Kerala%20journey."
+              href="https://wa.me/919847030110?text=Hello%20Jibu,%20I%20have%20a%20question%20regarding%20planning%20a%20Kerala%20journey."
               target="_blank"
               rel="noopener noreferrer"
               className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-[#25D366] hover:bg-[#1EBE5D] text-white text-xs font-semibold uppercase tracking-wider transition-all duration-300 shadow-md active:scale-95"

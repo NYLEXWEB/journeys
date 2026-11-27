@@ -258,7 +258,8 @@ export default function Hero() {
                 >
                   <span className="w-1.5 sm:w-2 h-1.5 sm:h-2 rounded-full bg-[#8B5E35] shrink-0 animate-pulse-subtle shadow-[0_0_8px_rgba(139,94,53,0.8)]" />
                   <h1 className="text-xs sm:text-sm md:text-base lg:text-lg xl:text-xl font-sans font-medium tracking-tight text-white leading-none select-none whitespace-nowrap drop-shadow-md">
-                    {currentSlide.word}{" "}
+                    <span className="sr-only">Journeys by Jibu Thomas &bull; Bespoke Kerala Travel Design &bull; </span>
+                    <span>{currentSlide.word}{" "}</span>
                     <span className="font-light text-[#E9E0D2] tracking-wide">
                       {currentSlide.subWord}
                     </span>

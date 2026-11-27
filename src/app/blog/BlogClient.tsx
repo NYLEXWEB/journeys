@@ -171,7 +171,7 @@ export default function BlogClient() {
                 <Link href={`/blog/${art.id}`} className="block relative h-60 w-full overflow-hidden">
                   <Image
                     src={art.image || "/images/generated/tea-plantation-approach.webp"}
-                    alt={art.title}
+                    alt={`${art.title} - Kerala travel story`}
                     fill
                     sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                     className="object-cover transition-transform duration-700 group-hover:scale-105"
@@ -216,7 +216,7 @@ export default function BlogClient() {
                 </Link>
 
                 <a
-                  href={`https://wa.me/919447000000?text=${encodeURIComponent(`Hello Jibu, I just read your article "${art.title}" on the website.`)}`}
+                  href={`https://wa.me/919847030110?text=${encodeURIComponent(`Hello Jibu, I just read your article "${art.title}" on the website.`)}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => trackWhatsAppClick("blog_card", art.title)}

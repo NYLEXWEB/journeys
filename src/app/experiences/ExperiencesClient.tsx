@@ -384,7 +384,7 @@ export default function ExperiencesClient() {
                   </Link>
 
                   <a
-                    href={`https://wa.me/919447000000?text=${encodeURIComponent(`Hello Jibu, I am interested in including "${exp.title}" (${exp.location}) in our Kerala itinerary.`)}`}
+                    href={`https://wa.me/919847030110?text=${encodeURIComponent(`Hello Jibu, I am interested in including "${exp.title}" (${exp.location}) in our Kerala itinerary.`)}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() => trackWhatsAppClick("experiences_page_card", exp.title)}

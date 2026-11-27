@@ -132,32 +132,27 @@ export default function TravelJournal() {
   return (
     <section id="blog" className="pt-10 sm:pt-14 md:pt-16 pb-20 sm:pb-24 md:pb-28 bg-[#FFFCF5] relative overflow-hidden">
       <div className="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        {/* Section Header */}
-        <ScrollReveal className="mb-6 sm:mb-8">
-          <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-4">
-            <div className="flex items-center gap-2.5 sm:gap-3 flex-wrap sm:flex-nowrap">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#8B5E35] animate-pulse shrink-0" />
-              <h2 className="text-xl min-[400px]:text-2xl sm:text-3xl lg:text-4xl font-sans font-light tracking-[0.1em] sm:tracking-[0.12em] uppercase">
-                <span className="text-[#183D2B]">
-                  TRAVEL{" "}
-                </span>
-                <span className="text-[#8B5E35]">
-                  BLOG
-                </span>
-              </h2>
-              <span className="h-[1.5px] w-8 min-[400px]:w-12 sm:w-20 bg-[#8B5E35]/40 shrink-0" />
-            </div>
-            <div className="flex items-center gap-4">
-              <span className="hidden md:inline font-serif italic text-sm sm:text-base text-[#8B5E35] font-light">
-                Stories &amp; Dispatches by Jibu Thomas
+        {/* Section Header with Apple-Style Slim Minimalist Typography */}
+        <ScrollReveal className="mb-8 sm:mb-10">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 sm:pb-6 border-b border-[#E9E0D2]">
+            <div className="space-y-2">
+              <span className="text-[11px] font-mono tracking-[0.25em] uppercase text-[#8B5E35] font-semibold flex items-center gap-2">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#8B5E35] animate-pulse" />
+                DISPATCHES &amp; STORIES &bull; TRAVEL JOURNAL
               </span>
-              <Link prefetch={true} href="/blog"
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-[#E9E0D2] bg-white/80 hover:bg-[#183D2B] text-[#183D2B] hover:text-white text-xs font-semibold uppercase tracking-wider transition-all duration-300 shadow-sm"
-              >
-                <span>Explore All Stories</span>
-                <ArrowUpRight className="w-3.5 h-3.5" />
-              </Link>
+              <h2 className="text-2xl min-[400px]:text-3xl sm:text-4xl lg:text-5xl font-sans font-light tracking-[-0.03em] text-[#183D2B] leading-[1.15]">
+                Reflections from South India, <span className="font-normal text-[#8B5E35]">Written with Care</span>.
+              </h2>
             </div>
+
+            <Link
+              prefetch={true}
+              href="/blog"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-[#E9E0D2] bg-white/80 hover:bg-[#183D2B] text-[#183D2B] hover:text-white text-xs font-semibold uppercase tracking-wider transition-all duration-300 shadow-sm self-start md:self-end"
+            >
+              <span>Explore All Stories</span>
+              <ArrowUpRight className="w-3.5 h-3.5" />
+            </Link>
           </div>
         </ScrollReveal>
 
@@ -171,7 +166,7 @@ export default function TravelJournal() {
             <div className="relative h-[280px] sm:h-[380px] w-full overflow-hidden">
               <Image
                 src={leadArticle.image}
-                alt={leadArticle.title}
+                alt={`${leadArticle.title} - Kerala travel story`}
                 fill
                 sizes="(max-width: 1024px) 100vw, 60vw"
                 className="object-cover transition-transform duration-1000 ease-out group-hover:scale-105"
@@ -231,7 +226,7 @@ export default function TravelJournal() {
                 <div className="relative h-36 sm:h-28 w-full sm:w-32 shrink-0 rounded-2xl overflow-hidden border border-[#E9E0D2]/50">
                   <Image
                     src={article.image}
-                    alt={article.title}
+                    alt={`${article.title} - Kerala travel dispatch`}
                     fill
                     sizes="(max-width: 640px) 100vw, 130px"
                     className="object-cover transition-transform duration-700 group-hover:scale-108"

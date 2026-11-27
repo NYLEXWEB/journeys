@@ -384,7 +384,7 @@ export default function OurServices() {
                       <div className="relative w-20 h-20 sm:w-28 sm:h-28 md:w-32 md:h-32 rounded-full overflow-hidden ring-1 ring-[#8B5E35]/40 border-2 border-white/25 shadow-[0_12px_32px_rgba(0,0,0,0.5)] bg-black/60">
                         <Image
                           src={srv.image}
-                          alt={srv.title}
+                          alt={`${srv.title} - ${srv.shortVibe}`}
                           fill
                           sizes="(max-width: 640px) 90px, 140px"
                           className="object-cover transition-transform duration-700 hover:scale-110"
@@ -403,14 +403,14 @@ export default function OurServices() {
                       </div>
 
                       <a
-                        href={`https://wa.me/919447000000?text=${encodeURIComponent(
+                        href={`https://wa.me/919847030110?text=${encodeURIComponent(
                           `Hello Jibu, I would like to consult about ${srv.title}.`
                         )}`}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="inline-block text-xs sm:text-sm text-white/60 hover:text-white transition-colors font-sans"
                       >
-                        WhatsApp or call +91 94470 00000
+                        WhatsApp or call +91 98470 30110
                       </a>
                     </div>
                   </div>
@@ -445,7 +445,7 @@ export default function OurServices() {
                     {/* Action Links Bar */}
                     <div className="pt-2 sm:pt-2.5 border-t border-white/10 flex flex-wrap items-center justify-between gap-2.5 text-xs font-mono uppercase tracking-wider">
                       <a
-                        href={`https://wa.me/919447000000?text=${encodeURIComponent(
+                        href={`https://wa.me/919847030110?text=${encodeURIComponent(
                           `Hello Jibu, I would like to consult about ${srv.title}.`
                         )}`}
                         target="_blank"

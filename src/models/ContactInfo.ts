@@ -14,13 +14,13 @@ export interface IContactInfo extends Document {
 
 const ContactInfoSchema = new Schema<IContactInfo>(
   {
-    whatsappNumber: { type: String, default: "919447000000" },
+    whatsappNumber: { type: String, default: "919847030110" },
     whatsappMessage: {
       type: String,
       default: "Hello Jibu, I would like to enquire about planning a luxury journey to Kerala.",
     },
-    phoneNumber: { type: String, default: "+919447000000" },
-    phoneDisplay: { type: String, default: "+91 (0) 9447 000 000" },
+    phoneNumber: { type: String, default: "+919847030110" },
+    phoneDisplay: { type: String, default: "+91 98470 30110" },
     email: { type: String, default: "contact@journeysbyjibuthomas.com" },
     address: { type: String, default: "Kochi, Kerala • South India" },
     conciergeTitle: { type: String, default: "Direct Consultation with Jibu Thomas" },

@@ -6,6 +6,7 @@ import { WebsiteContentProvider } from "@/hooks/useWebsiteContent";
 import AnalyticsTracker from "@/components/AnalyticsTracker";
 import AssetPreloader from "@/components/AssetPreloader";
 import NavigationProgressBar from "@/components/NavigationProgressBar";
+import { SITE_URL, BUSINESS_INFO } from "@/lib/seo";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -41,7 +42,7 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://journeysbyjibuthomas.com"),
+  metadataBase: new URL(SITE_URL),
   title: {
     default: "Journeys by Jibu Thomas | Bespoke Travel Design & Kerala Destination Management",
     template: "%s | Journeys by Jibu Thomas",
@@ -57,11 +58,17 @@ export const metadata: Metadata = {
     "Alleppey private luxury houseboat",
     "Kerala private chauffeur tours",
     "Wayanad rainforest stays",
-    "Kochi heritage walking journeys",
+    "Fort Kochi heritage walking journeys",
+    "South India destination management",
   ],
-  authors: [{ name: "Jibu Thomas", url: "https://journeysbyjibuthomas.com" }],
+  authors: [{ name: "Jibu Thomas", url: SITE_URL }],
   creator: "Jibu Thomas",
   publisher: "Journeys by Jibu Thomas",
+  formatDetection: {
+    email: false,
+    address: false,
+    telephone: false,
+  },
   alternates: {
     canonical: "/",
   },
@@ -69,7 +76,7 @@ export const metadata: Metadata = {
     title: "Journeys by Jibu Thomas | Travel, Tailored Around You",
     description:
       "Privately curated journeys, authentic local experiences, and boutique travel coordination across Kerala and South India.",
-    url: "https://journeysbyjibuthomas.com",
+    url: SITE_URL,
     siteName: "Journeys by Jibu Thomas",
     locale: "en_US",
     type: "website",
@@ -78,7 +85,7 @@ export const metadata: Metadata = {
         url: "/images/loading-screen-bg.webp",
         width: 1200,
         height: 630,
-        alt: "Journeys by Jibu Thomas - Kerala bespoke travel",
+        alt: "Journeys by Jibu Thomas - Kerala bespoke travel atelier",
       },
     ],
   },
@@ -107,54 +114,78 @@ const jsonLd = {
   "@graph": [
     {
       "@type": ["TravelAgency", "LocalBusiness"],
-      "@id": "https://journeysbyjibuthomas.com/#organization",
-      name: "Journeys by Jibu Thomas",
-      url: "https://journeysbyjibuthomas.com",
-      logo: "https://journeysbyjibuthomas.com/images/loading-screen-bg.webp",
-      image: "https://journeysbyjibuthomas.com/images/loading-screen-bg.webp",
+      "@id": `${SITE_URL}/#organization`,
+      name: BUSINESS_INFO.name,
+      legalName: BUSINESS_INFO.legalName,
+      alternateName: BUSINESS_INFO.alternateName,
+      url: SITE_URL,
+      logo: BUSINESS_INFO.logo,
+      image: BUSINESS_INFO.image,
       description:
         "Boutique travel design and bespoke destination management company based in Kerala, India. Specialising in personalised holidays, private itineraries, and authentic experiences across Kerala and South India.",
       founder: {
         "@type": "Person",
+        "@id": `${SITE_URL}/#founder`,
         name: "Jibu Thomas",
         jobTitle: "Founder & Bespoke Travel Designer",
+        url: `${SITE_URL}/about`,
       },
-      telephone: "+91 94471 23456",
-      email: "hello@journeysbyjibuthomas.com",
-      address: {
-        "@type": "PostalAddress",
-        addressRegion: "Kerala",
-        addressCountry: "IN",
-      },
-      areaServed: [
-        { "@type": "AdministrativeArea", name: "Kerala" },
-        { "@type": "AdministrativeArea", name: "Tamil Nadu" },
-        { "@type": "AdministrativeArea", name: "Karnataka" },
-        { "@type": "Country", name: "India" },
-      ],
-      priceRange: "$$$$",
-      openingHoursSpecification: {
-        "@type": "OpeningHoursSpecification",
-        dayOfWeek: [
-          "Monday",
-          "Tuesday",
-          "Wednesday",
-          "Thursday",
-          "Friday",
-          "Saturday",
-          "Sunday",
+      telephone: BUSINESS_INFO.telephone,
+      email: BUSINESS_INFO.email,
+      address: BUSINESS_INFO.address,
+      geo: BUSINESS_INFO.geo,
+      areaServed: BUSINESS_INFO.areaServed,
+      priceRange: BUSINESS_INFO.priceRange,
+      currenciesAccepted: BUSINESS_INFO.currenciesAccepted,
+      paymentAccepted: BUSINESS_INFO.paymentAccepted,
+      openingHoursSpecification: BUSINESS_INFO.openingHoursSpecification,
+      sameAs: BUSINESS_INFO.sameAs,
+      hasOfferCatalog: {
+        "@type": "OfferCatalog",
+        name: "Bespoke South India Travel Services",
+        itemListElement: [
+          {
+            "@type": "Offer",
+            itemOffered: {
+              "@type": "Service",
+              name: "Custom Itinerary Design & Private Kerala Travel",
+              description: "Day-by-day bespoke itineraries with breathing room, handpicked stays, and dedicated private chauffeurs.",
+            },
+          },
+          {
+            "@type": "Offer",
+            itemOffered: {
+              "@type": "Service",
+              name: "Handpicked Stays & Luxury Accommodations",
+              description: "Curated collection of boutique heritage estates, tea plantation bungalows, and private luxury houseboats.",
+            },
+          },
+          {
+            "@type": "Offer",
+            itemOffered: {
+              "@type": "Service",
+              name: "Private Chauffeur & Vehicle Hire",
+              description: "Pristine fleet of sedans, luxury SUVs, and tempo travellers with vetted, seasoned English-speaking chauffeurs.",
+            },
+          },
         ],
-        opens: "08:00",
-        closes: "20:00",
       },
     },
     {
       "@type": "WebSite",
-      "@id": "https://journeysbyjibuthomas.com/#website",
-      url: "https://journeysbyjibuthomas.com",
+      "@id": `${SITE_URL}/#website`,
+      url: SITE_URL,
       name: "Journeys by Jibu Thomas",
       publisher: {
-        "@id": "https://journeysbyjibuthomas.com/#organization",
+        "@id": `${SITE_URL}/#organization`,
+      },
+      potentialAction: {
+        "@type": "SearchAction",
+        target: {
+          "@type": "EntryPoint",
+          urlTemplate: `${SITE_URL}/blog?q={search_term_string}`,
+        },
+        "query-input": "required name=search_term_string",
       },
     },
   ],

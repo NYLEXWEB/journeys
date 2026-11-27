@@ -650,7 +650,7 @@ export default function Navbar() {
 
               <div className="flex items-center justify-center gap-4 text-xs text-[#E9E0D2]/90 pt-1">
                 <a
-                  href="https://wa.me/919447000000?text=Hello%20Jibu,%20I%20would%20like%20to%20plan%20a%20private%20journey%20to%20Kerala."
+                  href="https://wa.me/919847030110?text=Hello%20Jibu,%20I%20would%20like%20to%20plan%20a%20private%20journey%20to%20Kerala."
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 hover:text-white transition-colors"

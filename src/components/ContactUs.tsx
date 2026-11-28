@@ -20,7 +20,7 @@ import {
   trackWhatsAppClick,
   trackPhoneCallClick,
 } from "@/lib/analytics";
-import ScrollReveal from "./ScrollReveal";
+import { HeadingReveal, TextReveal } from "./motion/EditorialReveal";
 
 export default function ContactUs() {
   const content = useWebsiteContent();
@@ -103,25 +103,31 @@ export default function ContactUs() {
     <section id="contact" className="pt-12 sm:pt-16 md:pt-20 pb-20 sm:pb-24 md:pb-28 bg-[#FFFCF5] relative overflow-hidden">
       <div className="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Section Header */}
-        <ScrollReveal className="mb-8 sm:mb-10">
+        <div className="mb-8 sm:mb-10">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-5 sm:pb-6 border-b border-[#E9E0D2]">
             <div className="space-y-2.5">
-              <span className="text-[11px] font-sans tracking-[0.22em] uppercase text-[#8B5E35] font-medium block">
-                Private Consultation
-              </span>
-              <h2 className="editorial-heading text-2xl min-[400px]:text-3xl sm:text-4xl lg:text-5xl">
-                Tell Us How You Wish to <span className="editorial-accent">Experience South India</span>
-              </h2>
+              <TextReveal>
+                <span className="text-[11px] font-sans tracking-[0.22em] uppercase text-[#8B5E35] font-medium block">
+                  Private Consultation
+                </span>
+              </TextReveal>
+              <HeadingReveal delay={0.08}>
+                <h2 className="editorial-heading text-2xl min-[400px]:text-3xl sm:text-4xl lg:text-5xl">
+                  Tell Us How You Wish to <span className="editorial-accent">Experience South India</span>
+                </h2>
+              </HeadingReveal>
             </div>
-            <p className="text-xs sm:text-sm font-light text-[#242424]/75 max-w-sm leading-relaxed self-start md:self-end">
-              Direct personal planning with founder Jibu Thomas.
-            </p>
+            <TextReveal delay={0.14} className="self-start md:self-end">
+              <p className="text-xs sm:text-sm font-light text-[#242424]/75 max-w-sm leading-relaxed">
+                Direct personal planning with founder Jibu Thomas.
+              </p>
+            </TextReveal>
           </div>
-        </ScrollReveal>
+        </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
           {/* Left Column: Clean Editorial Planner Invitation & Direct Details */}
-          <div className="lg:col-span-5 space-y-8">
+          <TextReveal delay={0.1} className="lg:col-span-5 space-y-8">
             <div className="space-y-4">
               <span className="text-[11px] uppercase tracking-[0.2em] text-[#8B5E35] font-medium block">
                 Guided Journey Planner
@@ -135,10 +141,10 @@ export default function ContactUs() {
               <div className="pt-1">
                 <Link
                   href="/plan-your-journey"
-                  className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#183D2B] hover:bg-[#8B5E35] text-[#FFFCF5] text-xs uppercase tracking-[0.18em] font-semibold transition-colors"
+                  className="group inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#183D2B] hover:bg-[#8B5E35] text-[#FFFCF5] text-xs uppercase tracking-[0.18em] font-semibold transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md"
                 >
                   <span>Open 4-Step Journey Planner</span>
-                  <ArrowUpRight className="w-3.5 h-3.5" />
+                  <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </Link>
               </div>
             </div>
@@ -149,14 +155,14 @@ export default function ContactUs() {
                 <a
                   href={`tel:${contact.phoneNumber.replace(/[^0-9+]/g, "")}`}
                   onClick={() => trackPhoneCallClick(contact.phoneNumber, "homepage_contact_section")}
-                  className="hover:text-[#183D2B] font-medium"
+                  className="hover:text-[#183D2B] font-medium transition-colors"
                 >
                   {contact.displayPhone || contact.phoneNumber}
                 </a>
               </div>
               <div className="flex items-center gap-3">
                 <Mail className="w-4 h-4 text-[#8B5E35] shrink-0" />
-                <a href={`mailto:${contact.email}`} className="hover:text-[#183D2B] break-all">
+                <a href={`mailto:${contact.email}`} className="hover:text-[#183D2B] break-all transition-colors">
                   {contact.email}
                 </a>
               </div>
@@ -177,7 +183,7 @@ export default function ContactUs() {
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => trackWhatsAppClick("homepage_contact_section", contact.whatsappPrefill)}
-                  className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.18em] font-medium text-[#183D2B] hover:text-[#8B5E35] transition-colors"
+                  className="editorial-link text-xs uppercase tracking-[0.18em] font-medium text-[#183D2B] hover:text-[#8B5E35] transition-colors pb-0.5"
                 >
                   <WhatsAppIcon className="w-4 h-4 fill-current text-[#25D366]" />
                   <span>Message Jibu on WhatsApp</span>
@@ -185,11 +191,11 @@ export default function ContactUs() {
                 </a>
               </div>
             </div>
-          </div>
+          </TextReveal>
 
           {/* Right Column: Quick Consultation Form */}
-          <div className="lg:col-span-7">
-            <div className="p-6 sm:p-8 lg:p-9 rounded-xl bg-white/80 border border-[#E9E0D2]">
+          <TextReveal delay={0.18} className="lg:col-span-7">
+            <div className="p-6 sm:p-8 lg:p-9 rounded-xl bg-white/80 border border-[#E9E0D2] transition-shadow duration-500 hover:shadow-[0_18px_40px_rgba(24,61,43,0.06)]">
               {isSubmitted ? (
                 <div className="py-10 text-center space-y-4">
                   <div className="w-14 h-14 rounded-full bg-[#183D2B]/10 text-[#183D2B] flex items-center justify-center mx-auto">
@@ -338,7 +344,7 @@ export default function ContactUs() {
                 </form>
               )}
             </div>
-          </div>
+          </TextReveal>
         </div>
       </div>
     </section>

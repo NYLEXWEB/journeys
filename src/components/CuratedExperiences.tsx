@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 import { useWebsiteContent } from "@/hooks/useWebsiteContent";
 import { isPubliclyPublished } from "@/lib/businessConfig";
-import ScrollReveal from "./ScrollReveal";
+import { HeadingReveal, TextReveal, StaggerItem } from "./motion/EditorialReveal";
 
 export interface ExperienceItem {
   id: string;
@@ -177,27 +177,33 @@ export default function CuratedExperiences() {
     <section id="experiences" className="pt-12 sm:pt-16 md:pt-20 pb-20 sm:pb-24 md:pb-28 bg-[#FFFCF5] relative overflow-visible">
       <div className="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Section Header */}
-        <ScrollReveal className="mb-8 sm:mb-12">
+        <div className="mb-8 sm:mb-12">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-5 sm:pb-6 border-b border-[#E9E0D2]">
             <div className="space-y-2.5">
-              <span className="text-[11px] font-sans tracking-[0.22em] uppercase text-[#8B5E35] font-medium block">
-                Curated Experiences
-              </span>
-              <h2 className="editorial-heading text-2xl min-[400px]:text-3xl sm:text-4xl lg:text-5xl">
-                Immersive Local Knowledge, <span className="editorial-accent">Privately Guided</span>
-              </h2>
+              <TextReveal>
+                <span className="text-[11px] font-sans tracking-[0.22em] uppercase text-[#8B5E35] font-medium block">
+                  Curated Experiences
+                </span>
+              </TextReveal>
+              <HeadingReveal delay={0.08}>
+                <h2 className="editorial-heading text-2xl min-[400px]:text-3xl sm:text-4xl lg:text-5xl">
+                  Immersive Local Knowledge, <span className="editorial-accent">Privately Guided</span>
+                </h2>
+              </HeadingReveal>
             </div>
 
-            <Link
-              prefetch={true}
-              href="/experiences"
-              className="inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.18em] font-medium text-[#183D2B] hover:text-[#8B5E35] transition-colors self-start md:self-end border-b border-[#183D2B]/30 hover:border-[#8B5E35] pb-1"
-            >
-              <span>All Experiences ({experiencesData.length})</span>
-              <ArrowUpRight className="w-3.5 h-3.5" />
-            </Link>
+            <TextReveal delay={0.14} className="self-start md:self-end">
+              <Link
+                prefetch={true}
+                href="/experiences"
+                className="editorial-link text-xs uppercase tracking-[0.18em] font-medium text-[#183D2B] hover:text-[#8B5E35] transition-colors pb-1"
+              >
+                <span>All Experiences ({experiencesData.length})</span>
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </Link>
+            </TextReveal>
           </div>
-        </ScrollReveal>
+        </div>
 
         {/* Asymmetric Editorial Bento Grid on Desktop + Clean Responsive Grid on Mobile */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-5 sm:gap-6">
@@ -206,24 +212,24 @@ export default function CuratedExperiences() {
             const isFeaturedWide = idx === 0 || idx === 5 || idx === 6;
 
             return (
-              <ScrollReveal key={exp.id} delay={Math.min(idx * 0.05, 0.25)} className={colSpanClass}>
+              <StaggerItem key={exp.id} index={idx} className={colSpanClass}>
                 <Link
                   href={`/experiences/${exp.id}`}
                   className={`group relative ${
                     isFeaturedWide ? "h-[340px] sm:h-[390px] lg:h-[430px]" : "h-[330px] sm:h-[370px] lg:h-[400px]"
-                  } rounded-xl overflow-hidden cursor-pointer select-none bg-[#183D2B] block`}
+                  } rounded-xl overflow-hidden cursor-pointer select-none bg-[#183D2B] block transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 hover:shadow-[0_22px_50px_rgba(24,61,43,0.18)]`}
                 >
                   <Image
                     src={exp.image}
                     alt={`${exp.title} - South India bespoke travel experience`}
                     fill
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 45vw"
-                    className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                    className="object-cover media-hover-zoom"
                   />
 
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent transition-opacity duration-500 group-hover:from-black/85" />
 
-                  <div className="absolute inset-x-0 bottom-0 z-10 p-5 sm:p-7 flex flex-col justify-end space-y-2">
+                  <div className="absolute inset-x-0 bottom-0 z-10 p-5 sm:p-7 flex flex-col justify-end space-y-2 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1">
                     <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.18em] text-[#E9E0D2]/90 font-medium">
                       <span>{exp.number}</span>
                       {exp.idealDuration && (
@@ -245,12 +251,12 @@ export default function CuratedExperiences() {
                     <div className="pt-0.5">
                       <span className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.18em] font-medium text-[#E9E0D2] group-hover:text-white transition-colors">
                         <span>Explore Experience</span>
-                        <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                        <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1" />
                       </span>
                     </div>
                   </div>
                 </Link>
-              </ScrollReveal>
+              </StaggerItem>
             );
           })}
         </div>

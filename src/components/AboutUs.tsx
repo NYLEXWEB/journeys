@@ -8,7 +8,7 @@ import {
   ArrowUpRight,
 } from "lucide-react";
 import { useWebsiteContent } from "@/hooks/useWebsiteContent";
-import ScrollReveal from "./ScrollReveal";
+import { HeadingReveal, TextReveal, PhotoReveal } from "./motion/EditorialReveal";
 
 export default function AboutUs() {
   const content = useWebsiteContent();
@@ -45,25 +45,31 @@ export default function AboutUs() {
     <section id="about" className="pt-12 sm:pt-16 md:pt-20 pb-20 sm:pb-24 md:pb-28 bg-[#FFFCF5] relative overflow-hidden">
       <div className="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Section Header */}
-        <ScrollReveal className="mb-8 sm:mb-10">
+        <div className="mb-8 sm:mb-10">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-5 sm:pb-7 border-b border-[#E9E0D2]">
             <div className="space-y-2.5">
-              <span className="text-[11px] font-sans tracking-[0.22em] uppercase text-[#8B5E35] font-medium block">
-                Our Approach
-              </span>
-              <h2 className="editorial-heading text-2xl min-[400px]:text-3xl sm:text-4xl lg:text-5xl">
-                South India, experienced with <span className="editorial-accent">warmth &amp; clarity</span>
-              </h2>
+              <TextReveal>
+                <span className="text-[11px] font-sans tracking-[0.22em] uppercase text-[#8B5E35] font-medium block">
+                  Our Approach
+                </span>
+              </TextReveal>
+              <HeadingReveal delay={0.08}>
+                <h2 className="editorial-heading text-2xl min-[400px]:text-3xl sm:text-4xl lg:text-5xl">
+                  South India, experienced with <span className="editorial-accent">warmth &amp; clarity</span>
+                </h2>
+              </HeadingReveal>
             </div>
-            <p className="text-xs sm:text-sm font-light text-[#242424]/75 max-w-md leading-relaxed self-start md:self-end">
-              Personally planned routes across Kerala and South India&apos;s Western Ghats, tranquil backwaters, and historic coasts.
-            </p>
+            <TextReveal delay={0.14} className="self-start md:self-end">
+              <p className="text-xs sm:text-sm font-light text-[#242424]/75 max-w-md leading-relaxed">
+                Personally planned routes across Kerala and South India&apos;s Western Ghats, tranquil backwaters, and historic coasts.
+              </p>
+            </TextReveal>
           </div>
-        </ScrollReveal>
+        </div>
 
-        {/* Tab Navigation Bar */}
-        <ScrollReveal delay={0.08} className="w-full overflow-x-auto no-scrollbar mb-8 sm:mb-10 pb-1">
-          <div className="inline-flex items-center gap-2 sm:gap-4 border-b border-[#E9E0D2] w-max">
+        {/* Tab Navigation Bar with fluid sliding underline */}
+        <TextReveal delay={0.1} className="w-full overflow-x-auto no-scrollbar mb-8 sm:mb-10 pb-1">
+          <div className="inline-flex items-center gap-2 sm:gap-5 border-b border-[#E9E0D2] w-max">
             {tabs.map((tab) => {
               const isActive = activeTab === tab.id;
               return (
@@ -72,18 +78,25 @@ export default function AboutUs() {
                   type="button"
                   suppressHydrationWarning
                   onClick={() => setActiveTab(tab.id)}
-                  className={`flex items-center gap-2 px-3 sm:px-4 py-3 text-xs sm:text-sm font-sans tracking-wide transition-colors whitespace-nowrap cursor-pointer border-b-2 -mb-[1px] ${
+                  className={`relative flex items-center gap-2 px-3 sm:px-4 py-3 text-xs sm:text-sm font-sans tracking-wide transition-colors whitespace-nowrap cursor-pointer ${
                     isActive
-                      ? "border-[#183D2B] text-[#183D2B] font-medium"
-                      : "border-transparent text-[#242424]/60 hover:text-[#183D2B]"
+                      ? "text-[#183D2B] font-medium"
+                      : "text-[#242424]/60 hover:text-[#183D2B]"
                   }`}
                 >
                   <span>{tab.label}</span>
+                  {isActive && (
+                    <motion.span
+                      layoutId="about-active-tab"
+                      transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                      className="absolute inset-x-0 -bottom-[1px] h-[2px] bg-[#183D2B]"
+                    />
+                  )}
                 </button>
               );
             })}
           </div>
-        </ScrollReveal>
+        </TextReveal>
 
         {/* Interactive Tab Panels */}
         <AnimatePresence mode="wait">
@@ -97,16 +110,16 @@ export default function AboutUs() {
               transition={{ duration: 0.3 }}
               className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center"
             >
-              <div className="lg:col-span-5">
-                <div className="relative h-72 sm:h-96 rounded-xl overflow-hidden bg-[#E9E0D2]/40">
+              <div className="lg:col-span-5 group">
+                <PhotoReveal className="relative h-72 sm:h-96 rounded-xl overflow-hidden bg-[#E9E0D2]/40">
                   <Image
                     src={about.storyImage || "/images/generated/tea-plantation-approach.webp"}
                     alt="Munnar tea highlands and hill bungalow landscape"
                     fill
                     sizes="(max-width: 1024px) 100vw, 45vw"
-                    className="object-cover"
+                    className="object-cover media-hover-zoom"
                   />
-                </div>
+                </PhotoReveal>
                 <div className="mt-3 flex items-center justify-between text-xs text-[#242424]/70">
                   <span className="uppercase tracking-[0.2em] text-[10px] text-[#8B5E35] font-medium">
                     Western Ghats &middot; Kerala
@@ -159,16 +172,16 @@ export default function AboutUs() {
               transition={{ duration: 0.3 }}
               className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center"
             >
-              <div className="lg:col-span-5">
-                <div className="relative h-80 sm:h-[420px] rounded-xl overflow-hidden bg-[#E9E0D2]/40">
+              <div className="lg:col-span-5 group">
+                <PhotoReveal className="relative h-80 sm:h-[420px] rounded-xl overflow-hidden bg-[#E9E0D2]/40">
                   <Image
                     src={about.jibuImage || "/images/generated/fort-kochi-heritage.webp"}
                     alt="Jibu Thomas - Founder of Journeys by Jibu Thomas"
                     fill
                     sizes="(max-width: 1024px) 100vw, 40vw"
-                    className="object-cover object-top"
+                    className="object-cover object-top media-hover-zoom"
                   />
-                </div>
+                </PhotoReveal>
                 <div className="mt-3 flex items-center justify-between text-xs">
                   <span className="text-[10px] uppercase tracking-[0.2em] text-[#8B5E35] font-medium">
                     {about.jibuBadge || "Founder · Lead Travel Planner"}

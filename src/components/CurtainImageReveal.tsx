@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
+import { motion, useScroll, useTransform, useReducedMotion } from "framer-motion";
 import { useWebsiteContent } from "@/hooks/useWebsiteContent";
 
 interface CurtainImageRevealProps {
@@ -23,6 +24,15 @@ export default function CurtainImageReveal({
   const [mounted, setMounted] = useState(false);
   const [isActive, setIsActive] = useState(false);
   const spacerRef = useRef<HTMLDivElement>(null);
+  const shouldReduceMotion = useReducedMotion();
+
+  const { scrollYProgress } = useScroll({
+    target: spacerRef,
+    offset: ["start end", "end start"],
+  });
+
+  const mediaScale = useTransform(scrollYProgress, [0, 1], [1.1, 1.0]);
+  const mediaY = useTransform(scrollYProgress, [0, 1], ["-3.5%", "3.5%"]);
 
   useEffect(() => {
     setMounted(true);
@@ -59,13 +69,18 @@ export default function CurtainImageReveal({
             }}
             aria-hidden="true"
           >
-            <img
+            <motion.img
               src={effectiveImageSrc}
               alt={alt}
+              style={
+                shouldReduceMotion
+                  ? undefined
+                  : { scale: mediaScale, y: mediaY, willChange: "transform" }
+              }
               className="w-full h-full object-cover select-none"
               loading="lazy"
             />
-            <div className="absolute inset-0 bg-gradient-to-b from-[#183D2B]/20 via-transparent to-[#183D2B]/35 pointer-events-none" />
+            <div className="absolute inset-0 bg-gradient-to-b from-[#183D2B]/25 via-transparent to-[#183D2B]/40 pointer-events-none" />
           </div>,
           document.body
         )

@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import { useWebsiteContent } from "@/hooks/useWebsiteContent";
 
@@ -160,6 +161,7 @@ export default function Hero() {
   }, [currentIndex, heroSlides, isHeroVisible]);
 
   const currentSlide = heroSlides[currentIndex] || heroSlides[0];
+  const shouldReduceMotion = useReducedMotion();
 
   return (
     <section
@@ -212,8 +214,8 @@ export default function Hero() {
                 playsInline
                 loop
                 preload={idx === 0 ? "auto" : "metadata"}
-                className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-1000 ease-in-out ${
-                  isActive ? "opacity-95 z-10" : "opacity-0 z-0 pointer-events-none"
+                className={`absolute inset-0 w-full h-full object-cover transition-all duration-[1400ms] ease-out ${
+                  isActive ? "opacity-95 scale-100 z-10" : "opacity-0 scale-105 z-0 pointer-events-none"
                 }`}
               />
             );
@@ -231,47 +233,84 @@ export default function Hero() {
           style={{ willChange: "transform, opacity" }}
         >
           <div className="w-full max-w-4xl mx-auto flex flex-col items-center pointer-events-auto space-y-5 sm:space-y-6">
-            {/* Quiet Regional Eyebrow */}
-            <div className="inline-flex items-center gap-2.5 text-[#E9E0D2] text-[11px] sm:text-xs uppercase tracking-[0.26em] font-medium">
-              <span>{currentSlide.word || currentSlide.tag}</span>
-              {currentSlide.location && (
-                <>
-                  <span className="text-white/40">&mdash;</span>
-                  <span className="text-white/90">{currentSlide.location}</span>
-                </>
-              )}
+            {/* Animated Regional Eyebrow synced with video slides */}
+            <div className="h-5 flex items-center justify-center overflow-hidden">
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={currentSlide.word || currentIndex}
+                  initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={shouldReduceMotion ? undefined : { opacity: 0, y: -8 }}
+                  transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                  className="inline-flex items-center gap-2.5 text-[#E9E0D2] text-[11px] sm:text-xs uppercase tracking-[0.26em] font-medium"
+                >
+                  <span>{currentSlide.word || currentSlide.tag}</span>
+                  {currentSlide.location && (
+                    <>
+                      <span className="text-white/40">&mdash;</span>
+                      <span className="text-white/90">{currentSlide.location}</span>
+                    </>
+                  )}
+                </motion.div>
+              </AnimatePresence>
             </div>
 
-            {/* Required Primary Headline */}
+            {/* Required Primary Headline with smooth masked line reveal */}
             <h1 className="text-3xl min-[400px]:text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-serif font-light text-[#FFFCF5] tracking-[-0.02em] leading-[1.1] drop-shadow-[0_4px_24px_rgba(0,0,0,0.65)] max-w-4xl">
-              Kerala &amp; South India,{" "}
-              <span className="italic font-normal text-[#E9E0D2]">
-                thoughtfully planned around you.
+              <span className="block overflow-hidden">
+                <motion.span
+                  initial={shouldReduceMotion ? false : { y: "35%", opacity: 0 }}
+                  animate={{ y: "0%", opacity: 1 }}
+                  transition={{ duration: 0.75, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+                  className="block"
+                >
+                  Kerala &amp; South India,
+                </motion.span>
+              </span>
+              <span className="block overflow-hidden">
+                <motion.span
+                  initial={shouldReduceMotion ? false : { y: "35%", opacity: 0 }}
+                  animate={{ y: "0%", opacity: 1 }}
+                  transition={{ duration: 0.85, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                  className="block italic font-normal text-[#E9E0D2]"
+                >
+                  thoughtfully planned around you.
+                </motion.span>
               </span>
             </h1>
 
             {/* Required Supporting Copy */}
-            <p className="text-sm sm:text-base md:text-lg text-white/90 font-light leading-relaxed max-w-2xl drop-shadow-[0_2px_12px_rgba(0,0,0,0.75)]">
+            <motion.p
+              initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, delay: 0.32, ease: [0.22, 1, 0.36, 1] }}
+              className="text-sm sm:text-base md:text-lg text-white/90 font-light leading-relaxed max-w-2xl drop-shadow-[0_2px_12px_rgba(0,0,0,0.75)]"
+            >
               Private, personalised journeys. Handpicked stays. Authentic local experiences. Personally curated by Jibu Thomas.
-            </p>
+            </motion.p>
 
-            {/* Clear CTA Hierarchy */}
-            <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3.5 sm:gap-4 w-full sm:w-auto">
+            {/* Clear CTA Hierarchy with tactile hover choreography */}
+            <motion.div
+              initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, delay: 0.42, ease: [0.22, 1, 0.36, 1] }}
+              className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3.5 sm:gap-4 w-full sm:w-auto"
+            >
               <Link
                 href="/plan-your-journey"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-[#FFFCF5] hover:bg-[#8B5E35] text-[#183D2B] hover:text-[#FFFCF5] text-xs uppercase tracking-[0.18em] font-semibold transition-colors duration-300 shadow-lg"
+                className="group w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-[#FFFCF5] hover:bg-[#8B5E35] text-[#183D2B] hover:text-[#FFFCF5] text-xs uppercase tracking-[0.18em] font-semibold transition-all duration-300 shadow-lg hover:shadow-xl hover:-translate-y-0.5 active:translate-y-0"
               >
                 <span>Plan Your Journey</span>
-                <ArrowUpRight className="w-4 h-4" />
+                <ArrowUpRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </Link>
 
               <Link
                 href="#destinations"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-black/30 hover:bg-black/50 text-[#FFFCF5] border border-white/40 text-xs uppercase tracking-[0.18em] font-medium transition-colors duration-300"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-black/30 hover:bg-white/15 text-[#FFFCF5] border border-white/40 hover:border-white/75 text-xs uppercase tracking-[0.18em] font-medium transition-all duration-300 hover:-translate-y-0.5"
               >
                 <span>Discover Kerala</span>
               </Link>
-            </div>
+            </motion.div>
           </div>
         </div>
 
@@ -281,20 +320,27 @@ export default function Hero() {
           className="absolute bottom-4 sm:bottom-7 inset-x-0 z-30 px-4 sm:px-8 lg:px-12 pointer-events-none"
         >
           <div className="w-full max-w-[1600px] mx-auto flex flex-col md:flex-row items-center justify-between gap-3">
-            {/* Left: Storytelling Slide Indicator Buttons */}
-            <div className="hidden md:flex flex-1 items-center gap-2 pointer-events-auto">
+            {/* Left: Storytelling Slide Indicator Buttons with sliding highlight */}
+            <div className="hidden md:flex flex-1 items-center gap-1.5 pointer-events-auto">
               {heroSlides.map((s, idx) => (
                 <button
                   key={s.slideId || idx}
                   type="button"
                   onClick={() => setCurrentIndex(idx)}
                   aria-label={`View ${s.word} slide`}
-                  className={`px-3 py-1 rounded-full text-[11px] uppercase tracking-[0.16em] transition-colors cursor-pointer ${
+                  className={`relative px-3.5 py-1.5 rounded-full text-[11px] uppercase tracking-[0.16em] transition-colors cursor-pointer ${
                     idx === currentIndex
-                      ? "bg-white/20 text-white font-medium border border-white/30"
-                      : "text-white/65 hover:text-white"
+                      ? "text-white font-medium"
+                      : "text-white/60 hover:text-white"
                   }`}
                 >
+                  {idx === currentIndex && (
+                    <motion.span
+                      layoutId="hero-slide-pill"
+                      transition={{ type: "spring", stiffness: 360, damping: 32 }}
+                      className="absolute inset-0 rounded-full bg-white/20 border border-white/35 -z-10"
+                    />
+                  )}
                   {s.word}
                 </button>
               ))}

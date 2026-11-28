@@ -3,10 +3,11 @@
 import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { motion, AnimatePresence } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import { useWebsiteContent } from "@/hooks/useWebsiteContent";
 import { buildWhatsAppUrl, isPubliclyPublished, resolveContactInfo } from "@/lib/businessConfig";
-import ScrollReveal from "./ScrollReveal";
+import { HeadingReveal, TextReveal, StaggerItem } from "./motion/EditorialReveal";
 import { WhatsAppIcon } from "./WhatsAppIcon";
 
 export interface ServiceItem {
@@ -142,25 +143,31 @@ export default function OurServices() {
     <section id="services" className="pt-14 sm:pt-20 pb-20 sm:pb-24 bg-[#FFFCF5] relative overflow-hidden">
       <div className="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Section Header */}
-        <ScrollReveal className="mb-8 sm:mb-12">
+        <div className="mb-8 sm:mb-12">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-5 sm:pb-6 border-b border-[#E9E0D2]">
             <div className="space-y-2.5">
-              <span className="text-[11px] font-sans tracking-[0.22em] uppercase text-[#8B5E35] font-medium block">
-                Ways to Travel &amp; Stays
-              </span>
-              <h2 className="editorial-heading text-2xl min-[400px]:text-3xl sm:text-4xl lg:text-5xl">
-                Seamless Logistics, <span className="editorial-accent">Handpicked Stays</span>
-              </h2>
+              <TextReveal>
+                <span className="text-[11px] font-sans tracking-[0.22em] uppercase text-[#8B5E35] font-medium block">
+                  Ways to Travel &amp; Stays
+                </span>
+              </TextReveal>
+              <HeadingReveal delay={0.08}>
+                <h2 className="editorial-heading text-2xl min-[400px]:text-3xl sm:text-4xl lg:text-5xl">
+                  Seamless Logistics, <span className="editorial-accent">Handpicked Stays</span>
+                </h2>
+              </HeadingReveal>
             </div>
-            <p className="text-xs sm:text-sm font-light text-[#242424]/75 max-w-md leading-relaxed self-start md:self-end">
-              Every aspect of moving across South India—from private drivers to character stays—is coordinated around comfort and unhurried time.
-            </p>
+            <TextReveal delay={0.14} className="self-start md:self-end">
+              <p className="text-xs sm:text-sm font-light text-[#242424]/75 max-w-md leading-relaxed">
+                Every aspect of moving across South India—from private drivers to character stays—is coordinated around comfort and unhurried time.
+              </p>
+            </TextReveal>
           </div>
-        </ScrollReveal>
+        </div>
 
         {/* Clean Architectural Selector + Asymmetric Editorial Panel */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-          {/* Left Rail: Minimal Editorial Chapters */}
+          {/* Left Rail: Minimal Editorial Chapters with sliding indicator */}
           <div className="lg:col-span-5 divide-y divide-[#E9E0D2] border-y border-[#E9E0D2]">
             {rawServices.map((item, idx) => {
               const isSelected = idx === activeIndex;
@@ -170,23 +177,30 @@ export default function OurServices() {
                   type="button"
                   suppressHydrationWarning
                   onClick={() => setActiveIndex(idx)}
-                  className={`w-full text-left py-4 sm:py-5 px-3 sm:px-4 transition-colors cursor-pointer flex items-baseline gap-4 border-l-2 ${
+                  className={`relative group w-full text-left py-4 sm:py-5 px-3.5 sm:px-5 transition-colors cursor-pointer flex items-baseline gap-4 ${
                     isSelected
-                      ? "border-l-[#183D2B] bg-[#F5EFE4]/55 text-[#183D2B]"
-                      : "border-l-transparent text-[#242424] hover:bg-[#F5EFE4]/30"
+                      ? "bg-[#F5EFE4]/60 text-[#183D2B]"
+                      : "text-[#242424] hover:bg-[#F5EFE4]/30"
                   }`}
                 >
+                  {isSelected && (
+                    <motion.span
+                      layoutId="service-active-bar"
+                      transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                      className="absolute left-0 top-0 bottom-0 w-[2.5px] bg-[#183D2B]"
+                    />
+                  )}
                   <span
-                    className={`font-serif italic text-sm shrink-0 ${
-                      isSelected ? "text-[#8B5E35]" : "text-[#8B5E35]/70"
+                    className={`font-serif italic text-sm shrink-0 transition-colors ${
+                      isSelected ? "text-[#8B5E35]" : "text-[#8B5E35]/70 group-hover:text-[#8B5E35]"
                     }`}
                   >
                     {item.number}
                   </span>
-                  <div className="min-w-0 flex-1 space-y-1">
+                  <div className="min-w-0 flex-1 space-y-1 transition-transform duration-300 group-hover:translate-x-1">
                     <h3
                       className={`font-serif text-lg sm:text-xl leading-snug transition-colors ${
-                        isSelected ? "text-[#183D2B] font-normal" : "text-[#183D2B]/80 font-light"
+                        isSelected ? "text-[#183D2B] font-normal" : "text-[#183D2B]/80 font-light group-hover:text-[#183D2B]"
                       }`}
                     >
                       {item.title}
@@ -200,61 +214,77 @@ export default function OurServices() {
             })}
           </div>
 
-          {/* Right Stage: Selected Detail */}
-          {currentService && (
-            <div className="lg:col-span-7 grid grid-cols-1 md:grid-cols-12 gap-7 items-stretch">
-              <div className="md:col-span-6 relative h-64 sm:h-80 md:h-auto min-h-[300px] rounded-xl overflow-hidden bg-[#E9E0D2]/40">
-                <Image
-                  src={currentService.image || "/images/services/private-chauffeur.webp"}
-                  alt={currentService.title}
-                  fill
-                  sizes="(max-width: 768px) 100vw, 40vw"
-                  className="object-cover"
-                />
-              </div>
-
-              <div className="md:col-span-6 flex flex-col justify-between space-y-5 py-1">
-                <div className="space-y-4">
-                  <span className="text-[11px] font-sans uppercase tracking-[0.2em] text-[#8B5E35] font-medium block">
-                    {REGION_MAP[currentService.id] || "Kerala & South India"}
-                  </span>
-                  <h3 className="text-2xl sm:text-3xl font-serif text-[#183D2B] font-normal leading-tight">
-                    {currentService.title}
-                  </h3>
-                  <p className="text-sm text-[#242424]/75 font-light leading-relaxed">
-                    {currentService.description}
-                  </p>
-                  <ul className="space-y-2.5 pt-3 border-t border-[#E9E0D2]">
-                    {currentService.points.map((pt, pIdx) => (
-                      <li key={pIdx} className="flex items-start gap-2.5 text-xs sm:text-sm text-[#242424]/80 font-light leading-relaxed">
-                        <span className="text-[#8B5E35] shrink-0 select-none">&mdash;</span>
-                        <span>{pt}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div className="pt-4 border-t border-[#E9E0D2] flex flex-wrap items-center gap-3">
-                  <Link
-                    href="/plan-your-journey"
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#183D2B] hover:bg-[#8B5E35] text-[#FFFCF5] text-xs uppercase tracking-[0.18em] font-semibold transition-colors"
+          {/* Right Stage: Selected Detail with smooth transition */}
+          <div className="lg:col-span-7">
+            <AnimatePresence mode="wait">
+              {currentService && (
+                <motion.div
+                  key={currentService.id}
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -10 }}
+                  transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+                  className="grid grid-cols-1 md:grid-cols-12 gap-7 items-stretch"
+                >
+                  <motion.div
+                    initial={{ scale: 1.05, opacity: 0.85 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+                    className="md:col-span-6 group relative h-64 sm:h-80 md:h-auto min-h-[300px] rounded-xl overflow-hidden bg-[#E9E0D2]/40"
                   >
-                    <span>Plan Around This</span>
-                    <ArrowUpRight className="w-3.5 h-3.5" />
-                  </Link>
-                  <a
-                    href={whatsAppHref}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full border border-[#183D2B]/20 text-[#183D2B] hover:bg-[#183D2B]/5 text-xs uppercase tracking-[0.18em] font-medium transition-colors"
-                  >
-                    <WhatsAppIcon className="w-3.5 h-3.5 fill-current" />
-                    <span>Ask Jibu</span>
-                  </a>
-                </div>
-              </div>
-            </div>
-          )}
+                    <Image
+                      src={currentService.image || "/images/services/private-chauffeur.webp"}
+                      alt={currentService.title}
+                      fill
+                      sizes="(max-width: 768px) 100vw, 40vw"
+                      className="object-cover media-hover-zoom"
+                    />
+                  </motion.div>
+
+                  <div className="md:col-span-6 flex flex-col justify-between space-y-5 py-1">
+                    <div className="space-y-4">
+                      <span className="text-[11px] font-sans uppercase tracking-[0.2em] text-[#8B5E35] font-medium block">
+                        {REGION_MAP[currentService.id] || "Kerala & South India"}
+                      </span>
+                      <h3 className="text-2xl sm:text-3xl font-serif text-[#183D2B] font-normal leading-tight">
+                        {currentService.title}
+                      </h3>
+                      <p className="text-sm text-[#242424]/75 font-light leading-relaxed">
+                        {currentService.description}
+                      </p>
+                      <ul className="space-y-2.5 pt-3 border-t border-[#E9E0D2]">
+                        {currentService.points.map((pt, pIdx) => (
+                          <li key={pIdx} className="flex items-start gap-2.5 text-xs sm:text-sm text-[#242424]/80 font-light leading-relaxed">
+                            <span className="text-[#8B5E35] shrink-0 select-none">&mdash;</span>
+                            <span>{pt}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    <div className="pt-4 border-t border-[#E9E0D2] flex flex-wrap items-center gap-3">
+                      <Link
+                        href="/plan-your-journey"
+                        className="group inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#183D2B] hover:bg-[#8B5E35] text-[#FFFCF5] text-xs uppercase tracking-[0.18em] font-semibold transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md"
+                      >
+                        <span>Plan Around This</span>
+                        <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                      </Link>
+                      <a
+                        href={whatsAppHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full border border-[#183D2B]/20 text-[#183D2B] hover:bg-[#183D2B]/5 text-xs uppercase tracking-[0.18em] font-medium transition-all duration-300 hover:-translate-y-0.5"
+                      >
+                        <WhatsAppIcon className="w-3.5 h-3.5 fill-current" />
+                        <span>Ask Jibu</span>
+                      </a>
+                    </div>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
         </div>
 
         {/* Dynamic Handpicked Stays Strip when published stays exist in CMS */}
@@ -271,37 +301,36 @@ export default function OurServices() {
               </div>
               <Link
                 href="/plan-your-journey"
-                className="text-xs uppercase tracking-[0.18em] text-[#183D2B] hover:text-[#8B5E35] font-medium inline-flex items-center gap-1.5"
+                className="editorial-link text-xs uppercase tracking-[0.18em] text-[#183D2B] hover:text-[#8B5E35] font-medium w-fit"
               >
                 <span>Request Stay Recommendations</span>
                 <ArrowUpRight className="w-3.5 h-3.5" />
               </Link>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {publishedStays.slice(0, 6).map((stay: any) => (
-                <div
-                  key={stay.id}
-                  className="group flex flex-col space-y-3"
-                >
-                  <div className="relative h-52 rounded-xl overflow-hidden bg-[#E9E0D2]/40">
-                    <Image
-                      src={stay.image || "/images/services/handpicked-stays.webp"}
-                      alt={stay.name}
-                      fill
-                      sizes="(max-width: 640px) 100vw, 33vw"
-                      className="object-cover transition-transform duration-700 group-hover:scale-105"
-                    />
+              {publishedStays.slice(0, 6).map((stay: any, idx: number) => (
+                <StaggerItem key={stay.id} index={idx}>
+                  <div className="group flex flex-col space-y-3">
+                    <div className="relative h-52 rounded-xl overflow-hidden bg-[#E9E0D2]/40">
+                      <Image
+                        src={stay.image || "/images/services/handpicked-stays.webp"}
+                        alt={stay.name}
+                        fill
+                        sizes="(max-width: 640px) 100vw, 33vw"
+                        className="object-cover media-hover-zoom"
+                      />
+                    </div>
+                    <div className="space-y-1 transition-transform duration-300 group-hover:translate-x-1">
+                      <span className="text-[10px] uppercase tracking-[0.18em] text-[#8B5E35] font-medium block">
+                        {stay.category} &middot; {stay.location}
+                      </span>
+                      <h4 className="font-serif text-xl text-[#183D2B] font-normal group-hover:text-[#8B5E35] transition-colors">{stay.name}</h4>
+                      <p className="text-xs text-[#242424]/70 font-light line-clamp-2 leading-relaxed">
+                        {stay.shortVibe || stay.description}
+                      </p>
+                    </div>
                   </div>
-                  <div className="space-y-1">
-                    <span className="text-[10px] uppercase tracking-[0.18em] text-[#8B5E35] font-medium block">
-                      {stay.category} &middot; {stay.location}
-                    </span>
-                    <h4 className="font-serif text-xl text-[#183D2B] font-normal">{stay.name}</h4>
-                    <p className="text-xs text-[#242424]/70 font-light line-clamp-2 leading-relaxed">
-                      {stay.shortVibe || stay.description}
-                    </p>
-                  </div>
-                </div>
+                </StaggerItem>
               ))}
             </div>
           </div>

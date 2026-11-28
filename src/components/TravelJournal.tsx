@@ -6,7 +6,7 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { useWebsiteContent } from "@/hooks/useWebsiteContent";
 import { isPubliclyPublished } from "@/lib/businessConfig";
-import ScrollReveal from "./ScrollReveal";
+import { HeadingReveal, TextReveal, PhotoReveal, StaggerItem } from "./motion/EditorialReveal";
 
 export interface JournalArticle {
   id: string;
@@ -146,27 +146,33 @@ export default function TravelJournal() {
     <section id="blog" className="pt-12 sm:pt-16 md:pt-20 pb-20 sm:pb-24 md:pb-28 bg-[#FFFCF5] relative overflow-hidden">
       <div className="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Section Header */}
-        <ScrollReveal className="mb-10 sm:mb-12">
+        <div className="mb-10 sm:mb-12">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-5 sm:pb-6 border-b border-[#E9E0D2]">
             <div className="space-y-2.5">
-              <span className="text-[11px] font-sans tracking-[0.22em] uppercase text-[#8B5E35] font-medium block">
-                Travel Journal
-              </span>
-              <h2 className="editorial-heading text-2xl min-[400px]:text-3xl sm:text-4xl lg:text-5xl">
-                Reflections from South India, <span className="editorial-accent">Written with Care</span>
-              </h2>
+              <TextReveal>
+                <span className="text-[11px] font-sans tracking-[0.22em] uppercase text-[#8B5E35] font-medium block">
+                  Travel Journal
+                </span>
+              </TextReveal>
+              <HeadingReveal delay={0.08}>
+                <h2 className="editorial-heading text-2xl min-[400px]:text-3xl sm:text-4xl lg:text-5xl">
+                  Reflections from South India, <span className="editorial-accent">Written with Care</span>
+                </h2>
+              </HeadingReveal>
             </div>
 
-            <Link
-              prefetch={true}
-              href="/journal"
-              className="inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.18em] font-medium text-[#183D2B] hover:text-[#8B5E35] transition-colors self-start md:self-end border-b border-[#183D2B]/30 hover:border-[#8B5E35] pb-1"
-            >
-              <span>All Stories</span>
-              <ArrowUpRight className="w-3.5 h-3.5" />
-            </Link>
+            <TextReveal delay={0.14} className="self-start md:self-end">
+              <Link
+                prefetch={true}
+                href="/journal"
+                className="editorial-link text-xs uppercase tracking-[0.18em] font-medium text-[#183D2B] hover:text-[#8B5E35] transition-colors pb-1"
+              >
+                <span>All Stories</span>
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </Link>
+            </TextReveal>
           </div>
-        </ScrollReveal>
+        </div>
 
         {/* Quiet Editorial Split Layout (No boxed cards, no floating image badges) */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
@@ -175,17 +181,17 @@ export default function TravelJournal() {
             href={`/blog/${leadArticle.id}`}
             className="lg:col-span-7 group block cursor-pointer"
           >
-            <div className="relative aspect-[16/10] w-full rounded-xl overflow-hidden bg-[#E9E0D2]/40">
+            <PhotoReveal className="relative aspect-[16/10] w-full rounded-xl overflow-hidden bg-[#E9E0D2]/40">
               <Image
                 src={leadArticle.image}
                 alt={`${leadArticle.title} - Kerala travel story`}
                 fill
                 sizes="(max-width: 1024px) 100vw, 58vw"
-                className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                className="object-cover media-hover-zoom"
               />
-            </div>
+            </PhotoReveal>
 
-            <div className="pt-5 sm:pt-6 space-y-3">
+            <TextReveal delay={0.12} className="pt-5 sm:pt-6 space-y-3">
               <div className="flex items-center gap-2.5 text-[11px] uppercase tracking-[0.18em] text-[#8B5E35] font-medium">
                 <span>{leadArticle.category}</span>
                 {leadArticle.readTime && (
@@ -196,7 +202,7 @@ export default function TravelJournal() {
                 )}
               </div>
 
-              <h3 className="text-2xl sm:text-3xl lg:text-[2rem] font-serif text-[#183D2B] font-normal leading-[1.2] tracking-[-0.015em] group-hover:text-[#8B5E35] transition-colors">
+              <h3 className="text-2xl sm:text-3xl lg:text-[2rem] font-serif text-[#183D2B] font-normal leading-[1.2] tracking-[-0.015em] group-hover:text-[#8B5E35] transition-colors duration-300">
                 {leadArticle.title}
               </h3>
 
@@ -205,54 +211,55 @@ export default function TravelJournal() {
               </p>
 
               <div className="pt-1">
-                <span className="inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.18em] text-[#183D2B] font-medium group-hover:text-[#8B5E35] transition-colors">
+                <span className="editorial-link text-xs uppercase tracking-[0.18em] text-[#183D2B] font-medium group-hover:text-[#8B5E35] transition-colors">
                   <span>Read Story</span>
                   <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </span>
               </div>
-            </div>
+            </TextReveal>
           </Link>
 
           {/* Companion Stories */}
           <div className="lg:col-span-5 flex flex-col divide-y divide-[#E9E0D2] border-t lg:border-t-0 border-b border-[#E9E0D2]">
             {sideArticles.map((article, idx) => (
-              <Link
-                key={article.id}
-                href={`/blog/${article.id}`}
-                className={`group flex flex-row gap-4 sm:gap-5 items-center cursor-pointer ${
-                  idx === 0 ? "py-5 lg:pt-0 lg:pb-6" : "py-5 sm:py-6"
-                }`}
-              >
-                <div className="relative w-24 sm:w-32 aspect-[4/3] shrink-0 rounded-lg overflow-hidden bg-[#E9E0D2]/40">
-                  <Image
-                    src={article.image}
-                    alt={`${article.title} - Kerala travel guide`}
-                    fill
-                    sizes="(max-width: 640px) 96px, 128px"
-                    className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
-                  />
-                </div>
-
-                <div className="space-y-1.5 flex-1 min-w-0">
-                  <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.16em] text-[#8B5E35] font-medium">
-                    <span className="truncate">{article.category}</span>
-                    {article.readTime && (
-                      <>
-                        <span className="text-[#242424]/30">&middot;</span>
-                        <span className="text-[#242424]/55 shrink-0">{article.readTime}</span>
-                      </>
-                    )}
+              <StaggerItem key={article.id} index={idx}>
+                <Link
+                  href={`/blog/${article.id}`}
+                  className={`group flex flex-row gap-4 sm:gap-5 items-center cursor-pointer ${
+                    idx === 0 ? "py-5 lg:pt-0 lg:pb-6" : "py-5 sm:py-6"
+                  }`}
+                >
+                  <div className="relative w-24 sm:w-32 aspect-[4/3] shrink-0 rounded-lg overflow-hidden bg-[#E9E0D2]/40">
+                    <Image
+                      src={article.image}
+                      alt={`${article.title} - Kerala travel guide`}
+                      fill
+                      sizes="(max-width: 640px) 96px, 128px"
+                      className="object-cover media-hover-zoom"
+                    />
                   </div>
 
-                  <h4 className="text-base sm:text-lg font-serif text-[#183D2B] font-normal leading-snug group-hover:text-[#8B5E35] transition-colors line-clamp-2">
-                    {article.title}
-                  </h4>
+                  <div className="space-y-1.5 flex-1 min-w-0 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1.5">
+                    <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.16em] text-[#8B5E35] font-medium">
+                      <span className="truncate">{article.category}</span>
+                      {article.readTime && (
+                        <>
+                          <span className="text-[#242424]/30">&middot;</span>
+                          <span className="text-[#242424]/55 shrink-0">{article.readTime}</span>
+                        </>
+                      )}
+                    </div>
 
-                  <p className="text-xs text-[#242424]/65 font-light line-clamp-1 leading-relaxed">
-                    {article.subtitle}
-                  </p>
-                </div>
-              </Link>
+                    <h4 className="text-base sm:text-lg font-serif text-[#183D2B] font-normal leading-snug group-hover:text-[#8B5E35] transition-colors line-clamp-2">
+                      {article.title}
+                    </h4>
+
+                    <p className="text-xs text-[#242424]/65 font-light line-clamp-1 leading-relaxed">
+                      {article.subtitle}
+                    </p>
+                  </div>
+                </Link>
+              </StaggerItem>
             ))}
           </div>
         </div>

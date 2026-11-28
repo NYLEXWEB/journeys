@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
+import { motion, useScroll, useTransform, useReducedMotion } from "framer-motion";
 
 interface CurtainVideoRevealProps {
   slot?: 1 | 2;
@@ -24,6 +25,15 @@ export default function CurtainVideoReveal({
   const [isActive, setIsActive] = useState(false);
   const spacerRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const shouldReduceMotion = useReducedMotion();
+
+  const { scrollYProgress } = useScroll({
+    target: spacerRef,
+    offset: ["start end", "end start"],
+  });
+
+  const videoScale = useTransform(scrollYProgress, [0, 1], [1.08, 1.0]);
+  const videoY = useTransform(scrollYProgress, [0, 1], ["-3%", "3%"]);
 
   useEffect(() => {
     setMounted(true);
@@ -89,7 +99,7 @@ export default function CurtainVideoReveal({
             }}
             aria-hidden="true"
           >
-            <video
+            <motion.video
               ref={videoRef}
               src={videoSrc}
               autoPlay
@@ -97,9 +107,14 @@ export default function CurtainVideoReveal({
               muted
               playsInline
               preload="metadata"
+              style={
+                shouldReduceMotion
+                  ? undefined
+                  : { scale: videoScale, y: videoY, willChange: "transform" }
+              }
               className="w-full h-full object-cover"
             />
-            <div className="absolute inset-0 bg-gradient-to-b from-[#183D2B]/20 via-transparent to-[#183D2B]/30 pointer-events-none" />
+            <div className="absolute inset-0 bg-gradient-to-b from-[#183D2B]/25 via-transparent to-[#183D2B]/35 pointer-events-none" />
           </div>,
           document.body
         )

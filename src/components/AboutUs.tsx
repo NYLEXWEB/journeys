@@ -1,21 +1,12 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  Compass,
-  UserCheck,
-  Heart,
-  ShieldCheck,
   ArrowUpRight,
-  Sparkles,
-  CheckCircle2,
-  X,
-  Award,
 } from "lucide-react";
-import { WhatsAppIcon } from "./WhatsAppIcon";
 import { useWebsiteContent } from "@/hooks/useWebsiteContent";
 import ScrollReveal from "./ScrollReveal";
 
@@ -25,68 +16,55 @@ export default function AboutUs() {
 
   const [activeTab, setActiveTab] = useState<"story" | "jibu" | "philosophy" | "whyUs">("story");
   const tabs = [
-    { id: "story", label: "Our Story", icon: Compass, number: "01" },
-    { id: "jibu", label: "Meet Jibu Thomas", icon: UserCheck, number: "02" },
-    { id: "philosophy", label: "Our Travel Philosophy", icon: Heart, number: "03" },
-    { id: "whyUs", label: "Why Travel With Us", icon: ShieldCheck, number: "04" },
+    { id: "story", label: "Our Story", number: "01" },
+    { id: "jibu", label: "Meet Jibu Thomas", number: "02" },
+    { id: "philosophy", label: "Our Travel Philosophy", number: "03" },
+    { id: "whyUs", label: "Why Travel With Us", number: "04" },
   ] as const;
 
-  const topicConfig = {
-    story: {
-      badge: about.storyBadge || "Our Story • Founding Vision",
-      title: about.storyTitle || "The Founding Vision of Journeys by Jibu Thomas",
-      quote: about.storyQuote || "South India, experienced with soul, depth, and unhurried grace.",
-      image: about.storyImage || "/images/generated/tea-plantation-approach.webp",
-    },
-    jibu: {
-      badge: about.jibuBadge || "Biography • Jibu Thomas",
-      title: about.jibuTitle || "Two Decades of Destination Craftsmanship",
-      quote: about.jibuSubtitle || "Direct personal accountability for every journey that carries my name.",
-      image: about.jibuImage || "/images/generated/fort-kochi-heritage.webp",
-    },
-    philosophy: {
-      badge: about.philosophyBadge || "Philosophy • The Four Pillars",
-      title: about.philosophyTitle || "How We Approach Every Single Itinerary",
-      quote: about.philosophyQuote || "Generous pacing, living heritage, and conscious respect for local hosts.",
-      image: "/images/generated/houseboat-backwaters.webp",
-    },
-    whyUs: {
-      badge: about.whyUsBadge || "Standards • Why Travel With Us",
-      title: about.whyUsTitle || "The Discerning Boutique Difference",
-      quote: about.whyUsQuote || "No middle-tier sales reps, no hidden commissions, pristine standards.",
-      image: "/images/generated/luxury-resort-stay.webp",
-    },
-  };
+  const customJibuStats =
+    Array.isArray(about.jibuStats) && about.jibuStats.length > 0
+      ? about.jibuStats.filter(
+          (st: any) =>
+            st?.value &&
+            !/20\+|24\/7|4\.9|5\.0/i.test(String(st.value)) &&
+            !/concierge|atelier/i.test(String(st.label || ""))
+        )
+      : [];
+
+  const displayStats =
+    customJibuStats.length > 0
+      ? customJibuStats
+      : [
+          { value: "Private", label: "Chauffeur-Guided" },
+          { value: "100%", label: "Tailored Routes" },
+          { value: "Direct", label: "Founder Support" },
+        ];
 
   return (
-    <section id="about" className="pt-10 sm:pt-14 md:pt-16 pb-20 sm:pb-24 md:pb-28 bg-[#FFFCF5] relative overflow-hidden">
-      {/* Background Decor */}
-      <div className="absolute top-1/4 right-0 w-[450px] h-[450px] bg-[#E9E0D2]/25 rounded-full blur-3xl pointer-events-none -mr-40" />
-
+    <section id="about" className="pt-12 sm:pt-16 md:pt-20 pb-20 sm:pb-24 md:pb-28 bg-[#FFFCF5] relative overflow-hidden">
       <div className="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        {/* Section Header with Apple-Style Slim Minimalist Typography */}
+        {/* Section Header */}
         <ScrollReveal className="mb-8 sm:mb-10">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 sm:pb-6 border-b border-[#E9E0D2]">
-            <div className="space-y-2">
-              <span className="text-[11px] font-mono tracking-[0.25em] uppercase text-[#8B5E35] font-semibold flex items-center gap-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#8B5E35] animate-pulse" />
-                ABOUT THE ATELIER &bull; FOUNDING VISION
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-5 sm:pb-7 border-b border-[#E9E0D2]">
+            <div className="space-y-2.5">
+              <span className="text-[11px] font-sans tracking-[0.22em] uppercase text-[#8B5E35] font-medium block">
+                Our Approach
               </span>
-              <h2 className="text-2xl min-[400px]:text-3xl sm:text-4xl lg:text-5xl font-sans font-light tracking-[-0.03em] text-[#183D2B] leading-[1.15]">
-                South India, Experienced with <span className="italic font-serif text-[#8B5E35]">Soul &amp; Precision</span>.
+              <h2 className="editorial-heading text-2xl min-[400px]:text-3xl sm:text-4xl lg:text-5xl">
+                South India, experienced with <span className="editorial-accent">warmth &amp; clarity</span>
               </h2>
             </div>
             <p className="text-xs sm:text-sm font-light text-[#242424]/75 max-w-md leading-relaxed self-start md:self-end">
-              Personally planned &bull; Locally known &bull; Privately travelled across Western Ghats highlands, backwaters &amp; historic coasts.
+              Personally planned routes across Kerala and South India&apos;s Western Ghats, tranquil backwaters, and historic coasts.
             </p>
           </div>
         </ScrollReveal>
 
-        {/* Tab Navigation Pill Bar with smooth mobile horizontal scroll */}
-        <ScrollReveal delay={0.1} className="w-full overflow-x-auto no-scrollbar mb-6 sm:mb-8 pb-1">
-          <div className="flex items-center gap-2 p-1.5 rounded-full bg-white/80 backdrop-blur-md border border-[#E9E0D2] shadow-sm w-max">
+        {/* Tab Navigation Bar */}
+        <ScrollReveal delay={0.08} className="w-full overflow-x-auto no-scrollbar mb-8 sm:mb-10 pb-1">
+          <div className="inline-flex items-center gap-2 sm:gap-4 border-b border-[#E9E0D2] w-max">
             {tabs.map((tab) => {
-              const Icon = tab.icon;
               const isActive = activeTab === tab.id;
               return (
                 <button
@@ -94,12 +72,12 @@ export default function AboutUs() {
                   type="button"
                   suppressHydrationWarning
                   onClick={() => setActiveTab(tab.id)}
-                  className={`flex items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-sans tracking-wide transition-all whitespace-nowrap cursor-pointer ${isActive
-                    ? "bg-[#183D2B] text-[#FFFCF5] shadow-sm font-medium scale-[1.02]"
-                    : "text-[#242424]/75 hover:text-[#183D2B] hover:bg-black/5"
-                    }`}
+                  className={`flex items-center gap-2 px-3 sm:px-4 py-3 text-xs sm:text-sm font-sans tracking-wide transition-colors whitespace-nowrap cursor-pointer border-b-2 -mb-[1px] ${
+                    isActive
+                      ? "border-[#183D2B] text-[#183D2B] font-medium"
+                      : "border-transparent text-[#242424]/60 hover:text-[#183D2B]"
+                  }`}
                 >
-                  <Icon className={`w-3.5 h-3.5 ${isActive ? "text-[#E9E0D2]" : "text-[#8B5E35]"}`} />
                   <span>{tab.label}</span>
                 </button>
               );
@@ -113,52 +91,56 @@ export default function AboutUs() {
           {activeTab === "story" && (
             <motion.div
               key="story"
-              initial={{ opacity: 0, y: 15 }}
+              initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -15 }}
-              transition={{ duration: 0.35 }}
-              className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center"
+              exit={{ opacity: 0, y: -12 }}
+              transition={{ duration: 0.3 }}
+              className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center"
             >
-              <div className="lg:col-span-5 relative h-80 sm:h-96 rounded-3xl overflow-hidden shadow-lg border-2 border-white">
-                <Image
-                  src={about.storyImage || "/images/generated/tea-plantation-approach.webp"}
-                  alt="Munnar tea highlands and colonial tea estate bungalow"
-                  fill
-                  sizes="(max-width: 1024px) 100vw, 45vw"
-                  className="object-cover"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-                <div className="absolute bottom-5 left-5 right-5 text-white">
-                  <span className="text-[10px] uppercase tracking-widest text-[#E9E0D2] font-semibold">
-                    Western Ghats &bull; Kerala
+              <div className="lg:col-span-5">
+                <div className="relative h-72 sm:h-96 rounded-xl overflow-hidden bg-[#E9E0D2]/40">
+                  <Image
+                    src={about.storyImage || "/images/generated/tea-plantation-approach.webp"}
+                    alt="Munnar tea highlands and hill bungalow landscape"
+                    fill
+                    sizes="(max-width: 1024px) 100vw, 45vw"
+                    className="object-cover"
+                  />
+                </div>
+                <div className="mt-3 flex items-center justify-between text-xs text-[#242424]/70">
+                  <span className="uppercase tracking-[0.2em] text-[10px] text-[#8B5E35] font-medium">
+                    Western Ghats &middot; Kerala
                   </span>
-                  <p className="font-serif italic text-sm text-white/95">
-                    {about.storyQuote || "Rooted in South India's timeless rhythm."}
+                  <p className="font-serif italic text-sm text-[#183D2B]">
+                    {about.storyQuote || "South India, experienced at a thoughtful pace."}
                   </p>
                 </div>
               </div>
 
-              <div className="lg:col-span-7 space-y-4">
-                <span className="text-xs uppercase tracking-widest text-[#8B5E35] font-semibold">
-                  {about.storyBadge || "Sub-chapter 1.1 • Our Story"}
+              <div className="lg:col-span-7 space-y-5">
+                <span className="text-[11px] uppercase tracking-[0.2em] text-[#8B5E35] font-medium block">
+                  {about.storyBadge || "Our Story"}
                 </span>
-                <h3 className="text-2xl sm:text-4xl font-serif text-[#183D2B] font-light leading-snug">
-                  {about.storyTitle || "A bespoke path away from crowded tour buses."}
+                <h3 className="text-2xl sm:text-4xl font-serif text-[#183D2B] font-normal leading-snug">
+                  {about.storyTitle || "Thoughtful journeys away from rushed tour circuits."}
                 </h3>
-                <p className="text-sm sm:text-base text-[#242424]/80 font-light leading-relaxed">
-                  {about.storyDescription || "Journeys by Jibu Thomas was created to show South India differently. We grew up along these waterways and highland ridges, unlocking private tea bungalows, quiet family kitchens, and secret viewpoints."}
+                <p className="text-sm sm:text-base text-[#242424]/80 font-light leading-relaxed max-w-2xl">
+                  {about.storyDescription ||
+                    "Journeys by Jibu Thomas was founded to share Kerala and South India at a human pace. Raised along these waterways and highland roads, Jibu crafts private itineraries shaped around unhurried stays, welcoming local hosts, and genuine encounters."}
                 </p>
 
                 <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-                  <Link prefetch={true} href="/about#story"
-                    className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#183D2B] hover:bg-[#8B5E35] text-[#FFFCF5] text-xs uppercase tracking-widest font-semibold transition-all duration-300 shadow-md active:scale-95 cursor-pointer"
+                  <Link
+                    prefetch={true}
+                    href="/about#story"
+                    className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#183D2B] hover:bg-[#8B5E35] text-[#FFFCF5] text-xs uppercase tracking-widest font-semibold transition-colors cursor-pointer"
                   >
-                    <span>View More Details</span>
+                    <span>Read Our Full Story</span>
                     <ArrowUpRight className="w-3.5 h-3.5" />
                   </Link>
                   <Link
-                    href="#contact"
-                    className="inline-flex items-center justify-center gap-1.5 px-5 py-3 rounded-full border border-[#183D2B]/20 text-[#183D2B] text-xs uppercase tracking-widest font-semibold hover:bg-[#183D2B]/5 transition-all"
+                    href="/plan-your-journey"
+                    className="inline-flex items-center justify-center gap-1.5 px-5 py-3 rounded-full border border-[#183D2B]/25 text-[#183D2B] text-xs uppercase tracking-widest font-semibold hover:bg-[#183D2B]/5 transition-colors"
                   >
                     <span>Plan Your Journey</span>
                   </Link>
@@ -171,68 +153,71 @@ export default function AboutUs() {
           {activeTab === "jibu" && (
             <motion.div
               key="jibu"
-              initial={{ opacity: 0, y: 15 }}
+              initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -15 }}
-              transition={{ duration: 0.35 }}
-              className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center"
+              exit={{ opacity: 0, y: -12 }}
+              transition={{ duration: 0.3 }}
+              className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center"
             >
-              <div className="lg:col-span-5 relative h-80 sm:h-96 rounded-3xl overflow-hidden shadow-lg border-2 border-white bg-[#183D2B]">
-                <Image
-                  src={about.jibuImage || "/images/generated/fort-kochi-heritage.webp"}
-                  alt="Jibu Thomas - Founder and Bespoke Travel Designer in Fort Kochi"
-                  fill
-                  sizes="(max-width: 1024px) 100vw, 40vw"
-                  className="object-cover opacity-90"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#183D2B] via-transparent to-transparent" />
-                <div className="absolute bottom-5 left-5 right-5 text-white">
-                  <span className="text-[10px] uppercase tracking-widest text-[#E9E0D2] font-semibold">
-                    {about.jibuBadge || "Founder • Lead Travel Designer"}
+              <div className="lg:col-span-5">
+                <div className="relative h-80 sm:h-[420px] rounded-xl overflow-hidden bg-[#E9E0D2]/40">
+                  <Image
+                    src={about.jibuImage || "/images/generated/fort-kochi-heritage.webp"}
+                    alt="Jibu Thomas - Founder of Journeys by Jibu Thomas"
+                    fill
+                    sizes="(max-width: 1024px) 100vw, 40vw"
+                    className="object-cover object-top"
+                  />
+                </div>
+                <div className="mt-3 flex items-center justify-between text-xs">
+                  <span className="text-[10px] uppercase tracking-[0.2em] text-[#8B5E35] font-medium">
+                    {about.jibuBadge || "Founder · Lead Travel Planner"}
                   </span>
-                  <h4 className="font-serif text-2xl text-white">Jibu Thomas</h4>
+                  <span className="font-serif italic text-base text-[#183D2B]">Jibu Thomas</span>
                 </div>
               </div>
 
-              <div className="lg:col-span-7 space-y-4">
-                <span className="text-xs uppercase tracking-widest text-[#8B5E35] font-semibold">
-                  Sub-chapter 1.2 &bull; Meet Jibu Thomas
+              <div className="lg:col-span-7 space-y-5">
+                <span className="text-[11px] uppercase tracking-[0.2em] text-[#8B5E35] font-medium block">
+                  Meet Jibu Thomas
                 </span>
-                <h3 className="text-2xl sm:text-4xl font-serif text-[#183D2B] font-light leading-snug">
-                  {about.jibuTitle || "Two decades of personal destination craftsmanship."}
+                <h3 className="text-2xl sm:text-4xl font-serif text-[#183D2B] font-normal leading-snug">
+                  {about.jibuTitle && !/two decades/i.test(about.jibuTitle)
+                    ? about.jibuTitle
+                    : "Personal oversight from first conversation to departure."}
                 </h3>
-                <p className="text-sm sm:text-base text-[#242424]/80 font-light leading-relaxed">
-                  {about.jibuDescription || "Jibu personally reviews your travel style, inspects every boutique stay, and briefs your private chauffeur. When you travel, his personal WhatsApp line is with you 24/7."}
+                <p className="text-sm sm:text-base text-[#242424]/80 font-light leading-relaxed max-w-2xl">
+                  {about.jibuDescription && !/24\/7|two decades|inspects every/i.test(about.jibuDescription)
+                    ? about.jibuDescription
+                    : "Jibu personally reviews your interests, curates a tailored route across stays he trusts, and pairs your journey with an experienced private chauffeur. Throughout your trip, direct personal support from Jibu keeps logistics calm and effortless."}
                 </p>
 
-                <div className="flex items-center justify-between sm:justify-start gap-3 sm:gap-6 py-3 border-y border-[#E9E0D2]">
-                  {(about.jibuStats && about.jibuStats.length > 0 ? about.jibuStats : [
-                    { value: "20+ Yrs", label: "Experience" },
-                    { value: "100%", label: "Tailored" },
-                    { value: "Direct", label: "Concierge" },
-                  ]).map((st: any, sIdx: number) => (
+                <div className="flex flex-wrap items-center gap-6 sm:gap-8 py-4 border-y border-[#E9E0D2]">
+                  {displayStats.map((st: any, sIdx: number) => (
                     <React.Fragment key={sIdx}>
-                      {sIdx > 0 && <div className="w-[1px] h-8 bg-[#E9E0D2]" />}
+                      {sIdx > 0 && <div className="w-[1px] h-8 bg-[#E9E0D2] hidden sm:block" />}
                       <div>
-                        <p className="font-serif text-2xl text-[#183D2B] font-light">{st.value}</p>
-                        <p className="text-[10px] text-[#8B5E35] uppercase tracking-wider">{st.label}</p>
+                        <p className="font-serif text-xl sm:text-2xl text-[#183D2B] font-light">{st.value}</p>
+                        <p className="text-[10px] text-[#8B5E35] uppercase tracking-wider mt-0.5">{st.label}</p>
                       </div>
                     </React.Fragment>
                   ))}
                 </div>
 
                 <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-                  <Link prefetch={true} href="/about#jibu"
-                    className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#183D2B] hover:bg-[#8B5E35] text-[#FFFCF5] text-xs uppercase tracking-widest font-semibold transition-all duration-300 shadow-md active:scale-95 cursor-pointer"
+                  <Link
+                    prefetch={true}
+                    href="/about#jibu"
+                    className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#183D2B] hover:bg-[#8B5E35] text-[#FFFCF5] text-xs uppercase tracking-widest font-semibold transition-colors cursor-pointer"
                   >
-                    <span>View More Details</span>
+                    <span>Meet Jibu Thomas</span>
                     <ArrowUpRight className="w-3.5 h-3.5" />
                   </Link>
                   <Link
-                    href="#contact"
-                    className="inline-flex items-center justify-center gap-1.5 px-5 py-3 rounded-full border border-[#183D2B]/20 text-[#183D2B] text-xs uppercase tracking-widest font-semibold hover:bg-[#183D2B]/5 transition-all"
+                    href="/plan-your-journey"
+                    className="inline-flex items-center justify-center gap-1.5 px-5 py-3 rounded-full border border-[#183D2B]/25 text-[#183D2B] text-xs uppercase tracking-widest font-semibold hover:bg-[#183D2B]/5 transition-colors"
                   >
-                    <span>Talk With Jibu</span>
+                    <span>Start a Conversation</span>
                   </Link>
                 </div>
               </div>
@@ -243,32 +228,50 @@ export default function AboutUs() {
           {activeTab === "philosophy" && (
             <motion.div
               key="philosophy"
-              initial={{ opacity: 0, y: 15 }}
+              initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -15 }}
-              transition={{ duration: 0.35 }}
-              className="space-y-6"
+              exit={{ opacity: 0, y: -12 }}
+              transition={{ duration: 0.3 }}
+              className="space-y-8"
             >
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-6">
                 {[
-                  { num: "01", title: "Unhurried Cadence", desc: "Generous 2-3 night stays to truly absorb South India's rhythm without rush." },
-                  { num: "02", title: "Authentic Soul", desc: "Generational spice growers, boat crafters & genuine temple heritage." },
-                  { num: "03", title: "Privately Tailored", desc: "Zero cookie-cutter packages. Sculpted from a blank canvas for you." },
-                  { num: "04", title: "Conscious Respect", desc: "Honouring fragile ecosystems & patronizing family-run heritage stays." },
+                  {
+                    num: "01",
+                    title: "Unhurried Travel Pace",
+                    desc: "Unhurried multi-night stays allow time to settle into highland mornings, quiet canals, and coastal evenings.",
+                  },
+                  {
+                    num: "02",
+                    title: "Authentic Cultural Depth",
+                    desc: "Meaningful introductions to plantation hosts, local kitchens, heritage architecture, and coastal crafts.",
+                  },
+                  {
+                    num: "03",
+                    title: "Privately Tailored",
+                    desc: "Designed from scratch around your travel dates, group makeup, comfort preferences, and curiosities.",
+                  },
+                  {
+                    num: "04",
+                    title: "Respect for Place",
+                    desc: "Thoughtful partnerships with independent properties, community hosts, and natural landscapes across South India.",
+                  },
                 ].map((p) => (
-                  <div key={p.num} className="p-6 rounded-3xl bg-white border border-[#E9E0D2] shadow-sm hover:shadow-md transition-shadow">
-                    <span className="font-serif italic text-2xl text-[#8B5E35]">{p.num}</span>
-                    <h4 className="font-serif text-lg text-[#183D2B] mt-2 mb-1">{p.title}</h4>
-                    <p className="text-xs text-[#242424]/75 font-light leading-relaxed">{p.desc}</p>
+                  <div key={p.num} className="pt-5 border-t border-[#E9E0D2] space-y-2">
+                    <span className="font-serif italic text-xl text-[#8B5E35] block">{p.num}</span>
+                    <h4 className="font-serif text-xl text-[#183D2B]">{p.title}</h4>
+                    <p className="text-xs sm:text-sm text-[#242424]/75 font-light leading-relaxed">{p.desc}</p>
                   </div>
                 ))}
               </div>
 
-              <div className="flex items-center justify-between pt-2">
-                <Link prefetch={true} href="/about#philosophy"
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#183D2B] hover:bg-[#8B5E35] text-[#FFFCF5] text-xs uppercase tracking-widest font-semibold transition-all duration-300 shadow-md active:scale-95 cursor-pointer"
+              <div className="flex items-center pt-2">
+                <Link
+                  prefetch={true}
+                  href="/about#philosophy"
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#183D2B] hover:bg-[#8B5E35] text-[#FFFCF5] text-xs uppercase tracking-widest font-semibold transition-colors cursor-pointer"
                 >
-                  <span>View More Details</span>
+                  <span>Explore Our Philosophy</span>
                   <ArrowUpRight className="w-3.5 h-3.5" />
                 </Link>
               </div>
@@ -279,40 +282,59 @@ export default function AboutUs() {
           {activeTab === "whyUs" && (
             <motion.div
               key="whyUs"
-              initial={{ opacity: 0, y: 15 }}
+              initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -15 }}
-              transition={{ duration: 0.35 }}
-              className="space-y-6"
+              exit={{ opacity: 0, y: -12 }}
+              transition={{ duration: 0.3 }}
+              className="space-y-8"
             >
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-6">
                 {[
-                  { title: "100% Tailor-Made", desc: "Every route is custom-built around your arrival flights and personal cadence." },
-                  { title: "Private Chauffeurs", desc: "Immaculate AC fleet with courteous, veteran professional drivers." },
-                  { title: "Personally Inspected Stays", desc: "Vetted planters' bungalows & boutique eco-resorts with soul." },
-                  { title: "Zero Hidden Commissions", desc: "Honest recommendations selected because they are genuinely exceptional." },
-                  { title: "24/7 On-Ground Care", desc: "Direct WhatsApp concierge with Jibu from touchdown to departure." },
-                  { title: "Generational Local Access", desc: "Quiet canal detours and private plantation ridges off guidebooks." },
+                  {
+                    title: "Built Around Your Group",
+                    desc: "Every route is shaped around your flight schedule, walking comfort, and travel priorities rather than fixed group departures.",
+                  },
+                  {
+                    title: "Experienced Private Chauffeurs",
+                    desc: "Well-maintained air-conditioned vehicles paired with courteous, English-speaking drivers familiar with scenic backroads.",
+                  },
+                  {
+                    title: "Handpicked Character Stays",
+                    desc: "Tea estate bungalows, heritage homes, serene backwater retreats, and coastal properties chosen for warmth and setting.",
+                  },
+                  {
+                    title: "Clear, Honest Advice",
+                    desc: "Practical routing guidance on driving times, regional seasons, and what truly fits your itinerary—never scripted tourist stops.",
+                  },
+                  {
+                    title: "Personal Support From Jibu",
+                    desc: "Direct guidance before you arrive and ongoing support from Jibu throughout your journey across South India.",
+                  },
+                  {
+                    title: "Regional Insight Beyond Guidebooks",
+                    desc: "Lesser-visited spice hills, coastal towns like Kozhikode and Bekal, and calm stops matched to your travel style.",
+                  },
                 ].map((item, idx) => (
-                  <div key={idx} className="p-6 rounded-3xl bg-white border border-[#E9E0D2] shadow-sm hover:shadow-md transition-shadow">
-                    <h4 className="font-serif text-base text-[#183D2B] font-medium mb-1">{item.title}</h4>
-                    <p className="text-xs text-[#242424]/75 font-light leading-relaxed">{item.desc}</p>
+                  <div key={idx} className="pt-5 border-t border-[#E9E0D2] space-y-1.5">
+                    <h4 className="font-serif text-lg text-[#183D2B] font-medium">{item.title}</h4>
+                    <p className="text-xs sm:text-sm text-[#242424]/75 font-light leading-relaxed">{item.desc}</p>
                   </div>
                 ))}
               </div>
 
-              <div className="flex items-center justify-between pt-2">
-                <Link prefetch={true} href="/about#why-us"
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#183D2B] hover:bg-[#8B5E35] text-[#FFFCF5] text-xs uppercase tracking-widest font-semibold transition-all duration-300 shadow-md active:scale-95 cursor-pointer"
+              <div className="flex items-center pt-2">
+                <Link
+                  prefetch={true}
+                  href="/about#why-us"
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#183D2B] hover:bg-[#8B5E35] text-[#FFFCF5] text-xs uppercase tracking-widest font-semibold transition-colors cursor-pointer"
                 >
-                  <span>View More Details</span>
+                  <span>Explore How We Work</span>
                   <ArrowUpRight className="w-3.5 h-3.5" />
                 </Link>
               </div>
             </motion.div>
           )}
         </AnimatePresence>
-
       </div>
     </section>
   );

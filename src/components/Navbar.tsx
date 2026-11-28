@@ -5,14 +5,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import {
-  Menu,
-  X,
-  ArrowUpRight,
-  ChevronDown,
-  MessageSquare,
-} from "lucide-react";
+import { Menu, X, ArrowUpRight, ChevronDown } from "lucide-react";
 import { WhatsAppIcon } from "./WhatsAppIcon";
+import { useWebsiteContent } from "@/hooks/useWebsiteContent";
+import { resolveContactInfo, buildWhatsAppUrl } from "@/lib/businessConfig";
 
 interface SubItem {
   name: string;
@@ -24,6 +20,7 @@ interface NavItem {
   name: string;
   fullName: string;
   href: string;
+  matchPaths: string[];
   groups?: {
     groupTitle?: string;
     items: SubItem[];
@@ -36,46 +33,39 @@ export const SITE_STRUCTURE: NavItem[] = [
   {
     id: "kerala",
     name: "Kerala",
-    fullName: "Kerala Discovery",
+    fullName: "Explore Kerala & South India",
     href: "/destinations",
+    matchPaths: ["/destinations"],
     mobileHighlights: [
-      { name: "Fort Kochi · Colonial Heritage", href: "/destinations#fort-kochi" },
-      { name: "Munnar · Misty Tea Highlands", href: "/destinations#munnar" },
-      { name: "Alleppey & Kumarakom · Backwaters", href: "/destinations#alleppey" },
-      { name: "Thekkady & Periyar · Spice Forests", href: "/destinations#thekkady" },
-      { name: "Wayanad · Waterfalls & Wildlife", href: "/destinations#wayanad" },
-      { name: "Handpicked Boutique Stays", href: "/#services" },
-      { name: "Explore All Kerala Destinations →", href: "/destinations" },
+      { name: "Fort Kochi · Heritage Port", href: "/destinations/fort-kochi" },
+      { name: "Munnar · Misty Tea Highlands", href: "/destinations/munnar" },
+      { name: "Alleppey & Kumarakom · Backwaters", href: "/destinations/alleppey" },
+      { name: "Thekkady · Spice Forests & Wildlife", href: "/destinations/thekkady" },
+      { name: "Wayanad · Rainforests & Hills", href: "/destinations/wayanad" },
+      { name: "Explore All Destinations →", href: "/destinations" },
     ],
     groups: [
       {
-        groupTitle: "Places",
+        groupTitle: "Kerala Regions",
         items: [
-          { name: "Kochi", href: "/destinations#fort-kochi" },
-          { name: "Munnar", href: "/destinations#munnar" },
-          { name: "Thekkady", href: "/destinations#thekkady" },
-          { name: "Alappuzha / Alleppey", href: "/destinations#alleppey" },
-          { name: "Kumarakom", href: "/destinations#kumarakom" },
-          { name: "Wayanad", href: "/destinations#wayanad" },
-          { name: "Varkala", href: "/destinations#varkala" },
-          { name: "Kovalam", href: "/destinations#kovalam" },
-          { name: "Kozhikode", href: "/destinations#kozhikode" },
-          { name: "Kannur", href: "/destinations#kannur" },
-          { name: "Bekal", href: "/destinations#bekal" },
-          { name: "Lesser-known Kerala", href: "/destinations" },
+          { name: "Kochi / Fort Kochi", href: "/destinations/fort-kochi" },
+          { name: "Munnar", href: "/destinations/munnar" },
+          { name: "Thekkady", href: "/destinations/thekkady" },
+          { name: "Alleppey", href: "/destinations/alleppey" },
+          { name: "Kumarakom", href: "/destinations/kumarakom" },
+          { name: "Wayanad", href: "/destinations/wayanad" },
+          { name: "Varkala", href: "/destinations/varkala" },
+          { name: "Kozhikode & Malabar", href: "/destinations" },
         ],
       },
       {
-        groupTitle: "Discover Kerala",
+        groupTitle: "Plan Your Route",
         items: [
-          { name: "Where to go", href: "/destinations" },
-          { name: "When to visit", href: "/#journal" },
-          { name: "How long to spend", href: "/#journal" },
-          { name: "Getting around Kerala", href: "/#services" },
-          { name: "First-time Kerala", href: "/about" },
-          { name: "Kerala with children", href: "/#travel-with-jibu" },
-          { name: "Kerala for senior travellers", href: "/#services" },
-          { name: "Handpicked Stays", href: "/#services" },
+          { name: "All Destinations", href: "/destinations" },
+          { name: "When to Visit Kerala", href: "/journal" },
+          { name: "How Long to Spend", href: "/journal" },
+          { name: "Ways to Travel & Stays", href: "/#services" },
+          { name: "South India Extensions", href: "/destinations" },
         ],
       },
     ],
@@ -85,33 +75,32 @@ export const SITE_STRUCTURE: NavItem[] = [
     name: "Journeys",
     fullName: "Journeys, Never Packages",
     href: "/journeys",
+    matchPaths: ["/journeys"],
     mobileHighlights: [
-      { name: "Classic Kerala Discovery (10 Days)", href: "/journeys#classic-kerala" },
-      { name: "Romantic Kerala Escapes (8 Days)", href: "/journeys#slow-kerala" },
-      { name: "Family Holidays with Children (9 Days)", href: "/journeys#nature-wildlife" },
-      { name: "Slow Living & Wildlife Journeys (11 Days)", href: "/journeys#beyond-usual" },
-      { name: "Explore All Signature Journeys →", href: "/journeys" },
+      { name: "Kerala Discovery Journeys", href: "/journeys/kerala-discovery" },
+      { name: "Romantic Kerala Escapes", href: "/journeys/romantic-escapes" },
+      { name: "Family Holiday Journeys", href: "/journeys/family-holidays" },
+      { name: "Highland Nature & Wildlife", href: "/journeys/nature-wildlife-circuit" },
+      { name: "Explore All Journeys →", href: "/journeys" },
     ],
     groups: [
       {
         groupTitle: "Journey Ideas",
         items: [
-          { name: "Classic Kerala", href: "/journeys#classic-kerala" },
-          { name: "Slow Kerala", href: "/journeys#slow-kerala" },
-          { name: "Kerala Beyond the Usual", href: "/journeys#beyond-usual" },
-          { name: "Nature & Wildlife", href: "/journeys#nature-wildlife" },
-          { name: "Culture & Cuisine", href: "/journeys#culture-cuisine" },
-          { name: "South India Journeys", href: "/journeys#south-india" },
+          { name: "Kerala Discovery", href: "/journeys/kerala-discovery" },
+          { name: "Romantic Kerala", href: "/journeys/romantic-escapes" },
+          { name: "Family Holiday", href: "/journeys/family-holidays" },
+          { name: "Highland Nature & Wildlife", href: "/journeys/nature-wildlife-circuit" },
+          { name: "South India Grand Heritage", href: "/journeys/south-india-heritage" },
         ],
       },
       {
-        groupTitle: "Who are you travelling with?",
+        groupTitle: "Tailored Styles",
         items: [
-          { name: "Couples", href: "/journeys" },
-          { name: "Families", href: "/journeys" },
-          { name: "Senior travellers", href: "/journeys" },
-          { name: "Multi-generational families", href: "/journeys" },
-          { name: "Friends / small groups", href: "/journeys" },
+          { name: "All Journey Ideas", href: "/journeys" },
+          { name: "Couples & Slow Travel", href: "/journeys/romantic-escapes" },
+          { name: "Multi-Generational Families", href: "/journeys/family-holidays" },
+          { name: "Tailor from a Blank Canvas", href: "/plan-your-journey" },
         ],
       },
     ],
@@ -119,26 +108,24 @@ export const SITE_STRUCTURE: NavItem[] = [
   {
     id: "experiences",
     name: "Experiences",
-    fullName: "Curated Local Knowledge",
+    fullName: "Authentic Local Experiences",
     href: "/experiences",
+    matchPaths: ["/experiences"],
     mobileHighlights: [
-      { name: "Private Houseboat Charters", href: "/experiences#backwaters" },
-      { name: "Living Traditions & Arts", href: "/experiences#heritage" },
-      { name: "Tea & High-Altitude Plantations", href: "/experiences#plantations" },
-      { name: "Walking Trails & Nature Walks", href: "/experiences#nature" },
-      { name: "Authentic Ayurvedic Cures", href: "/experiences#wellness" },
+      { name: "Backwater & Houseboat Experiences", href: "/experiences/backwaters" },
+      { name: "Hill Stations & Plantation Trails", href: "/experiences/hill-stations" },
+      { name: "Nature & Wildlife Experiences", href: "/experiences/nature-wildlife" },
+      { name: "Culture & Living Heritage", href: "/experiences/culture-heritage" },
       { name: "Explore All Experiences →", href: "/experiences" },
     ],
     items: [
-      { name: "Food & Cuisine", href: "/experiences#culinary" },
-      { name: "Culture & Heritage", href: "/experiences#heritage" },
-      { name: "Wildlife & Nature", href: "/experiences#wildlife" },
-      { name: "Walking & Hiking", href: "/experiences#nature" },
-      { name: "Tea & Plantations", href: "/experiences#plantations" },
-      { name: "Backwaters", href: "/experiences#backwaters" },
-      { name: "Village Life", href: "/experiences#village" },
-      { name: "Arts & Traditions", href: "/experiences#arts" },
-      { name: "Wellness & Ayurveda", href: "/experiences#wellness" },
+      { name: "Backwaters & Houseboats", href: "/experiences/backwaters" },
+      { name: "Hill Stations & Plantations", href: "/experiences/hill-stations" },
+      { name: "Nature & Wildlife", href: "/experiences/nature-wildlife" },
+      { name: "Culture & Living Heritage", href: "/experiences/culture-heritage" },
+      { name: "Beaches & Coastal Hideaways", href: "/experiences/coastal-escapes" },
+      { name: "Culinary & Food Trails", href: "/experiences/culinary-tours" },
+      { name: "Village & Community Life", href: "/experiences/village-encounters" },
     ],
   },
   {
@@ -146,55 +133,40 @@ export const SITE_STRUCTURE: NavItem[] = [
     name: "About",
     fullName: "About Journeys by Jibu Thomas",
     href: "/about",
+    matchPaths: ["/about"],
     mobileHighlights: [
       { name: "Meet Founder Jibu Thomas", href: "/about#jibu" },
+      { name: "Our Founding Story", href: "/about#story" },
+      { name: "Our Travel Philosophy", href: "/about#philosophy" },
       { name: "Why Travel With Us", href: "/about#why-us" },
-      { name: "The Four Pillars of Our Philosophy", href: "/about#philosophy" },
-      { name: "Guest Stories & Reviews", href: "/#reviews" },
-      { name: "Read Atelier Story →", href: "/about" },
+      { name: "Read Our Story →", href: "/about" },
     ],
     items: [
-      { name: "Meet Jibu", href: "/about#jibu" },
-      { name: "Why travel with us", href: "/about#why-us" },
-      { name: "How we plan your journey", href: "/plan-your-journey#how-it-works" },
-      { name: "Traveller stories & reviews", href: "/#reviews" },
-      { name: "Responsible travel", href: "/about#philosophy" },
-      { name: "Our local network", href: "/about#story" },
+      { name: "Meet Jibu Thomas", href: "/about#jibu" },
+      { name: "Our Story", href: "/about#story" },
+      { name: "Our Travel Philosophy", href: "/about#philosophy" },
+      { name: "Why Travel With Us", href: "/about#why-us" },
+      { name: "How We Plan Your Journey", href: "/plan-your-journey" },
     ],
   },
   {
-    id: "blog",
+    id: "journal",
     name: "Travel Guide",
     fullName: "Travel Guide & Stories",
-    href: "/blog",
+    href: "/journal",
+    matchPaths: ["/journal", "/blog", "/travel-guide"],
     mobileHighlights: [
-      { name: "Planning Questions & Best Seasons", href: "/blog" },
+      { name: "Seasonal Travel Guidance", href: "/journal" },
+      { name: "Destination Guides", href: "/blog" },
       { name: "Frequently Asked Questions", href: "/#faq" },
-      { name: "How Many Days in Kerala?", href: "/blog" },
-      { name: "Dispatches by Jibu Thomas", href: "/blog" },
-      { name: "Explore Travel Journal →", href: "/blog" },
+      { name: "Explore Travel Guide →", href: "/journal" },
     ],
-    groups: [
-      {
-        groupTitle: "Planning questions",
-        items: [
-          { name: "Best time to visit Kerala", href: "/blog" },
-          { name: "How many days in Kerala?", href: "/blog" },
-          { name: "First trip to Kerala", href: "/blog" },
-          { name: "Getting around Kerala", href: "/blog" },
-          { name: "Where to stay in Kerala", href: "/blog" },
-        ],
-      },
-      {
-        groupTitle: "Stories & Guides",
-        items: [
-          { name: "Munnar & High Ranges Guide", href: "/blog" },
-          { name: "Behind the Kettuvallam Craft", href: "/blog" },
-          { name: "The Magic of Monsoon", href: "/blog" },
-          { name: "Kerala for Families & Seniors", href: "/blog" },
-          { name: "Explore All Blog Stories", href: "/blog" },
-        ],
-      },
+    items: [
+      { name: "Travel Guide & Field Notes", href: "/journal" },
+      { name: "All Travel Stories", href: "/blog" },
+      { name: "Munnar Highlands Guide", href: "/blog/munnar-guide" },
+      { name: "Kerala Pacing & Planning", href: "/blog/travel-tips" },
+      { name: "Frequently Asked Questions", href: "/#faq" },
     ],
   },
 ];
@@ -202,6 +174,8 @@ export const SITE_STRUCTURE: NavItem[] = [
 export default function Navbar() {
   const pathname = usePathname();
   const isHomepage = pathname === "/";
+  const content = useWebsiteContent();
+  const contact = resolveContactInfo(content?.contactInfo);
 
   const [isDocked, setIsDocked] = useState(!isHomepage);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -213,25 +187,42 @@ export default function Navbar() {
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
   const isDockedRef = useRef(!isHomepage);
 
-  // Monitor if any modal is open across the app, and smoothly hide navbar
+  // Dismiss menus on route navigation
+  useEffect(() => {
+    setIsMobileMenuOpen(false);
+    setActiveDropdown(null);
+  }, [pathname]);
+
+  // Dismiss menus on Escape key
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setIsMobileMenuOpen(false);
+        setActiveDropdown(null);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  // Hide floating navbar capsule cleanly if another page modal is open
   useEffect(() => {
     const checkModal = () => {
       const locked =
         document.body.classList.contains("modal-open") ||
-        document.documentElement.classList.contains("modal-open") ||
-        document.body.style.overflow === "hidden";
+        document.documentElement.classList.contains("modal-open");
       setIsModalOpen(locked);
     };
 
     checkModal();
     const observer = new MutationObserver(checkModal);
-    observer.observe(document.body, { attributes: true, attributeFilter: ["class", "style"] });
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "style"] });
+    observer.observe(document.body, { attributes: true, attributeFilter: ["class"] });
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
 
     return () => observer.disconnect();
   }, []);
 
-  // Lock body scroll when mobile menu is open
+  // Lock body scroll when mobile drawer is open
   useEffect(() => {
     if (isMobileMenuOpen) {
       document.body.style.overflow = "hidden";
@@ -243,18 +234,15 @@ export default function Navbar() {
     };
   }, [isMobileMenuOpen]);
 
-  // GPU-Accelerated Scroll Tracking:
-  // Starts on the Hero bottom anchor (#hero-navbar-anchor), moves UP smoothly with scroll.
-  // When it reaches dockTop (12px on mobile / 16px on desktop), it docks and expands into full top navbar.
-  // Uses translate3d exclusively to avoid any layout reflow or mobile jitter.
+  // GPU scroll docking for Homepage hero bottom capsule -> top full bar
   useEffect(() => {
     const updatePosition = () => {
       const header = headerRef.current;
       if (!header) return;
 
-      const dockTop = window.innerWidth < 640 ? 12 : 16;
+      const dockTop = window.innerWidth < 640 ? 10 : 16;
 
-      if (!isHomepage || window.scrollY > window.innerHeight) {
+      if (!isHomepage || window.scrollY > window.innerHeight * 0.9) {
         if (!isDockedRef.current) {
           isDockedRef.current = true;
           setIsDocked(true);
@@ -276,14 +264,12 @@ export default function Navbar() {
       const anchorRect = anchor.getBoundingClientRect();
 
       if (anchorRect.top <= dockTop) {
-        // Reached top dock position: dock and expand horizontally
         if (!isDockedRef.current) {
           isDockedRef.current = true;
           setIsDocked(true);
         }
         header.style.transform = `translate3d(-50%, ${dockTop}px, 0)`;
       } else {
-        // Inside Hero: position locked to anchor
         if (isDockedRef.current) {
           isDockedRef.current = false;
           setIsDocked(false);
@@ -307,12 +293,10 @@ export default function Navbar() {
 
     window.addEventListener("scroll", onScrollOrResize, { passive: true });
     window.addEventListener("resize", onScrollOrResize, { passive: true });
-    window.addEventListener("touchmove", onScrollOrResize, { passive: true });
 
     return () => {
       window.removeEventListener("scroll", onScrollOrResize);
       window.removeEventListener("resize", onScrollOrResize);
-      window.removeEventListener("touchmove", onScrollOrResize);
     };
   }, [isHomepage]);
 
@@ -325,8 +309,11 @@ export default function Navbar() {
     if (timeoutRef.current) clearTimeout(timeoutRef.current);
     timeoutRef.current = setTimeout(() => {
       setActiveDropdown(null);
-    }, 180);
+    }, 160);
   };
+
+  const isNavItemActive = (item: NavItem) =>
+    item.matchPaths.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 
   return (
     <>
@@ -334,87 +321,65 @@ export default function Navbar() {
         ref={headerRef}
         style={{
           top: "0px",
-          transform: isHomepage ? "translate3d(-50%, calc(100dvh - 84px), 0)" : "translate3d(-50%, 16px, 0)",
+          transform: isHomepage ? "translate3d(-50%, calc(100dvh - 82px), 0)" : "translate3d(-50%, 16px, 0)",
           willChange: "transform",
         }}
-        className={`fixed z-50 left-1/2 pointer-events-none transition-opacity duration-300 ${isModalOpen ? "opacity-0 pointer-events-none" : "opacity-100"
-          }`}
+        className={`fixed z-50 left-1/2 pointer-events-none transition-opacity duration-300 ${
+          isModalOpen ? "opacity-0 pointer-events-none" : "opacity-100"
+        }`}
       >
         <div
-          className={`pointer-events-auto flex items-center justify-between rounded-full transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${isDocked
-            ? "w-[calc(100vw-20px)] sm:w-[calc(100vw-24px)] max-w-[1600px] bg-[#FFFCF5]/98 backdrop-blur-md border border-[#E9E0D2] shadow-[0_12px_35px_rgba(24,61,43,0.1)] text-[#242424] px-3 sm:px-6 py-1.5 sm:py-2.5 h-[50px] sm:h-[58px]"
-            : "w-auto max-w-[calc(100vw-16px)] bg-black/80 backdrop-blur-md border border-white/20 shadow-[0_16px_40px_rgba(0,0,0,0.6)] text-white px-2.5 sm:px-4 py-1.5 sm:py-2 gap-1.5 sm:gap-3 h-[46px] sm:h-[54px]"
-            }`}
+          className={`pointer-events-auto flex items-center justify-between rounded-full transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+            isDocked
+              ? "w-[calc(100vw-16px)] sm:w-[calc(100vw-24px)] max-w-[1600px] bg-[#FFFCF5]/96 backdrop-blur-md border border-[#E9E0D2] shadow-[0_8px_28px_rgba(24,61,43,0.08)] text-[#242424] px-2.5 sm:px-6 py-1.5 sm:py-2 h-[50px] sm:h-[58px]"
+              : "w-[calc(100vw-24px)] sm:w-auto max-w-[900px] bg-black/75 backdrop-blur-md border border-white/20 shadow-[0_12px_32px_rgba(0,0,0,0.45)] text-white px-2.5 sm:px-4 py-1.5 sm:py-2 gap-1.5 sm:gap-3 h-[48px] sm:h-[54px]"
+          }`}
         >
-          {/* Brand Logo */}
+          {/* Official JBJT Logo */}
           <Link
             href="/"
-            className="flex items-center gap-2 group transition-transform duration-300 hover:scale-[1.01] shrink-0 pl-0.5 sm:pl-1"
+            aria-label="Journeys by Jibu Thomas — Home"
+            className="flex items-center shrink-0 pl-0.5 sm:pl-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8B5E35] rounded-full"
           >
             <div
-              className={`relative transition-all duration-300 ${!isDocked
-                ? "h-5 sm:h-7 w-16 sm:w-24"
-                : "h-7 sm:h-9 md:h-10 w-24 sm:w-36 md:w-40"
-                }`}
+              className={`relative transition-all duration-300 ${
+                !isDocked
+                  ? "h-6 sm:h-7 w-20 sm:w-28"
+                  : "h-7 sm:h-9 md:h-10 w-24 min-[400px]:w-28 sm:w-36 md:w-40"
+              }`}
             >
               <Image
                 src="/images/logo.webp"
                 alt="Journeys by Jibu Thomas"
                 fill
                 priority
-                sizes="(max-width: 768px) 120px, 200px"
-                className={`object-contain object-left transition-all duration-300 ${!isDocked
-                  ? "brightness-0 invert drop-shadow-[0_2px_12px_rgba(0,0,0,0.7)]"
-                  : "drop-shadow-sm"
-                  }`}
+                sizes="(max-width: 768px) 120px, 180px"
+                className={`object-contain object-left transition-all duration-300 ${
+                  !isDocked ? "brightness-0 invert" : ""
+                }`}
               />
             </div>
           </Link>
 
-          {/* DUAL NAVIGATION CONTENT */}
+          {/* Desktop Navigation: Kerala | Journeys | Experiences | About | Travel Guide */}
           {!isDocked ? (
-            /* HERO FLOATING CAPSULE NAVIGATION: [Kerala] [Journeys] [Experiences (sm+)] */
-            <div className="flex items-center gap-0.5 sm:gap-1.5">
-              <div className="h-3.5 w-px bg-white/20 mx-0.5 sm:mx-1" />
-              <Link
-                href="#destinations"
-                className="text-[10px] sm:text-xs font-semibold tracking-wider uppercase px-1.5 sm:px-2.5 py-1 sm:py-1.5 rounded-full text-white/90 hover:text-white hover:bg-white/15 transition-all whitespace-nowrap"
-              >
-                Kerala
-              </Link>
-              <Link
-                href="#travel-with-jibu"
-                className="text-[10px] sm:text-xs font-semibold tracking-wider uppercase px-1.5 sm:px-2.5 py-1 sm:py-1.5 rounded-full text-white/90 hover:text-white hover:bg-white/15 transition-all whitespace-nowrap"
-              >
-                Journeys
-              </Link>
-              <Link
-                href="#experiences"
-                className="hidden sm:inline-block text-[10px] sm:text-xs font-semibold tracking-wider uppercase px-1.5 sm:px-2.5 py-1 sm:py-1.5 rounded-full text-white/90 hover:text-white hover:bg-white/15 transition-all whitespace-nowrap"
-              >
-                Experiences
-              </Link>
-
-              {/* Mobile menu toggle for hero capsule */}
-              <button
-                type="button"
-                suppressHydrationWarning
-                onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                className="lg:hidden p-1 sm:p-1.5 rounded-full transition-all active:scale-95 text-white bg-white/15 hover:bg-white/25 ml-0.5 sm:ml-1 cursor-pointer"
-                aria-label="Toggle Navigation Menu"
-              >
-                {isMobileMenuOpen ? (
-                  <X className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                ) : (
-                  <Menu className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                )}
-              </button>
-            </div>
+            <nav aria-label="Primary Highlights" className="hidden md:flex items-center gap-1">
+              <div className="h-3.5 w-px bg-white/20 mx-1" />
+              {SITE_STRUCTURE.map((item) => (
+                <Link
+                  key={item.id}
+                  href={item.href}
+                  className="text-xs font-medium tracking-wide px-2.5 py-1.5 rounded-full text-white/90 hover:text-white hover:bg-white/15 transition-colors whitespace-nowrap"
+                >
+                  {item.name}
+                </Link>
+              ))}
+            </nav>
           ) : (
-            /* SCROLLED / DOCKED TOP DESKTOP NAVIGATION: Single-Line with Mega Dropdowns */
-            <nav className="hidden lg:flex items-center space-x-1 xl:space-x-2 relative">
+            <nav aria-label="Main Navigation" className="hidden lg:flex items-center space-x-1 xl:space-x-2 relative">
               {SITE_STRUCTURE.map((item) => {
                 const isOpen = activeDropdown === item.id;
+                const isActive = isNavItemActive(item);
                 return (
                   <div
                     key={item.id}
@@ -424,24 +389,29 @@ export default function Navbar() {
                   >
                     <Link
                       href={item.href}
-                      className={`font-sans transition-all duration-200 py-1.5 px-3 rounded-full text-[13px] font-medium tracking-wide whitespace-nowrap block text-[#242424] hover:text-[#183D2B] hover:bg-[#183D2B]/5 ${isOpen ? "bg-[#183D2B]/10 text-[#183D2B]" : ""
-                        }`}
+                      aria-current={isActive ? "page" : undefined}
+                      onFocus={() => handleMouseEnter(item.id)}
+                      className={`font-sans transition-colors duration-200 py-1.5 px-3.5 rounded-full text-[13px] tracking-wide whitespace-nowrap block ${
+                        isActive
+                          ? "bg-[#183D2B] text-[#FFFCF5] font-medium"
+                          : isOpen
+                          ? "bg-[#183D2B]/10 text-[#183D2B] font-medium"
+                          : "text-[#242424] hover:text-[#183D2B] hover:bg-[#183D2B]/5 font-normal"
+                      }`}
                     >
                       <span>{item.name}</span>
                     </Link>
 
-                    {/* Clean Desktop Dropdown Modal Box */}
                     <AnimatePresence>
                       {isOpen && (
                         <motion.div
-                          initial={{ opacity: 0, y: 8, scale: 0.98 }}
-                          animate={{ opacity: 1, y: 0, scale: 1 }}
-                          exit={{ opacity: 0, y: 8, scale: 0.98 }}
-                          transition={{ duration: 0.18 }}
-                          className={`absolute top-full left-1/2 -translate-x-1/2 mt-2 bg-[#FFFCF5] rounded-3xl border border-[#E9E0D2] shadow-2xl p-6 text-[#242424] z-50 ${item.groups
-                            ? "w-[560px] sm:w-[620px]"
-                            : "w-[300px]"
-                            }`}
+                          initial={{ opacity: 0, y: 8 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: 8 }}
+                          transition={{ duration: 0.16 }}
+                          className={`absolute top-full left-1/2 -translate-x-1/2 mt-2 bg-[#FFFCF5] rounded-2xl border border-[#E9E0D2] shadow-xl p-6 text-[#242424] z-50 ${
+                            item.groups ? "w-[560px]" : "w-[300px]"
+                          }`}
                         >
                           {item.groups ? (
                             <div className="grid grid-cols-2 gap-6">
@@ -495,7 +465,7 @@ export default function Navbar() {
                               onClick={() => setActiveDropdown(null)}
                               className="text-[11px] uppercase tracking-wider text-[#183D2B] font-semibold hover:text-[#8B5E35] flex items-center gap-1"
                             >
-                              <span>Explore Section</span>
+                              <span>Explore All</span>
                               <ArrowUpRight className="w-3 h-3" />
                             </Link>
                           </div>
@@ -508,66 +478,66 @@ export default function Navbar() {
             </nav>
           )}
 
-          {/* RIGHT ACTION BUTTON: Shown when docked at the top */}
-          {isDocked && (
-            <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
-              <Link prefetch={true} href="/plan-your-journey"
-                className="inline-flex items-center gap-1 sm:gap-1.5 transition-all duration-300 uppercase tracking-widest font-semibold shadow-md hover:shadow-xl hover:scale-105 active:scale-95 whitespace-nowrap px-3 sm:px-5 py-1.5 sm:py-2 rounded-full text-[10px] sm:text-xs bg-[#183D2B] text-[#FFFCF5] hover:bg-[#8B5E35]"
-              >
-                <span className="hidden sm:inline">PLAN YOUR JOURNEY</span>
-                <span className="sm:hidden tracking-wider">PLAN</span>
-                <ArrowUpRight className="w-3 h-3" />
-              </Link>
+          {/* Primary Action & Mobile Controls: Plan Your Journey | Menu */}
+          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+            <Link
+              prefetch={true}
+              href="/plan-your-journey"
+              className={`inline-flex items-center gap-1 sm:gap-1.5 transition-all duration-300 uppercase tracking-wider sm:tracking-widest font-semibold whitespace-nowrap px-2.5 min-[390px]:px-3.5 sm:px-5 py-1.5 sm:py-2 rounded-full text-[9px] min-[390px]:text-[10px] sm:text-xs ${
+                isDocked
+                  ? pathname === "/plan-your-journey"
+                    ? "bg-[#8B5E35] text-[#FFFCF5]"
+                    : "bg-[#183D2B] text-[#FFFCF5] hover:bg-[#8B5E35]"
+                  : "bg-white text-[#183D2B] hover:bg-[#E9E0D2]"
+              }`}
+            >
+              <span>Plan Your Journey</span>
+              <ArrowUpRight className="w-3 h-3 hidden min-[400px]:inline" />
+            </Link>
 
-              {/* Mobile Menu Button */}
-              <button
-                type="button"
-                suppressHydrationWarning
-                onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                className="lg:hidden p-1.5 sm:p-2 rounded-full transition-all active:scale-95 text-[#183D2B] bg-[#E9E0D2]/50 hover:bg-[#E9E0D2] cursor-pointer"
-                aria-label="Toggle Navigation Menu"
-              >
-                {isMobileMenuOpen ? (
-                  <X className="w-4 h-4 sm:w-5 sm:h-5" />
-                ) : (
-                  <Menu className="w-4 h-4 sm:w-5 sm:h-5" />
-                )}
-              </button>
-            </div>
-          )}
+            <button
+              type="button"
+              suppressHydrationWarning
+              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+              aria-expanded={isMobileMenuOpen}
+              aria-controls="mobile-navigation-drawer"
+              aria-label={isMobileMenuOpen ? "Close Navigation Menu" : "Open Navigation Menu"}
+              className={`lg:hidden min-w-[38px] min-h-[38px] p-2 rounded-full transition-colors flex items-center justify-center cursor-pointer ${
+                isDocked
+                  ? "text-[#183D2B] bg-[#E9E0D2]/50 hover:bg-[#E9E0D2]"
+                  : "text-white bg-white/15 hover:bg-white/25"
+              }`}
+            >
+              {isMobileMenuOpen ? <X className="w-4 h-4 sm:w-5 sm:h-5" /> : <Menu className="w-4 h-4 sm:w-5 sm:h-5" />}
+            </button>
+          </div>
         </div>
       </header>
 
-      {/* 
-        CURATED MOBILE DRAWER
-        Clean, calm, uncluttered navigation matching the PDF standard:
-        - Kerala
-        - Journeys
-        - Experiences
-        - About
-        - Travel Guide
-        Focused, readable accordions with generous touch targets.
-      */}
+      {/* Mobile Navigation Drawer */}
       <AnimatePresence>
         {isMobileMenuOpen && (
           <motion.div
-            initial={{ opacity: 0, y: -16 }}
+            id="mobile-navigation-drawer"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Mobile Navigation"
+            initial={{ opacity: 0, y: -12 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -16 }}
-            transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-            className="fixed inset-0 z-40 bg-[#183D2B]/98 backdrop-blur-lg text-[#FFFCF5] flex flex-col justify-between p-6 sm:p-10 pt-20 sm:pt-24 lg:hidden overflow-y-auto max-h-[100dvh]"
+            exit={{ opacity: 0, y: -12 }}
+            transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+            className="fixed inset-0 z-40 bg-[#183D2B] text-[#FFFCF5] flex flex-col justify-between p-6 sm:p-10 pt-24 lg:hidden overflow-y-auto max-h-[100dvh]"
           >
             <div className="space-y-3 max-w-lg mx-auto w-full pb-6">
-              <div className="flex items-center justify-between border-b border-white/10 pb-2.5 mb-2">
-                <span className="text-[10px] font-sans uppercase tracking-[0.25em] text-[#E9E0D2]">
-                  Explore &bull; Journeys Atelier
+              <div className="flex items-center justify-between border-b border-white/10 pb-3 mb-2">
+                <span className="text-[10px] font-sans uppercase tracking-[0.22em] text-[#E9E0D2]">
+                  Journeys by Jibu Thomas
                 </span>
                 <button
                   type="button"
-                  suppressHydrationWarning
                   onClick={() => setIsMobileMenuOpen(false)}
-                  className="flex items-center gap-1 text-[11px] uppercase tracking-wider text-[#E9E0D2] bg-white/10 hover:bg-white/20 px-2.5 py-1 rounded-full cursor-pointer transition-colors"
-                  aria-label="Close menu"
+                  className="flex items-center gap-1.5 text-[11px] uppercase tracking-wider text-[#E9E0D2] bg-white/10 hover:bg-white/20 px-3 py-1.5 rounded-full cursor-pointer min-h-[36px]"
+                  aria-label="Close navigation menu"
                 >
                   <span>Close</span>
                   <X className="w-3.5 h-3.5" />
@@ -576,41 +546,41 @@ export default function Navbar() {
 
               {SITE_STRUCTURE.map((item) => {
                 const isExpanded = expandedMobileItem === item.id;
+                const isActive = isNavItemActive(item);
                 return (
                   <div key={item.id} className="border-b border-white/10 pb-2.5">
                     <div className="flex items-center justify-between min-h-[48px]">
-                      {/* Main Clean Heading */}
                       <Link
                         href={item.href}
+                        aria-current={isActive ? "page" : undefined}
                         onClick={() => setIsMobileMenuOpen(false)}
-                        className="font-sans font-light text-2xl text-[#FFFCF5] hover:text-[#E9E0D2] transition-colors py-1 flex-1 tracking-tight"
+                        className={`font-sans font-light text-2xl transition-colors py-1 flex-1 tracking-tight ${
+                          isActive ? "text-[#E9E0D2] font-normal" : "text-[#FFFCF5] hover:text-[#E9E0D2]"
+                        }`}
                       >
                         {item.name}
                       </Link>
 
-                      {/* Accordion Toggle */}
                       <button
                         type="button"
-                        suppressHydrationWarning
                         onClick={() => setExpandedMobileItem(isExpanded ? null : item.id)}
-                        className="w-10 h-10 rounded-full flex items-center justify-center text-[#E9E0D2] bg-white/5 hover:bg-white/15 transition-all cursor-pointer shrink-0"
-                        aria-label={`Expand ${item.name}`}
+                        aria-expanded={isExpanded}
+                        aria-label={`Expand ${item.name} links`}
+                        className="w-11 h-11 rounded-full flex items-center justify-center text-[#E9E0D2] bg-white/5 hover:bg-white/15 transition-colors cursor-pointer shrink-0"
                       >
                         <ChevronDown
-                          className={`w-4 h-4 transition-transform duration-300 ${isExpanded ? "rotate-180" : ""
-                            }`}
+                          className={`w-4 h-4 transition-transform duration-300 ${isExpanded ? "rotate-180" : ""}`}
                         />
                       </button>
                     </div>
 
-                    {/* Clean, Curated Sub-links (Never crowded) */}
                     <AnimatePresence>
                       {isExpanded && (
                         <motion.div
                           initial={{ height: 0, opacity: 0 }}
                           animate={{ height: "auto", opacity: 1 }}
                           exit={{ height: 0, opacity: 0 }}
-                          transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+                          transition={{ duration: 0.22 }}
                           className="pt-2 pl-3 space-y-1.5 overflow-hidden"
                         >
                           {item.mobileHighlights.map((sub, sIdx) => {
@@ -620,10 +590,11 @@ export default function Navbar() {
                                 key={sIdx}
                                 href={sub.href}
                                 onClick={() => setIsMobileMenuOpen(false)}
-                                className={`block py-1.5 text-xs transition-colors ${isActionLink
-                                  ? "text-[#E9E0D2] font-semibold uppercase tracking-wider pt-1 hover:text-white"
-                                  : "text-white/80 hover:text-white"
-                                  }`}
+                                className={`block py-2 text-xs transition-colors ${
+                                  isActionLink
+                                    ? "text-[#E9E0D2] font-semibold uppercase tracking-wider pt-1 hover:text-white"
+                                    : "text-white/80 hover:text-white"
+                                }`}
                               >
                                 {!isActionLink && <span className="text-[#8B5E35] mr-2">&bull;</span>}
                                 <span>{sub.name}</span>
@@ -638,25 +609,26 @@ export default function Navbar() {
               })}
             </div>
 
-            {/* Bottom Actions: Large Primary CTA & WhatsApp Contact */}
-            <div className="max-w-lg mx-auto w-full pt-4 space-y-3 pb-6 border-t border-white/10">
-              <Link prefetch={true} href="/plan-your-journey"
+            <div className="max-w-lg mx-auto w-full pt-4 space-y-4 pb-6 border-t border-white/10">
+              <Link
+                prefetch={true}
+                href="/plan-your-journey"
                 onClick={() => setIsMobileMenuOpen(false)}
-                className="w-full py-3.5 rounded-full bg-[#8B5E35] hover:bg-[#A26D3F] text-[#FFFCF5] text-xs uppercase tracking-widest font-semibold flex items-center justify-center gap-2 shadow-xl transition-all active:scale-95"
+                className="w-full py-3.5 rounded-full bg-[#8B5E35] hover:bg-[#A26D3F] text-[#FFFCF5] text-xs uppercase tracking-widest font-semibold flex items-center justify-center gap-2 transition-colors"
               >
-                <span>PLAN YOUR JOURNEY</span>
+                <span>Plan Your Journey</span>
                 <ArrowUpRight className="w-4 h-4" />
               </Link>
 
-              <div className="flex items-center justify-center gap-4 text-xs text-[#E9E0D2]/90 pt-1">
+              <div className="flex items-center justify-center text-xs text-[#E9E0D2]/85">
                 <a
-                  href="https://wa.me/919847030110?text=Hello%20Jibu,%20I%20would%20like%20to%20plan%20a%20private%20journey%20to%20Kerala."
+                  href={buildWhatsAppUrl(contact, "Hello Jibu, I would like to plan a private journey to Kerala.")}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 hover:text-white transition-colors"
+                  className="inline-flex items-center gap-2 hover:text-white transition-colors py-1"
                 >
                   <WhatsAppIcon className="w-4 h-4 fill-[#25D366]" />
-                  <span>Chat with Jibu on WhatsApp</span>
+                  <span>Message Jibu on WhatsApp (Secondary Option)</span>
                 </a>
               </div>
             </div>

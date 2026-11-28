@@ -34,7 +34,21 @@ export async function POST(req: NextRequest) {
     }
 
     const body = await req.json();
-    const { title, locations, description, highlights, image, number } = body;
+    const {
+      title,
+      locations,
+      description,
+      highlights,
+      image,
+      category,
+      categoryLabel,
+      suitability,
+      seasonality,
+      bookingConditions,
+      relatedDestinations,
+      relatedJourneys,
+      status,
+    } = body;
     const idealDuration = body.idealDuration || body.duration;
 
     if (!title || !description || !idealDuration || !locations) {
@@ -63,10 +77,18 @@ export async function POST(req: NextRequest) {
       id: uniqueId,
       number: nextNumber,
       title: title.trim(),
+      category: category?.trim() || "",
+      categoryLabel: categoryLabel?.trim() || "",
       idealDuration: idealDuration.trim(),
       locations: locations.trim(),
+      suitability: suitability?.trim() || "",
+      seasonality: seasonality?.trim() || "",
+      bookingConditions: bookingConditions?.trim() || "",
       description: description.trim(),
       highlights: Array.isArray(highlights) ? highlights : [],
+      relatedDestinations: Array.isArray(relatedDestinations) ? relatedDestinations : [],
+      relatedJourneys: Array.isArray(relatedJourneys) ? relatedJourneys : [],
+      status: status === "draft" ? "draft" : "published",
       image: image || "/images/generated/houseboat-backwaters.webp",
       order: count + 1,
     });

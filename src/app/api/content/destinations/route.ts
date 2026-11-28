@@ -34,7 +34,22 @@ export async function POST(req: NextRequest) {
     }
 
     const body = await req.json();
-    const { name, state, region, shortVibe, overview, highlights, image } = body;
+    const {
+      name,
+      state,
+      region,
+      shortVibe,
+      overview,
+      highlights,
+      image,
+      bestTimeToVisit,
+      suggestedDuration,
+      practicalGuidance,
+      relatedExperiences,
+      relatedJourneys,
+      relatedStays,
+      status,
+    } = body;
 
     if (!name || !state || !region || !shortVibe || !overview) {
       return NextResponse.json(
@@ -43,7 +58,6 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Generate slug id from name
     const baseSlug = name
       .toLowerCase()
       .trim()
@@ -60,7 +74,6 @@ export async function POST(req: NextRequest) {
       state === "Kerala" ? "kerala" : state === "Tamil Nadu" ? "tamil-nadu" : "karnataka";
 
     const defaultImage = image || "/images/generated/tea-plantation-approach.webp";
-
     const count = await DestinationModel.countDocuments();
 
     const created = await DestinationModel.create({
@@ -72,6 +85,13 @@ export async function POST(req: NextRequest) {
       shortVibe: shortVibe.trim(),
       overview: overview.trim(),
       highlights: Array.isArray(highlights) ? highlights : [],
+      bestTimeToVisit: bestTimeToVisit?.trim() || "",
+      suggestedDuration: suggestedDuration?.trim() || "",
+      practicalGuidance: practicalGuidance?.trim() || "",
+      relatedExperiences: Array.isArray(relatedExperiences) ? relatedExperiences : [],
+      relatedJourneys: Array.isArray(relatedJourneys) ? relatedJourneys : [],
+      relatedStays: Array.isArray(relatedStays) ? relatedStays : [],
+      status: status === "draft" ? "draft" : "published",
       image: defaultImage,
       order: count + 1,
     });

@@ -32,7 +32,7 @@ export async function POST(req: NextRequest) {
     }
 
     const body = await req.json();
-    const { question, answer, category, order } = body;
+    const { question, answer, category, status, order } = body;
 
     if (!question || !answer) {
       return NextResponse.json(
@@ -52,6 +52,7 @@ export async function POST(req: NextRequest) {
       question: question.trim(),
       answer: answer.trim(),
       category: category ? category.trim() : "General",
+      status: status === "draft" ? "draft" : "published",
       order: Number(order) || 0,
     });
 

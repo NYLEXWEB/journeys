@@ -1,24 +1,21 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useMemo } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { motion, AnimatePresence } from "framer-motion";
-import {
-  Clock,
-  ArrowUpRight,
-  BookOpen,
-  X,
-  CheckCircle2,
-  Sparkles,
-} from "lucide-react";
-import { WhatsAppIcon } from "./WhatsAppIcon";
+import { ArrowUpRight } from "lucide-react";
+import { useWebsiteContent } from "@/hooks/useWebsiteContent";
+import { isPubliclyPublished } from "@/lib/businessConfig";
 import ScrollReveal from "./ScrollReveal";
 
 export interface JournalArticle {
   id: string;
   issueNumber: string;
-  category: "Destination Guides" | "Travel Tips & Planning" | "Culture & Local Stories" | "Seasonal Travel Inspiration";
+  category:
+    | "Destination Guides"
+    | "Travel Tips & Planning"
+    | "Culture & Local Stories"
+    | "Seasonal Travel Inspiration";
   categoryKey: "guides" | "tips" | "culture" | "seasons";
   title: string;
   subtitle: string;
@@ -28,6 +25,9 @@ export interface JournalArticle {
   summary: string;
   fullContent: string[];
   takeaways: string[];
+  status?: "published" | "draft";
+  author?: string;
+  publishedDate?: string;
 }
 
 export const JOURNAL_ARTICLES: JournalArticle[] = [
@@ -39,19 +39,19 @@ export const JOURNAL_ARTICLES: JournalArticle[] = [
     title: "The Discerning Traveller's Guide to Munnar & The High Ranges",
     subtitle: "Secret vantage points, colonial planters' bungalows, and unhurried highland trails.",
     readTime: "5 min read",
-    date: "Destination Guide &bull; Highlands",
+    date: "Destination Guide · Highlands",
     image: "/images/generated/tea-plantation-approach.webp",
     summary:
-      "Most visitors rush through Munnar on crowded tourist buses, missing its greatest treasures. Here is how we privately guide our guests to centuries-old tea planters' bungalows, private estate walks, and quiet sunrise ridges.",
+      "Most visitors rush through Munnar on crowded routes, missing its quiet tea ridges. Here is how we guide guests to heritage estate bungalows, peaceful walks, and misty sunrise viewpoints.",
     fullContent: [
-      "Munnar's elevation (1,600 metres above sea level) once served as the summer sanctuary for British tea planters. The true magic of this region is found not in commercial market junctions, but in the private tea plantations that cascade down the rolling slopes of the Western Ghats.",
-      "When we curate your stay in Munnar, we choose private heritage bungalows nestled deep within working estates. Wake up to the gentle hum of early morning mist, enjoy tea harvested from the slopes right outside your veranda, and walk with veteran estate managers who can identify every spice and birdcall.",
-      "For those who wish to trek, we arrange sunrise expeditions to Top Station and Kolukkumalai — the world's highest organic tea estate — where clouds drift beneath your feet as dawn paints the sky in shades of amber and rose.",
+      "Munnar's elevation (1,600 metres above sea level) once served as the summer retreat for tea planters. Its true appeal lies away from commercial junctions, within quiet estates across the Western Ghats.",
+      "Staying in an established estate bungalow lets you wake to cool mountain mist, walk along ridge paths at your own pace, and learn how single-estate teas are cultivated and cured.",
+      "Early mornings near Top Station or Kolukkumalai reward unhurried travellers with broad cloud valleys before midday crowds gather.",
     ],
     takeaways: [
       "Best Time: October through March for crisp mountain mornings",
-      "Stay in authentic restored planters' bungalows away from town center",
-      "Pack light layers: evenings in Munnar can drop to 10°C (50°F)",
+      "Stay in quieter estate bungalows away from town traffic",
+      "Pack light warm layers: evenings in Munnar often drop near 10°C",
     ],
   },
   {
@@ -60,21 +60,21 @@ export const JOURNAL_ARTICLES: JournalArticle[] = [
     category: "Travel Tips & Planning",
     categoryKey: "tips",
     title: "Planning Your Kerala Holiday: Timing, Pacing & Slow Travel",
-    subtitle: "Why fewer stops and generous pacing create far more meaningful memories.",
+    subtitle: "Why fewer stops and thoughtful pacing create far more meaningful memories.",
     readTime: "6 min read",
-    date: "Travel Tips &bull; Practical Advice",
+    date: "Travel Tips · Practical Advice",
     image: "/images/generated/spice-gardens.webp",
     summary:
-      "South India's roads wind through breathtaking hill gradients and lush village corridors. Understanding realistic travel times and avoiding over-packed itineraries is the secret to a rejuvenating holiday.",
+      "South India's roads wind through scenic mountain passes and village corridors. Understanding realistic travel times is the secret to a genuinely restorative holiday.",
     fullContent: [
-      "The most common mistake first-time travelers make in Kerala is attempting to see six destinations in seven days. While distances on maps look modest, hill station routes and winding backwater highways require thoughtful, relaxed pacing.",
-      "At Journeys by Jibu Thomas, our golden rule is at least two nights in every destination (and three in tea country or beach hideaways). This allows you to truly settle in, unpack once, and experience the dawn light and evening calm that defines each location.",
-      "Always travel with a dedicated private chauffeur. South Indian driving requires seasoned local instincts. With a courteous, vetted chauffeur at the wheel, your transit time becomes a scenic pleasure rather than a stressful endurance.",
+      "The most common mistake first-time visitors make in Kerala is packing six destinations into seven days. While distances appear modest on a map, winding ghat highways reward slower pacing.",
+      "Planning two or three nights per region lets you unpack once, enjoy unhurried mornings, and absorb local rhythms without constant transit.",
+      "Travelling with an experienced private driver turns scenic road hours into a relaxed part of the holiday itself.",
     ],
     takeaways: [
-      "Plan for 2 to 3 nights per destination to avoid travel fatigue",
-      "Always book a private chauffeur-driven vehicle for total flexibility",
-      "Allow afternoon downtime for Ayurvedic therapies or quiet reading",
+      "Allow 2 to 3 nights per destination to avoid road fatigue",
+      "Use a dedicated private vehicle for flexible scenic stops",
+      "Leave quiet afternoon hours free between drives",
     ],
   },
   {
@@ -83,21 +83,21 @@ export const JOURNAL_ARTICLES: JournalArticle[] = [
     category: "Culture & Local Stories",
     categoryKey: "culture",
     title: "Behind the Kettuvallam: Wooden Boat Crafting on Vembanad Lake",
-    subtitle: "Meeting the generational carpenters who bind huge jackwood hulls without a single nail.",
+    subtitle: "Meeting the boat builders who stitch jackwood hulls with coir rope.",
     readTime: "4 min read",
-    date: "Culture &bull; Living Traditions",
+    date: "Culture · Living Traditions",
     image: "/images/generated/houseboat-backwaters.webp",
     summary:
-      "Centuries before they carried travelers, kettuvallams transported rice and spices across Kerala's waterways. Discover how these majestic vessels are still handcrafted using ancestral methods.",
+      "Long before carrying holiday guests, kettuvallams transported rice and spices across Kerala's lagoons. Discover how traditional craftsmen still build them without iron nails.",
     fullContent: [
-      "The word 'Kettuvallam' literally translates to 'boat with knots' (Kettu = tied, Vallam = boat). Astonishingly, these 100-foot-long vessels are built completely without iron nails. Veteran boat builders use planks of wild jackwood, stitching them tightly together with coir rope made from coconut husks.",
-      "The hull is coated with black resin made from boiled cashew nutshells and fish oil, creating a natural waterproof seal that endures for decades. Thatch roofs made of bamboo and palm leaves ensure natural cooling even during warm tropical afternoons.",
-      "When you board our private houseboats, you are stepping into a living testament to indigenous engineering. Your onboard chef will prepare meals over traditional hearths, filling the air with the aroma of roasted mustard seeds, curry leaves, and freshly pressed coconut milk.",
+      "The word 'Kettuvallam' literally means 'boat with knots'. Traditional boatwrights join planks of wild jackwood using hand-spun coir rope coated in cashew-shell resin.",
+      "Bamboo and woven palm roofs provide natural shade and airflow while drifting across quiet stretches of Lake Vembanad.",
+      "Choosing quiet canal routes rather than busy main channels reveals village life moving gently along the water's edge.",
     ],
     takeaways: [
-      "Zero iron nails: handcrafted with wild jackwood and coir rope",
-      "Environmentally harmonious design adapted to slow water flow",
-      "Private chefs serve freshly caught freshwater delicacies onboard",
+      "Built traditionally with jackwood planks stitched in coir rope",
+      "Quiet afternoon mooring offers serene village sunset views",
+      "Country canoe excursions reach narrow channels larger boats cannot enter",
     ],
   },
   {
@@ -106,172 +106,167 @@ export const JOURNAL_ARTICLES: JournalArticle[] = [
     category: "Seasonal Travel Inspiration",
     categoryKey: "seasons",
     title: "The Magic of Monsoon: Rejuvenation, Waterways & Dramatic Skies",
-    subtitle: "Why June through August is Kerala's best-kept secret for wellness and poetry.",
+    subtitle: "Why June through August appeals to wellness seekers and contemplative travellers.",
     readTime: "5 min read",
-    date: "Seasonality &bull; Ayurveda",
+    date: "Seasonality · Ayurveda",
     image: "/images/generated/coastal-varkala.webp",
     summary:
-      "While many avoid rain, discerning travellers and wellness seekers arrive specifically during the Southwest monsoon (Edavappathi) when nature is radiant and Ayurveda is most potent.",
+      "During the Southwest monsoon, Kerala turns deeply green, waterfalls swell along the Western Ghats, and established Ayurveda retreats welcome guests seeking traditional therapies.",
     fullContent: [
-      "In traditional Ayurvedic medicine, the monsoon season opens the body's pores (Sweda Margas), making it the optimal physiological window for Panchakarma cleansing, herbal oil kizhi massage, and deep cellular rejuvenation.",
-      "The landscape transforms into an electric spectrum of fifty greens. Waterfalls plunge off laterite cliffs with thunderous majesty, backwater lagoons swell with fresh currents, and temperatures hover at a cool, balmy 24°C.",
-      "Sip warm spiced ginger tea on a colonial veranda while listening to rhythmic tropical downpours drumming against terracotta roof tiles — a sensation of peace unmatched anywhere else in India.",
+      "Traditional Ayurvedic clinics regard the cool, humid monsoon months as well suited to restorative Panchakarma programmes and herbal treatments.",
+      "Hillsides gleam with rain-washed tea leaves and mist while guest numbers across heritage towns remain peaceful.",
+      "With smart regional routing—focusing on sheltered lagoons and welcoming retreats—the green season offers calm beauty.",
     ],
     takeaways: [
-      "Peak season for authentic Ayurvedic cures and Panchakarma therapies",
-      "Dramatically fewer crowds and lush emerald greenery across all regions",
-      "Exceptional rates at premium private luxury retreats and backwater resorts",
+      "Ideal window for established Ayurvedic wellness programmes",
+      "Lush emerald scenery with far fewer visitors at heritage sites",
+      "Best paired with sheltered resorts and flexible local pacing",
     ],
   },
 ];
 
 export default function TravelJournal() {
-  const leadArticle = JOURNAL_ARTICLES[0];
-  const sideArticles = JOURNAL_ARTICLES.slice(1);
+  const content = useWebsiteContent();
+
+  const articles: JournalArticle[] = useMemo(() => {
+    const raw =
+      content.journal && content.journal.length > 0
+        ? (content.journal as JournalArticle[])
+        : JOURNAL_ARTICLES;
+    const published = raw.filter((item) => isPubliclyPublished(item));
+    return published.length > 0 ? published : JOURNAL_ARTICLES;
+  }, [content.journal]);
+
+  const leadArticle = articles[0];
+  const sideArticles = articles.slice(1, 4);
+
+  if (!leadArticle) return null;
 
   return (
-    <section id="blog" className="pt-10 sm:pt-14 md:pt-16 pb-20 sm:pb-24 md:pb-28 bg-[#FFFCF5] relative overflow-hidden">
+    <section id="blog" className="pt-12 sm:pt-16 md:pt-20 pb-20 sm:pb-24 md:pb-28 bg-[#FFFCF5] relative overflow-hidden">
       <div className="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        {/* Section Header with Apple-Style Slim Minimalist Typography */}
-        <ScrollReveal className="mb-8 sm:mb-10">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 sm:pb-6 border-b border-[#E9E0D2]">
-            <div className="space-y-2">
-              <span className="text-[11px] font-mono tracking-[0.25em] uppercase text-[#8B5E35] font-semibold flex items-center gap-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#8B5E35] animate-pulse" />
-                DISPATCHES &amp; STORIES &bull; TRAVEL JOURNAL
+        {/* Section Header */}
+        <ScrollReveal className="mb-10 sm:mb-12">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-5 sm:pb-6 border-b border-[#E9E0D2]">
+            <div className="space-y-2.5">
+              <span className="text-[11px] font-sans tracking-[0.22em] uppercase text-[#8B5E35] font-medium block">
+                Travel Journal
               </span>
-              <h2 className="text-2xl min-[400px]:text-3xl sm:text-4xl lg:text-5xl font-sans font-light tracking-[-0.03em] text-[#183D2B] leading-[1.15]">
-                Reflections from South India, <span className="font-normal text-[#8B5E35]">Written with Care</span>.
+              <h2 className="editorial-heading text-2xl min-[400px]:text-3xl sm:text-4xl lg:text-5xl">
+                Reflections from South India, <span className="editorial-accent">Written with Care</span>
               </h2>
             </div>
 
             <Link
               prefetch={true}
-              href="/blog"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-[#E9E0D2] bg-white/80 hover:bg-[#183D2B] text-[#183D2B] hover:text-white text-xs font-semibold uppercase tracking-wider transition-all duration-300 shadow-sm self-start md:self-end"
+              href="/journal"
+              className="inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.18em] font-medium text-[#183D2B] hover:text-[#8B5E35] transition-colors self-start md:self-end border-b border-[#183D2B]/30 hover:border-[#8B5E35] pb-1"
             >
-              <span>Explore All Stories</span>
+              <span>All Stories</span>
               <ArrowUpRight className="w-3.5 h-3.5" />
             </Link>
           </div>
         </ScrollReveal>
 
-        {/* STYLISH EDITORIAL MAGAZINE LAYOUT */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
-          {/* FEATURED LEAD DISPATCH (Left Column) */}
-          <Link href={`/blog/${leadArticle.id}`}
-            className="lg:col-span-7 group rounded-[2.2rem] bg-white border border-[#E9E0D2] overflow-hidden cursor-pointer shadow-[0_12px_35px_rgba(24,61,43,0.06)] hover:shadow-[0_22px_55px_rgba(24,61,43,0.14)] transition-all duration-500 flex flex-col justify-between"
+        {/* Quiet Editorial Split Layout (No boxed cards, no floating image badges) */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+          {/* Featured Lead Story */}
+          <Link
+            href={`/blog/${leadArticle.id}`}
+            className="lg:col-span-7 group block cursor-pointer"
           >
-            {/* Lead Image */}
-            <div className="relative h-[280px] sm:h-[380px] w-full overflow-hidden">
+            <div className="relative aspect-[16/10] w-full rounded-xl overflow-hidden bg-[#E9E0D2]/40">
               <Image
                 src={leadArticle.image}
                 alt={`${leadArticle.title} - Kerala travel story`}
                 fill
-                sizes="(max-width: 1024px) 100vw, 60vw"
-                className="object-cover transition-transform duration-1000 ease-out group-hover:scale-105"
+                sizes="(max-width: 1024px) 100vw, 58vw"
+                className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-
-              <div className="absolute top-5 left-5 right-5 flex items-center justify-between z-10">
-                <span className="px-3.5 py-1.5 rounded-full bg-white/95 backdrop-blur-md text-[10px] uppercase font-semibold text-[#183D2B] tracking-wider shadow-sm">
-                  Featured Dispatch
-                </span>
-                <span className="flex items-center gap-1.5 bg-black/50 px-3 py-1 rounded-full text-[10px] text-white border border-white/20 backdrop-blur-sm">
-                  <Clock className="w-3 h-3 text-[#E9E0D2]" />
-                  <span>{leadArticle.readTime}</span>
-                </span>
-              </div>
-
-              <div className="absolute bottom-5 left-6 right-6 text-white">
-                <span className="text-[10px] uppercase tracking-widest text-[#E9E0D2] font-semibold">
-                  {leadArticle.category}
-                </span>
-              </div>
             </div>
 
-            {/* Lead Editorial Copy */}
-            <div className="p-6 sm:p-8 space-y-4 flex-1 flex flex-col justify-between">
-              <div className="space-y-3">
-                <span className="text-xs uppercase tracking-widest text-[#8B5E35] font-semibold">
-                  {leadArticle.issueNumber} &bull; Highlands
-                </span>
-                <h3 className="text-2xl sm:text-3xl font-serif text-[#183D2B] font-light leading-snug group-hover:text-[#8B5E35] transition-colors">
-                  {leadArticle.title}
-                </h3>
-                <p className="text-sm text-[#242424]/75 font-light leading-relaxed line-clamp-3">
-                  {leadArticle.summary}
-                </p>
+            <div className="pt-5 sm:pt-6 space-y-3">
+              <div className="flex items-center gap-2.5 text-[11px] uppercase tracking-[0.18em] text-[#8B5E35] font-medium">
+                <span>{leadArticle.category}</span>
+                {leadArticle.readTime && (
+                  <>
+                    <span className="text-[#E9E0D2]">&mdash;</span>
+                    <span className="text-[#242424]/55">{leadArticle.readTime}</span>
+                  </>
+                )}
               </div>
 
-              <div className="pt-4 border-t border-[#E9E0D2]/60 flex items-center justify-between">
-                <span className="text-xs font-serif italic text-[#8B5E35]">
-                  &ldquo;{leadArticle.subtitle}&rdquo;
-                </span>
-                <span className="inline-flex items-center gap-1.5 text-xs uppercase tracking-widest text-[#183D2B] font-semibold group-hover:text-[#8B5E35] transition-colors shrink-0">
-                  <span>Read Article</span>
-                  <ArrowUpRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              <h3 className="text-2xl sm:text-3xl lg:text-[2rem] font-serif text-[#183D2B] font-normal leading-[1.2] tracking-[-0.015em] group-hover:text-[#8B5E35] transition-colors">
+                {leadArticle.title}
+              </h3>
+
+              <p className="text-sm sm:text-[15px] text-[#242424]/70 font-light leading-relaxed max-w-2xl line-clamp-2">
+                {leadArticle.summary}
+              </p>
+
+              <div className="pt-1">
+                <span className="inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.18em] text-[#183D2B] font-medium group-hover:text-[#8B5E35] transition-colors">
+                  <span>Read Story</span>
+                  <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </span>
               </div>
             </div>
           </Link>
 
-          {/* 3 COMPANION DISPATCHES (Right Column) */}
-          <div className="lg:col-span-5 flex flex-col justify-between gap-4 sm:gap-5">
-            {sideArticles.map((article) => (
-              <Link key={article.id} href={`/blog/${article.id}`}
-                className="group p-5 sm:p-6 rounded-[2rem] bg-white border border-[#E9E0D2] hover:border-[#8B5E35]/40 shadow-[0_8px_25px_rgba(24,61,43,0.05)] hover:shadow-[0_15px_35px_rgba(24,61,43,0.12)] transition-all duration-300 cursor-pointer flex flex-col sm:flex-row gap-5 items-start sm:items-center"
+          {/* Companion Stories */}
+          <div className="lg:col-span-5 flex flex-col divide-y divide-[#E9E0D2] border-t lg:border-t-0 border-b border-[#E9E0D2]">
+            {sideArticles.map((article, idx) => (
+              <Link
+                key={article.id}
+                href={`/blog/${article.id}`}
+                className={`group flex flex-row gap-4 sm:gap-5 items-center cursor-pointer ${
+                  idx === 0 ? "py-5 lg:pt-0 lg:pb-6" : "py-5 sm:py-6"
+                }`}
               >
-                {/* Thumbnail */}
-                <div className="relative h-36 sm:h-28 w-full sm:w-32 shrink-0 rounded-2xl overflow-hidden border border-[#E9E0D2]/50">
+                <div className="relative w-24 sm:w-32 aspect-[4/3] shrink-0 rounded-lg overflow-hidden bg-[#E9E0D2]/40">
                   <Image
                     src={article.image}
-                    alt={`${article.title} - Kerala travel dispatch`}
+                    alt={`${article.title} - Kerala travel guide`}
                     fill
-                    sizes="(max-width: 640px) 100vw, 130px"
-                    className="object-cover transition-transform duration-700 group-hover:scale-108"
+                    sizes="(max-width: 640px) 96px, 128px"
+                    className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
                   />
-                  <div className="absolute inset-0 bg-black/15 group-hover:bg-transparent transition-colors" />
                 </div>
 
-                {/* Details */}
                 <div className="space-y-1.5 flex-1 min-w-0">
-                  <div className="flex items-center gap-2 text-[10px] uppercase tracking-wider text-[#8B5E35] font-semibold">
-                    <span>{article.issueNumber}</span>
-                    <span>&bull;</span>
-                    <span className="text-[#242424]/60">{article.readTime}</span>
+                  <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.16em] text-[#8B5E35] font-medium">
+                    <span className="truncate">{article.category}</span>
+                    {article.readTime && (
+                      <>
+                        <span className="text-[#242424]/30">&middot;</span>
+                        <span className="text-[#242424]/55 shrink-0">{article.readTime}</span>
+                      </>
+                    )}
                   </div>
 
-                  <h4 className="text-base sm:text-lg font-serif text-[#183D2B] font-light leading-snug group-hover:text-[#8B5E35] transition-colors line-clamp-2">
+                  <h4 className="text-base sm:text-lg font-serif text-[#183D2B] font-normal leading-snug group-hover:text-[#8B5E35] transition-colors line-clamp-2">
                     {article.title}
                   </h4>
 
-                  <p className="text-xs text-[#242424]/70 font-light line-clamp-2 leading-relaxed">
+                  <p className="text-xs text-[#242424]/65 font-light line-clamp-1 leading-relaxed">
                     {article.subtitle}
                   </p>
-
-                  <div className="pt-1">
-                    <span className="inline-flex items-center gap-1 text-[11px] uppercase tracking-wider text-[#183D2B] font-medium group-hover:text-[#8B5E35] transition-colors">
-                      <span>Read Story</span>
-                      <ArrowUpRight className="w-3 h-3 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                    </span>
-                  </div>
                 </div>
               </Link>
             ))}
           </div>
         </div>
 
-        {/* View All Blog Dispatches Banner on Mobile / Tablet */}
-        <div className="mt-8 text-center sm:hidden">
-          <Link prefetch={true} href="/blog"
-            className="inline-flex items-center justify-center gap-2 w-full py-3.5 rounded-full bg-[#183D2B] text-white text-xs font-semibold uppercase tracking-wider shadow-md hover:bg-[#8B5E35] transition-all"
+        <div className="mt-8 sm:hidden">
+          <Link
+            prefetch={true}
+            href="/journal"
+            className="inline-flex items-center justify-center gap-2 w-full py-3 rounded-full border border-[#183D2B]/25 text-[#183D2B] text-xs font-medium uppercase tracking-[0.18em] hover:bg-[#183D2B] hover:text-white transition-colors"
           >
-            <span>Read All Travel Blog Stories</span>
-            <ArrowUpRight className="w-4 h-4" />
+            <span>Explore Travel Guide</span>
+            <ArrowUpRight className="w-3.5 h-3.5" />
           </Link>
         </div>
-
       </div>
     </section>
   );

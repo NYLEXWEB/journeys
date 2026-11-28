@@ -1,130 +1,103 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
-import { ChevronDown, HelpCircle, ArrowUpRight } from "lucide-react";
+import { ChevronDown, ArrowUpRight } from "lucide-react";
 import { useWebsiteContent } from "@/hooks/useWebsiteContent";
 import { INITIAL_FAQS, FAQItem } from "@/lib/seedData";
+import { buildWhatsAppUrl, isPubliclyPublished, resolveContactInfo } from "@/lib/businessConfig";
 import { WhatsAppIcon } from "./WhatsAppIcon";
 
 export default function FAQ() {
   const content = useWebsiteContent();
+  const contact = resolveContactInfo(content?.contactInfo);
+  const whatsAppHref = buildWhatsAppUrl(
+    contact,
+    "Hello Jibu, I have a question regarding planning a Kerala journey."
+  );
 
-  // Show exactly 5 questions (from admin or initial seed data)
-  const faqs: FAQItem[] = (
-    content?.faqs && content.faqs.length > 0 ? content.faqs : INITIAL_FAQS
-  ).slice(0, 5);
+  const faqs: FAQItem[] = useMemo(() => {
+    const raw =
+      content?.faqs && content.faqs.length > 0 ? content.faqs : INITIAL_FAQS;
+    return raw.filter((item: any) => isPubliclyPublished(item)).slice(0, 5);
+  }, [content?.faqs]);
 
-  // Initially ALL answers are collapsed (null = none revealed)
   const [openId, setOpenId] = useState<string | null>(null);
 
   const toggleFAQ = (id: string) => {
     setOpenId((prev) => (prev === id ? null : id));
   };
 
+  if (faqs.length === 0) return null;
+
   return (
     <section
       id="faq"
-      className="pt-10 sm:pt-14 md:pt-16 pb-20 sm:pb-24 md:pb-28 bg-[#FFFCF5] relative overflow-hidden"
+      className="pt-12 sm:pt-16 md:pt-20 pb-20 sm:pb-24 md:pb-28 bg-[#FFFCF5] relative overflow-hidden"
     >
-      {/* Background ambient lighting accents */}
-      <div className="absolute top-1/4 left-0 w-96 h-96 rounded-full bg-[#183D2B]/[0.02] blur-3xl pointer-events-none" />
-      <div className="absolute bottom-10 right-0 w-96 h-96 rounded-full bg-[#8B5E35]/[0.03] blur-3xl pointer-events-none" />
-
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        {/* Section Header with Apple-Style Slim Minimalist Typography */}
+        {/* Section Header */}
         <div className="mb-8 sm:mb-10">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 sm:pb-6 border-b border-[#E9E0D2]">
-            <div className="space-y-2">
-              <span className="text-[11px] font-mono tracking-[0.25em] uppercase text-[#8B5E35] font-semibold flex items-center gap-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#8B5E35] animate-pulse" />
-                PRACTICAL GUIDANCE &bull; FREQUENTLY ASKED QUESTIONS
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-5 sm:pb-6 border-b border-[#E9E0D2]">
+            <div className="space-y-2.5">
+              <span className="text-[11px] font-sans tracking-[0.22em] uppercase text-[#8B5E35] font-medium block">
+                Common Questions
               </span>
-              <h2 className="text-2xl min-[400px]:text-3xl sm:text-4xl lg:text-5xl font-sans font-light tracking-[-0.03em] text-[#183D2B] leading-[1.15]">
-                Everything You Need to Know Before <span className="font-normal text-[#8B5E35]">You Arrive</span>.
+              <h2 className="editorial-heading text-2xl min-[400px]:text-3xl sm:text-4xl lg:text-5xl">
+                Common Questions Before <span className="editorial-accent">You Travel</span>
               </h2>
             </div>
             <p className="text-xs sm:text-sm font-light text-[#242424]/75 max-w-sm leading-relaxed self-start md:self-end">
-              Direct clarity regarding chauffeurs, pacing, boutique stays, and our planning standards.
+              Helpful clarity on pacing, private drivers, stays, and how journeys are arranged.
             </p>
           </div>
         </div>
 
-        {/* Completely Plain Editorial Accordion (No separate boxes, no card borders) */}
+        {/* Plain Editorial Accordion */}
         <div className="divide-y divide-[#E9E0D2] border-y border-[#E9E0D2]">
           {faqs.map((faq, index) => {
             const isOpen = openId === faq.id;
             const itemNumber = (index + 1).toString().padStart(2, "0");
 
             return (
-              <div
-                key={faq.id || index}
-                className="py-5 sm:py-6 transition-colors duration-200"
-              >
-                {/* Header Row: Question + Right-Side Arrow Button */}
+              <div key={faq.id} className="py-5 sm:py-6">
                 <button
                   type="button"
                   suppressHydrationWarning
-                  onClick={() => toggleFAQ(faq.id)}
                   aria-expanded={isOpen}
-                  className="w-full text-left flex items-start sm:items-center justify-between gap-4 cursor-pointer select-none group"
+                  onClick={() => toggleFAQ(faq.id)}
+                  className="w-full text-left flex items-start justify-between gap-4 cursor-pointer group"
                 >
-                  <div className="flex items-start sm:items-center gap-3.5 sm:gap-5 flex-1">
-                    {/* Index Number */}
-                    <span
-                      className={`font-serif italic text-base sm:text-lg transition-colors shrink-0 ${isOpen ? "text-[#8B5E35]" : "text-[#8B5E35]/60 group-hover:text-[#8B5E35]"
-                        }`}
-                    >
+                  <div className="flex items-baseline gap-4 sm:gap-6">
+                    <span className="font-serif italic text-sm text-[#8B5E35] shrink-0">
                       {itemNumber}
                     </span>
-
-                    <div className="space-y-1">
-                      {faq.category && (
-                        <span className="block text-[10px] uppercase tracking-[0.2em] font-semibold text-[#8B5E35]">
-                          {faq.category}
-                        </span>
-                      )}
-                      <h3
-                        className={`text-base sm:text-lg md:text-xl transition-colors leading-snug ${isOpen
-                          ? "text-[#183D2B] font-semibold"
-                          : "text-[#242424] font-medium group-hover:text-[#183D2B]"
-                          }`}
-                      >
-                        {faq.question}
-                      </h3>
-                    </div>
+                    <h3 className="font-serif text-lg sm:text-2xl font-normal text-[#183D2B] group-hover:text-[#8B5E35] transition-colors leading-snug">
+                      {faq.question}
+                    </h3>
                   </div>
 
-                  {/* Right-Side Arrow Indicator */}
-                  <div
-                    className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center shrink-0 border transition-all duration-300 ${isOpen
-                      ? "bg-[#183D2B] border-[#183D2B] text-white rotate-180"
-                      : "bg-transparent border-[#E9E0D2] text-[#183D2B] group-hover:border-[#183D2B] group-hover:bg-[#183D2B]/5"
-                      }`}
+                  <span
+                    className={`mt-1 w-7 h-7 rounded-full border border-[#E9E0D2] flex items-center justify-center shrink-0 transition-transform duration-300 ${
+                      isOpen ? "rotate-180 bg-[#183D2B] border-[#183D2B] text-white" : "text-[#183D2B]"
+                    }`}
                   >
-                    <ChevronDown className="w-4 h-4 transition-transform duration-300" />
-                  </div>
+                    <ChevronDown className="w-4 h-4" />
+                  </span>
                 </button>
 
-                {/* Expandable Downwards Answer - Only shown when arrow/question is clicked */}
                 <AnimatePresence initial={false}>
                   {isOpen && (
                     <motion.div
-                      key="content"
                       initial={{ height: 0, opacity: 0 }}
                       animate={{ height: "auto", opacity: 1 }}
                       exit={{ height: 0, opacity: 0 }}
-                      transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                      transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
                       className="overflow-hidden"
                     >
-                      <div className="pt-3 pb-2 sm:pt-4 sm:pb-3 pl-6 sm:pl-10 text-[#242424]/80 text-xs sm:text-sm md:text-[15px] font-light leading-relaxed">
-                        <div className="flex items-start gap-3">
-                          <span className="text-[#8B5E35] font-serif text-lg leading-none select-none mt-0.5">
-                            &ldquo;
-                          </span>
-                          <p className="flex-1">{faq.answer}</p>
-                        </div>
+                      <div className="pt-3 pb-1 pl-8 sm:pl-11 text-[#242424]/80 text-xs sm:text-sm md:text-[15px] font-light leading-relaxed max-w-3xl">
+                        <p>{faq.answer}</p>
                       </div>
                     </motion.div>
                   )}
@@ -134,39 +107,37 @@ export default function FAQ() {
           })}
         </div>
 
-        {/* Bottom Editorial Assistance Banner (No heavy shadow) */}
-        <div className="mt-12 sm:mt-16 p-6 sm:p-8 rounded-[2rem] bg-gradient-to-br from-[#183D2B] to-[#122A1E] text-white border border-[#8B5E35]/40 flex flex-col md:flex-row items-center justify-between gap-6">
+        {/* Quiet Editorial Assistance Row */}
+        <div className="mt-10 sm:mt-12 p-6 sm:p-8 rounded-xl bg-[#F4EDE2]/75 border border-[#E9E0D2] flex flex-col md:flex-row items-center justify-between gap-6">
           <div className="space-y-1.5 text-center md:text-left">
-            <span className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.25em] text-[#E9E0D2] font-semibold">
-              <HelpCircle className="w-3.5 h-3.5 text-[#B87D4B]" />
-              Still have a specific question?
+            <span className="text-[11px] uppercase tracking-[0.2em] text-[#8B5E35] font-medium block">
+              Have a specific question?
             </span>
-            <h4 className="font-serif text-xl sm:text-2xl font-light text-[#FFFCF5]">
+            <h4 className="font-serif text-xl sm:text-2xl font-normal text-[#183D2B]">
               Speak directly with Jibu Thomas
             </h4>
-            <p className="text-xs sm:text-sm text-[#FFFCF5]/75 font-light max-w-xl">
-              No call centres or middle-tier agents. Get authentic answers tailored to your travel dates, pace, and private group.
+            <p className="text-xs sm:text-sm text-[#242424]/75 font-light max-w-xl">
+              Personal answers matched to your travel window, group needs, and South India route.
             </p>
           </div>
 
           <div className="flex flex-col sm:flex-row items-center gap-3 shrink-0 w-full sm:w-auto">
-            <a
-              href="https://wa.me/919847030110?text=Hello%20Jibu,%20I%20have%20a%20question%20regarding%20planning%20a%20Kerala%20journey."
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-[#25D366] hover:bg-[#1EBE5D] text-white text-xs font-semibold uppercase tracking-wider transition-all duration-300 shadow-md active:scale-95"
-            >
-              <WhatsAppIcon className="w-4 h-4 fill-white" />
-              <span>Ask on WhatsApp</span>
-            </a>
-
             <Link
-              href="/contact"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-white/10 hover:bg-white text-white hover:text-[#183D2B] border border-white/30 text-xs font-semibold uppercase tracking-wider transition-all duration-300"
+              href="/plan-your-journey"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#183D2B] hover:bg-[#8B5E35] text-[#FFFCF5] text-xs font-semibold uppercase tracking-[0.18em] transition-colors"
             >
               <span>Plan Your Journey</span>
               <ArrowUpRight className="w-3.5 h-3.5" />
             </Link>
+            <a
+              href={whatsAppHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full border border-[#183D2B]/25 hover:bg-[#183D2B]/5 text-[#183D2B] text-xs font-medium uppercase tracking-[0.18em] transition-colors"
+            >
+              <WhatsAppIcon className="w-4 h-4 fill-[#25D366]" />
+              <span>Ask on WhatsApp</span>
+            </a>
           </div>
         </div>
       </div>

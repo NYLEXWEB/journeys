@@ -1,0 +1,151 @@
+import { INITIAL_CONTACT_INFO, INITIAL_FOOTER_CONTENT } from "./seedData";
+
+export interface ResolvedContactInfo {
+  whatsappNumber: string;
+  whatsappMessage: string;
+  whatsappPrefill: string;
+  phoneNumber: string;
+  phoneDisplay: string;
+  displayPhone: string;
+  email: string;
+  address: string;
+  officeHours: string;
+  conciergeTitle: string;
+  conciergeSubtitle: string;
+  conciergeNote: string;
+  consultationNote: string;
+}
+
+export interface ResolvedSocialLink {
+  platform: string;
+  url: string;
+  active: boolean;
+}
+
+export interface ResolvedFooterContent {
+  brandName: string;
+  tagline: string;
+  atelierDescription: string;
+  copyrightText: string;
+  socialLinks: ResolvedSocialLink[];
+}
+
+/**
+ * Centralises business contact resolution from CMS while preventing inconsistent
+ * hardcoded placeholders across components. All pending unverified fields remain
+ * centrally tracked in the manual approval checklist.
+ */
+export function resolveContactInfo(cmsContact?: any): ResolvedContactInfo {
+  const c = cmsContact || {};
+  const whatsappNumber = (c.whatsappNumber || INITIAL_CONTACT_INFO.whatsappNumber || "919847030110").replace(
+    /[^0-9]/g,
+    ""
+  );
+  const phoneNumber = c.phoneNumber || INITIAL_CONTACT_INFO.phoneNumber || "+919847030110";
+  const phoneDisplay = c.phoneDisplay || c.displayPhone || INITIAL_CONTACT_INFO.phoneDisplay || "+91 98470 30110";
+  const whatsappMessage =
+    c.whatsappMessage ||
+    c.whatsappPrefill ||
+    INITIAL_CONTACT_INFO.whatsappMessage ||
+    "Hello Jibu, I would like to enquire about planning a journey to Kerala.";
+
+  return {
+    whatsappNumber,
+    whatsappMessage,
+    whatsappPrefill: whatsappMessage,
+    phoneNumber,
+    phoneDisplay,
+    displayPhone: phoneDisplay,
+    email: c.email || INITIAL_CONTACT_INFO.email || "contact@journeysbyjibuthomas.com",
+    address: c.address || INITIAL_CONTACT_INFO.address || "Kochi, Kerala, India",
+    officeHours: c.officeHours || "Mon – Sat · 09:00 – 19:00 IST",
+    conciergeTitle: c.conciergeTitle || "Personal Support from Jibu Thomas",
+    conciergeSubtitle: c.conciergeSubtitle || "Personalised South India travel planning",
+    conciergeNote:
+      c.conciergeNote ||
+      c.consultationNote ||
+      "Every journey is individually planned and overseen directly by Jibu Thomas.",
+    consultationNote:
+      c.consultationNote ||
+      c.conciergeNote ||
+      "Connect directly with Jibu Thomas to discuss routes, travel seasons, and stays.",
+  };
+}
+
+export function buildWhatsAppUrl(contact: ResolvedContactInfo, customMessage?: string): string {
+  const cleanNum = contact.whatsappNumber.replace(/[^0-9]/g, "");
+  const text = encodeURIComponent(customMessage || contact.whatsappMessage);
+  return `https://wa.me/${cleanNum}?text=${text}`;
+}
+
+/**
+ * Resolves footer content safely from CMS while correcting obvious typo strings
+ * for display (e.g. "Thomass") without mutating database records prematurely, and
+ * filtering out bare unconfigured social root URLs.
+ */
+export function resolveFooterContent(cmsFooter?: any): ResolvedFooterContent {
+  const f = cmsFooter || {};
+  const sanitizeBrand = (val: string) => val.replace(/Thomass\b/g, "Thomas").trim();
+
+  const rawBrand = f.brandName || INITIAL_FOOTER_CONTENT.brandName || "Journeys by Jibu Thomas";
+  const rawDescription =
+    f.atelierDescription ||
+    "Boutique travel company based in Kerala, India. Private, individually planned journeys across South India.";
+
+  const rawSocials: ResolvedSocialLink[] = Array.isArray(f.socialLinks)
+    ? f.socialLinks
+    : INITIAL_FOOTER_CONTENT.socialLinks;
+
+  // Exclude bare root domains (e.g. https://instagram.com) that do not point to a verified brand profile
+  const verifiedSocials = rawSocials.filter((s) => {
+    if (!s?.active || !s?.url) return false;
+    try {
+      const u = new URL(s.url);
+      if (["instagram.com", "www.instagram.com", "facebook.com", "www.facebook.com", "youtube.com", "www.youtube.com"].includes(u.hostname)) {
+        return u.pathname.length > 1;
+      }
+      return true;
+    } catch {
+      return false;
+    }
+  });
+
+  return {
+    brandName: sanitizeBrand(rawBrand),
+    tagline: f.tagline || "Travel, Tailored Around You.",
+    atelierDescription: sanitizeBrand(rawDescription.replace(/\bAtelier\b/gi, "Boutique Travel Company")),
+    copyrightText: sanitizeBrand(f.copyrightText || "© 2026 Journeys by Jibu Thomas. All rights reserved."),
+    socialLinks: verifiedSocials,
+  };
+}
+
+/**
+ * Strips known unverified demonstration or test entries from public views
+ * until client deletes or replaces them in the CMS.
+ */
+export function isPubliclyPublished(item: any): boolean {
+  if (!item) return false;
+  if (item.status === "draft") return false;
+  if (item.id === "automated-test-sanctuary") return false;
+  return true;
+}
+
+const DEMO_REVIEW_AUTHORS = new Set([
+  "Dr. Alistair & Fiona Ross",
+  "Dr. Alistair & Fiona Rosssssss",
+  "Sarah Jenkins",
+  "Marcus & Elena Weber",
+  "Priya & Rajesh Narayanan",
+  "Rajesh & Meera Singhania",
+  "Christopher & Chloe Vance",
+  "Charlotte Dubois",
+  "Claire Beauchamp",
+]);
+
+export function isGenuinePublishedReview(rev: any): boolean {
+  if (!rev) return false;
+  if (rev.status === "draft") return false;
+  if (rev.isVerifiedGenuine === true) return true;
+  if (DEMO_REVIEW_AUTHORS.has((rev.author || "").trim())) return false;
+  return true;
+}

@@ -59,6 +59,7 @@ type ActiveTab =
   | "experiences"
   | "journeys"
   | "services"
+  | "stays"
   | "journal"
   | "reviews"
   | "faq"
@@ -94,14 +95,14 @@ export default function AdminPage() {
 
   // Delete modal state
   const [deleteModal, setDeleteModal] = useState<{
-    type: "destination" | "experience" | "journey" | "service" | "review" | "journal" | "faq";
+    type: "destination" | "experience" | "journey" | "service" | "stay" | "review" | "journal" | "faq";
     id: string;
     title: string;
   } | null>(null);
 
   // Modal edit/create forms
   const [editModal, setEditModal] = useState<{
-    section: "destination" | "experience" | "journey" | "service" | "review" | "hero" | "journal" | "about" | "faq";
+    section: "destination" | "experience" | "journey" | "service" | "stay" | "review" | "hero" | "journal" | "about" | "faq";
     isNew: boolean;
     data: any;
   } | null>(null);
@@ -292,7 +293,7 @@ export default function AdminPage() {
 
     const { section, isNew, data } = editModal;
 
-    if (["destination", "experience", "journey", "service", "journal"].includes(section) && !data.image) {
+    if (["destination", "experience", "journey", "service", "journal", "stay"].includes(section) && !data.image && data.status !== "draft") {
       showToast("Please upload a photo before saving.", "error");
       return;
     }
@@ -307,6 +308,8 @@ export default function AdminPage() {
       url = isNew ? "/api/content/journeys" : `/api/content/journeys/${data.id}`;
     } else if (section === "service") {
       url = isNew ? "/api/content/services" : `/api/content/services/${data.id || data._id}`;
+    } else if (section === "stay") {
+      url = isNew ? "/api/content/stays" : `/api/content/stays/${data.id}`;
     } else if (section === "review") {
       url = isNew ? "/api/content/reviews" : `/api/content/reviews/${data._id || data.id}`;
     } else if (section === "journal") {
@@ -343,6 +346,36 @@ export default function AdminPage() {
     }
   };
 
+  // Toggle Draft / Published status directly from list cards
+  const handleTogglePublishStatus = async (section: string, item: any) => {
+    const nextStatus = item.status === "draft" ? "published" : "draft";
+    let url = "";
+    if (section === "destination") url = `/api/content/destinations/${item.id}`;
+    if (section === "experience") url = `/api/content/experiences/${item.id}`;
+    if (section === "journey") url = `/api/content/journeys/${item.id}`;
+    if (section === "stay") url = `/api/content/stays/${item.id}`;
+    if (section === "journal") url = `/api/content/journal/${item.id || item._id}`;
+    if (section === "review") url = `/api/content/reviews/${item._id || item.id}`;
+    if (section === "faq") url = `/api/content/faq/${item.id || item._id}`;
+    if (!url) return;
+
+    try {
+      const res = await fetch(url, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...item, status: nextStatus }),
+      });
+      if (!res.ok) {
+        showToast("Failed to update status.", "error");
+        return;
+      }
+      showToast(nextStatus === "published" ? "Published to live site." : "Moved to Draft (hidden from public).");
+      loadContent();
+    } catch {
+      showToast("Network error updating status.", "error");
+    }
+  };
+
   // Delete Handler
   const confirmDelete = async () => {
     if (!deleteModal) return;
@@ -353,6 +386,7 @@ export default function AdminPage() {
     if (type === "experience") url = `/api/content/experiences/${id}`;
     if (type === "journey") url = `/api/content/journeys/${id}`;
     if (type === "service") url = `/api/content/services/${id}`;
+    if (type === "stay") url = `/api/content/stays/${id}`;
     if (type === "review") url = `/api/content/reviews/${id}`;
     if (type === "journal") url = `/api/content/journal/${id}`;
     if (type === "faq") url = `/api/content/faq/${id}`;
@@ -617,7 +651,8 @@ export default function AdminPage() {
                   { id: "destinations", label: `Destinations (${content?.destinations?.length || 16})`, icon: MapPin },
                   { id: "experiences", label: `Experiences (${content?.experiences?.length || 8})`, icon: Waves },
                   { id: "journeys", label: `Signature Journeys (${content?.journeys?.length || 5})`, icon: Compass },
-                  { id: "services", label: `Ways to Travel / Stays (${content?.services?.length || 5})`, icon: Bed },
+                  { id: "services", label: `Ways to Travel (${content?.services?.length || 5})`, icon: Compass },
+                  { id: "stays", label: `Handpicked Stays (${content?.stays?.length || 0})`, icon: Bed },
                   { id: "journal", label: `Blog & Journal (${content?.journal?.length || 2})`, icon: BookOpen },
                   { id: "reviews", label: `Google Reviews (${content?.reviews?.length || 6})`, icon: Star },
                   { id: "faq", label: `FAQs (${content?.faqs?.length || 5})`, icon: HelpCircle },
@@ -669,7 +704,8 @@ export default function AdminPage() {
                 { id: "destinations", label: `Destinations (${content?.destinations?.length || 16})`, icon: MapPin },
                 { id: "experiences", label: `Experiences (${content?.experiences?.length || 8})`, icon: Waves },
                 { id: "journeys", label: `Signature Journeys (${content?.journeys?.length || 5})`, icon: Compass },
-                { id: "services", label: `Ways to Travel / Stays (${content?.services?.length || 5})`, icon: Bed },
+                { id: "services", label: `Ways to Travel (${content?.services?.length || 5})`, icon: Compass },
+                { id: "stays", label: `Handpicked Stays (${content?.stays?.length || 0})`, icon: Bed },
                 { id: "journal", label: `Blog & Journal (${content?.journal?.length || 2})`, icon: BookOpen },
                 { id: "reviews", label: `Google Reviews (${content?.reviews?.length || 6})`, icon: Star },
                 { id: "faq", label: `FAQs (${content?.faqs?.length || 5})`, icon: HelpCircle },
@@ -723,7 +759,8 @@ export default function AdminPage() {
               { id: "destinations", label: `Destinations (${content?.destinations?.length || 16})`, icon: MapPin },
               { id: "experiences", label: `Experiences (${content?.experiences?.length || 8})`, icon: Waves },
               { id: "journeys", label: `Signature Journeys (${content?.journeys?.length || 5})`, icon: Compass },
-              { id: "services", label: `Ways to Travel / Stays (${content?.services?.length || 5})`, icon: Bed },
+              { id: "services", label: `Ways to Travel (${content?.services?.length || 5})`, icon: Compass },
+              { id: "stays", label: `Handpicked Stays (${content?.stays?.length || 0})`, icon: Bed },
               { id: "journal", label: `Blog & Journal (${content?.journal?.length || 2})`, icon: BookOpen },
               { id: "reviews", label: `Google Reviews (${content?.reviews?.length || 6})`, icon: Star },
               { id: "faq", label: `FAQs (${content?.faqs?.length || 5})`, icon: HelpCircle },
@@ -1687,10 +1724,22 @@ export default function AdminPage() {
                         className="p-5 rounded-2xl border border-[#E9E0D2] bg-[#FFFCF5]/50 hover:bg-[#FFFCF5] hover:shadow-md transition-all flex flex-col justify-between space-y-4"
                       >
                         <div className="space-y-2">
-                          <div className="flex items-center justify-between">
+                          <div className="flex items-center justify-between gap-2">
                             <span className="text-[10px] uppercase tracking-wider font-semibold px-2.5 py-0.5 rounded-full bg-[#8B5E35]/10 text-[#8B5E35]">
                               {dest.state} &bull; {dest.region}
                             </span>
+                            <button
+                              type="button"
+                              onClick={() => handleTogglePublishStatus("destination", dest)}
+                              className={`text-[10px] uppercase tracking-wider font-bold px-2.5 py-0.5 rounded-full cursor-pointer ${
+                                dest.status === "draft"
+                                  ? "bg-amber-100 text-amber-800 border border-amber-300"
+                                  : "bg-emerald-100 text-emerald-800 border border-emerald-300"
+                              }`}
+                              title="Click to toggle Published / Draft"
+                            >
+                              {dest.status === "draft" ? "Draft" : "Published"}
+                            </button>
                           </div>
                           <h3 className="text-base font-serif font-bold text-[#183D2B]">{dest.name}</h3>
                           <p className="text-xs text-[#242424]/80 font-light line-clamp-2 leading-relaxed">
@@ -1782,10 +1831,22 @@ export default function AdminPage() {
                         className="p-5 rounded-2xl border border-[#E9E0D2] bg-[#FFFCF5]/50 hover:bg-[#FFFCF5] hover:shadow-md transition-all flex flex-col justify-between space-y-4"
                       >
                         <div className="space-y-2">
-                          <div className="flex items-center justify-between">
+                          <div className="flex items-center justify-between gap-2">
                             <span className="text-[10px] uppercase tracking-wider font-semibold px-2 py-0.5 rounded-md bg-[#183D2B]/10 text-[#183D2B]">
                               #{exp.number} &bull; {exp.idealDuration}
                             </span>
+                            <button
+                              type="button"
+                              onClick={() => handleTogglePublishStatus("experience", exp)}
+                              className={`text-[10px] uppercase tracking-wider font-bold px-2.5 py-0.5 rounded-full cursor-pointer ${
+                                exp.status === "draft"
+                                  ? "bg-amber-100 text-amber-800 border border-amber-300"
+                                  : "bg-emerald-100 text-emerald-800 border border-emerald-300"
+                              }`}
+                              title="Click to toggle Published / Draft"
+                            >
+                              {exp.status === "draft" ? "Draft" : "Published"}
+                            </button>
                           </div>
                           <h3 className="text-base font-serif font-bold text-[#183D2B]">{exp.title}</h3>
                           <span className="text-[11px] text-[#8B5E35] font-medium block">
@@ -1878,9 +1939,23 @@ export default function AdminPage() {
                         className="p-5 rounded-2xl border border-[#E9E0D2] bg-[#FFFCF5]/50 hover:bg-[#FFFCF5] hover:shadow-md transition-all flex flex-col justify-between space-y-4"
                       >
                         <div className="space-y-2">
-                          <span className="text-[10px] uppercase tracking-wider font-semibold px-2 py-0.5 rounded-md bg-[#8B5E35]/15 text-[#8B5E35] block w-fit">
-                            #{j.number} &bull; {j.duration}
-                          </span>
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-[10px] uppercase tracking-wider font-semibold px-2 py-0.5 rounded-md bg-[#8B5E35]/15 text-[#8B5E35]">
+                              #{j.number} &bull; {j.duration}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => handleTogglePublishStatus("journey", j)}
+                              className={`text-[10px] uppercase tracking-wider font-bold px-2.5 py-0.5 rounded-full cursor-pointer ${
+                                j.status === "draft"
+                                  ? "bg-amber-100 text-amber-800 border border-amber-300"
+                                  : "bg-emerald-100 text-emerald-800 border border-emerald-300"
+                              }`}
+                              title="Click to toggle Published / Draft"
+                            >
+                              {j.status === "draft" ? "Draft" : "Published"}
+                            </button>
+                          </div>
                           <h3 className="text-base font-serif font-bold text-[#183D2B]">{j.title}</h3>
                           <span className="text-[10px] uppercase tracking-wider text-[#242424]/60 font-semibold block">
                             {j.route}
@@ -2036,6 +2111,140 @@ export default function AdminPage() {
                 </div>
               )}
 
+              {/* SECTION: HANDPICKED STAYS */}
+              {activeTab === "stays" && (
+                <div className="space-y-6">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#E9E0D2]">
+                    <div>
+                      <h2 className="text-xl sm:text-2xl font-serif font-bold text-[#183D2B]">
+                        Handpicked Stays &amp; Retreats
+                      </h2>
+                      <p className="text-xs text-[#242424]/70 font-light">
+                        Manage plantation bungalows, heritage homes, houseboats, and boutique retreats with Published / Draft visibility.
+                      </p>
+                    </div>
+
+                    <button
+                      onClick={() =>
+                        setEditModal({
+                          section: "stay",
+                          isNew: true,
+                          data: {
+                            id: `stay-${Date.now().toString().slice(-4)}`,
+                            name: "",
+                            location: "",
+                            category: "Heritage Bungalow",
+                            shortVibe: "",
+                            description: "",
+                            highlights: ["", ""],
+                            image: "",
+                            status: "published",
+                            relatedDestinations: [],
+                            order: (content?.stays?.length || 0) + 1,
+                          },
+                        })
+                      }
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#183D2B] hover:bg-[#8B5E35] text-white text-xs uppercase tracking-wider font-semibold transition-all shadow-md active:scale-95 cursor-pointer"
+                    >
+                      <Plus className="w-4 h-4" />
+                      <span>Add Stay</span>
+                    </button>
+                  </div>
+
+                  {(content?.stays || []).length === 0 ? (
+                    <div className="p-10 rounded-2xl bg-[#FFFCF5] border border-[#E9E0D2] text-center space-y-2">
+                      <Bed className="w-8 h-8 text-[#8B5E35] mx-auto opacity-60" />
+                      <h4 className="text-sm font-serif font-bold text-[#183D2B]">
+                        No Stays Added Yet
+                      </h4>
+                      <p className="text-xs text-[#242424]/60 max-w-md mx-auto font-light">
+                        Add character properties here to display them under Ways to Travel &amp; Stays and link them directly to Destination and Journey pages.
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                      {(content?.stays || []).map((stay: any, idx: number) => (
+                        <div
+                          key={stay.id || stay._id || idx}
+                          className="rounded-3xl bg-white border border-[#E9E0D2] overflow-hidden shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between"
+                        >
+                          <div className="relative h-44 w-full bg-neutral-100 overflow-hidden">
+                            <img
+                              src={stay.image || "/images/services/handpicked-stays.webp"}
+                              alt={stay.name}
+                              className="w-full h-full object-cover"
+                            />
+                            <div className="absolute top-3 left-3 bg-[#183D2B]/90 backdrop-blur-md px-2.5 py-1 rounded-full text-[10px] uppercase font-semibold text-white tracking-wider">
+                              {stay.category}
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => handleTogglePublishStatus("stay", stay)}
+                              className={`absolute top-3 right-3 text-[10px] uppercase tracking-wider font-bold px-2.5 py-0.5 rounded-full cursor-pointer ${
+                                stay.status === "draft"
+                                  ? "bg-amber-100 text-amber-800 border border-amber-300"
+                                  : "bg-emerald-100 text-emerald-800 border border-emerald-300"
+                              }`}
+                              title="Click to toggle Published / Draft"
+                            >
+                              {stay.status === "draft" ? "Draft" : "Published"}
+                            </button>
+                          </div>
+
+                          <div className="p-5 flex-1 flex flex-col justify-between space-y-3">
+                            <div>
+                              <span className="text-[10px] uppercase tracking-wider text-[#8B5E35] font-semibold block">
+                                {stay.location}
+                              </span>
+                              <h3 className="text-base font-serif font-bold text-[#183D2B] leading-snug mt-1">
+                                {stay.name}
+                              </h3>
+                              <p className="text-xs text-[#242424]/75 font-light line-clamp-3 mt-1.5 leading-relaxed">
+                                {stay.description || stay.shortVibe}
+                              </p>
+                            </div>
+
+                            <div className="pt-3 border-t border-[#E9E0D2]/70 flex items-center justify-between">
+                              <span className="text-[11px] text-[#242424]/50 font-mono">
+                                ID: {stay.id}
+                              </span>
+                              <div className="flex items-center gap-1.5">
+                                <button
+                                  onClick={() =>
+                                    setEditModal({
+                                      section: "stay",
+                                      isNew: false,
+                                      data: { ...stay },
+                                    })
+                                  }
+                                  className="p-2 rounded-xl text-[#183D2B] hover:bg-[#183D2B]/10 transition-colors cursor-pointer"
+                                  title="Edit Stay"
+                                >
+                                  <Edit2 className="w-4 h-4" />
+                                </button>
+                                <button
+                                  onClick={() =>
+                                    setDeleteModal({
+                                      type: "stay",
+                                      id: stay.id,
+                                      title: stay.name,
+                                    })
+                                  }
+                                  className="p-2 rounded-xl text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
+                                  title="Delete Stay"
+                                >
+                                  <Trash2 className="w-4 h-4" />
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+
               {/* SECTION: GOOGLE REVIEWS */}
               {activeTab === "reviews" && (
                 <div className="space-y-6">
@@ -2098,33 +2307,57 @@ export default function AdminPage() {
                           </p>
                         </div>
 
-                        <div className="pt-3 border-t border-[#E9E0D2] flex items-center justify-end gap-2 text-xs">
-                          <button
-                            onClick={() =>
-                              setEditModal({
-                                section: "review",
-                                isNew: false,
-                                data: { ...r },
-                              })
-                            }
-                            className="p-1.5 rounded-lg text-[#183D2B] hover:bg-[#183D2B]/10 transition-colors"
-                            title="Edit Review"
-                          >
-                            <Edit2 className="w-4 h-4" />
-                          </button>
-                          <button
-                            onClick={() =>
-                              setDeleteModal({
-                                type: "review",
-                                id: r._id || r.id,
-                                title: r.author,
-                              })
-                            }
-                            className="p-1.5 rounded-lg text-red-600 hover:bg-red-50 transition-colors"
-                            title="Delete Review"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
+                        <div className="pt-3 border-t border-[#E9E0D2] flex items-center justify-between gap-2 text-xs">
+                          <div className="flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => handleTogglePublishStatus("review", r)}
+                              className={`text-[10px] uppercase tracking-wider font-bold px-2.5 py-0.5 rounded-full cursor-pointer ${
+                                r.status === "draft"
+                                  ? "bg-amber-100 text-amber-800 border border-amber-300"
+                                  : "bg-emerald-100 text-emerald-800 border border-emerald-300"
+                              }`}
+                            >
+                              {r.status === "draft" ? "Draft" : "Published"}
+                            </button>
+                            <span
+                              className={`text-[10px] uppercase tracking-wider font-semibold px-2 py-0.5 rounded-full ${
+                                r.isVerifiedGenuine
+                                  ? "bg-[#183D2B]/10 text-[#183D2B]"
+                                  : "bg-stone-100 text-stone-600"
+                              }`}
+                            >
+                              {r.isVerifiedGenuine ? "Verified" : "Unverified"}
+                            </span>
+                          </div>
+                          <div className="flex items-center gap-1.5">
+                            <button
+                              onClick={() =>
+                                setEditModal({
+                                  section: "review",
+                                  isNew: false,
+                                  data: { ...r },
+                                })
+                              }
+                              className="p-1.5 rounded-lg text-[#183D2B] hover:bg-[#183D2B]/10 transition-colors"
+                              title="Edit Review"
+                            >
+                              <Edit2 className="w-4 h-4" />
+                            </button>
+                            <button
+                              onClick={() =>
+                                setDeleteModal({
+                                  type: "review",
+                                  id: r._id || r.id,
+                                  title: r.author,
+                                })
+                              }
+                              className="p-1.5 rounded-lg text-red-600 hover:bg-red-50 transition-colors"
+                              title="Delete Review"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          </div>
                         </div>
                       </div>
                     ))}
@@ -2361,14 +2594,52 @@ export default function AdminPage() {
                               </div>
                             </div>
 
-                            {/* Additional preferences */}
-                            {(enq.accommodationStyle || enq.specialInterests?.length > 0) && (
+                            {/* Extended 4-step Guided Preferences */}
+                            {(enq.accommodationStyle || enq.preferredPace || enq.budgetExpectation || enq.travelRegions?.length > 0 || enq.specialInterests?.length > 0 || enq.mobilityRequirements || enq.dietaryRequirements || enq.countryOrCity || enq.preferredContactMethod) && (
                               <div className="flex flex-wrap items-center gap-2 pt-1 text-xs">
+                                {enq.countryOrCity && (
+                                  <span className="px-2.5 py-1 rounded-lg bg-[#E9E0D2]/40 text-[#183D2B] border border-[#E9E0D2]">
+                                    <strong>From:</strong> {enq.countryOrCity}
+                                  </span>
+                                )}
+                                {enq.preferredContactMethod && (
+                                  <span className="px-2.5 py-1 rounded-lg bg-[#E9E0D2]/40 text-[#183D2B] border border-[#E9E0D2] uppercase">
+                                    <strong>Prefer:</strong> {enq.preferredContactMethod}
+                                  </span>
+                                )}
+                                {enq.preferredPace && (
+                                  <span className="px-2.5 py-1 rounded-lg bg-[#183D2B]/5 text-[#183D2B] border border-[#183D2B]/10">
+                                    <strong>Pace:</strong> {enq.preferredPace}
+                                  </span>
+                                )}
                                 {enq.accommodationStyle && (
                                   <span className="px-2.5 py-1 rounded-lg bg-[#183D2B]/5 text-[#183D2B] border border-[#183D2B]/10">
                                     <strong>Stay:</strong> {enq.accommodationStyle}
                                   </span>
                                 )}
+                                {enq.budgetExpectation && (
+                                  <span className="px-2.5 py-1 rounded-lg bg-[#183D2B]/5 text-[#183D2B] border border-[#183D2B]/10">
+                                    <strong>Budget:</strong> {enq.budgetCurrency || "GBP"} {enq.budgetExpectation}
+                                  </span>
+                                )}
+                                {enq.mobilityRequirements && (
+                                  <span className="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-900 border border-amber-200">
+                                    <strong>Mobility:</strong> {enq.mobilityRequirements}
+                                  </span>
+                                )}
+                                {enq.dietaryRequirements && (
+                                  <span className="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-900 border border-amber-200">
+                                    <strong>Dietary:</strong> {enq.dietaryRequirements}
+                                  </span>
+                                )}
+                                {enq.travelRegions?.map((r: string) => (
+                                  <span
+                                    key={`reg-${r}`}
+                                    className="px-2.5 py-1 rounded-lg bg-[#183D2B]/10 text-[#183D2B] font-medium"
+                                  >
+                                    {r}
+                                  </span>
+                                ))}
                                 {enq.specialInterests?.map((item: string) => (
                                   <span
                                     key={item}
@@ -2765,10 +3036,23 @@ export default function AdminPage() {
                             </p>
                           </div>
 
-                          <div className="pt-3 border-t border-[#E9E0D2]/70 flex items-center justify-between">
-                            <span className="text-[11px] text-[#242424]/50 font-mono">
-                              ID: {art.id}
-                            </span>
+                          <div className="pt-3 border-t border-[#E9E0D2]/70 flex items-center justify-between gap-2">
+                            <div className="flex items-center gap-2">
+                              <button
+                                type="button"
+                                onClick={() => handleTogglePublishStatus("journal", art)}
+                                className={`text-[10px] uppercase tracking-wider font-bold px-2.5 py-0.5 rounded-full cursor-pointer ${
+                                  art.status === "draft"
+                                    ? "bg-amber-100 text-amber-800 border border-amber-300"
+                                    : "bg-emerald-100 text-emerald-800 border border-emerald-300"
+                                }`}
+                              >
+                                {art.status === "draft" ? "Draft" : "Published"}
+                              </button>
+                              <span className="text-[11px] text-[#242424]/50 font-mono">
+                                {art.id}
+                              </span>
+                            </div>
                             <div className="flex items-center gap-1.5">
                               <button
                                 onClick={() =>
@@ -2861,6 +3145,17 @@ export default function AdminPage() {
                             <span className="text-[11px] text-[#242424]/40 font-mono">
                               Order: {faq.order ?? idx + 1}
                             </span>
+                            <button
+                              type="button"
+                              onClick={() => handleTogglePublishStatus("faq", faq)}
+                              className={`text-[10px] uppercase tracking-wider font-bold px-2.5 py-0.5 rounded-full cursor-pointer ${
+                                faq.status === "draft"
+                                  ? "bg-amber-100 text-amber-800 border border-amber-300"
+                                  : "bg-emerald-100 text-emerald-800 border border-emerald-300"
+                              }`}
+                            >
+                              {faq.status === "draft" ? "Draft" : "Published"}
+                            </button>
                           </div>
 
                           <div className="flex items-center gap-2 self-end sm:self-auto">
@@ -2938,6 +3233,46 @@ export default function AdminPage() {
             {/* SCROLLABLE FORM BODY & STICKY FOOTER */}
             <form onSubmit={handleSaveEntity} className="flex flex-col flex-1 min-h-0 overflow-hidden">
               <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-4">
+              {/* Universal Draft / Published Visibility Bar */}
+              {["destination", "experience", "journey", "stay", "review", "journal", "faq"].includes(editModal.section) && (
+                <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-2xl bg-[#FFFCF5] border border-[#E9E0D2]">
+                  <div>
+                    <span className="text-[10px] uppercase tracking-widest text-[#8B5E35] font-semibold block">
+                      Publishing Visibility
+                    </span>
+                    <span className="text-xs text-[#242424]/75 font-light">
+                      Draft items stay saved in MongoDB but are hidden from public visitors.
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    {(["published", "draft"] as const).map((st) => {
+                      const active = (editModal.data.status || "published") === st;
+                      return (
+                        <button
+                          key={st}
+                          type="button"
+                          onClick={() =>
+                            setEditModal({
+                              ...editModal,
+                              data: { ...editModal.data, status: st },
+                            })
+                          }
+                          className={`px-3.5 py-1.5 rounded-full text-[11px] uppercase tracking-wider font-semibold cursor-pointer border transition-colors ${
+                            active
+                              ? st === "published"
+                                ? "bg-emerald-700 text-white border-emerald-700"
+                                : "bg-amber-600 text-white border-amber-600"
+                              : "bg-white text-[#242424]/70 border-[#E9E0D2]"
+                          }`}
+                        >
+                          {st}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
               {/* Destination Form Fields */}
               {editModal.section === "destination" && (
                 <>
@@ -3060,6 +3395,60 @@ export default function AdminPage() {
                     />
                   </div>
 
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-xs font-semibold uppercase tracking-wider text-[#183D2B] mb-1.5">
+                        Best Time to Visit
+                      </label>
+                      <input
+                        type="text"
+                        value={editModal.data.bestTimeToVisit || ""}
+                        onChange={(e) =>
+                          setEditModal({
+                            ...editModal,
+                            data: { ...editModal.data, bestTimeToVisit: e.target.value },
+                          })
+                        }
+                        placeholder="e.g. October to March"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-[#E9E0D2] text-xs focus:border-[#183D2B] outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold uppercase tracking-wider text-[#183D2B] mb-1.5">
+                        Suggested Duration
+                      </label>
+                      <input
+                        type="text"
+                        value={editModal.data.suggestedDuration || ""}
+                        onChange={(e) =>
+                          setEditModal({
+                            ...editModal,
+                            data: { ...editModal.data, suggestedDuration: e.target.value },
+                          })
+                        }
+                        placeholder="e.g. 2 to 3 Nights"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-[#E9E0D2] text-xs focus:border-[#183D2B] outline-none"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold uppercase tracking-wider text-[#183D2B] mb-1.5">
+                      Practical Routing Guidance (Optional)
+                    </label>
+                    <textarea
+                      rows={2}
+                      value={editModal.data.practicalGuidance || ""}
+                      onChange={(e) =>
+                        setEditModal({
+                          ...editModal,
+                          data: { ...editModal.data, practicalGuidance: e.target.value },
+                        })
+                      }
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#E9E0D2] text-xs focus:border-[#183D2B] outline-none"
+                    />
+                  </div>
+
                   <div>
                     <MediaUploaderWithPreview
                       label="Destination Cover Photo *"
@@ -3176,6 +3565,60 @@ export default function AdminPage() {
                             ...editModal.data,
                             highlights: e.target.value.split(",").map((s) => s.trim()).filter(Boolean),
                           },
+                        })
+                      }
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#E9E0D2] text-xs focus:border-[#183D2B] outline-none"
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-xs font-semibold uppercase tracking-wider text-[#183D2B] mb-1.5">
+                        Suitability (Optional)
+                      </label>
+                      <input
+                        type="text"
+                        value={editModal.data.suitability || ""}
+                        onChange={(e) =>
+                          setEditModal({
+                            ...editModal,
+                            data: { ...editModal.data, suitability: e.target.value },
+                          })
+                        }
+                        placeholder="e.g. Couples, families, gentle pacing"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-[#E9E0D2] text-xs focus:border-[#183D2B] outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold uppercase tracking-wider text-[#183D2B] mb-1.5">
+                        Seasonality (Optional)
+                      </label>
+                      <input
+                        type="text"
+                        value={editModal.data.seasonality || ""}
+                        onChange={(e) =>
+                          setEditModal({
+                            ...editModal,
+                            data: { ...editModal.data, seasonality: e.target.value },
+                          })
+                        }
+                        placeholder="e.g. October to April"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-[#E9E0D2] text-xs focus:border-[#183D2B] outline-none"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold uppercase tracking-wider text-[#183D2B] mb-1.5">
+                      Booking Conditions / Practical Note (Optional)
+                    </label>
+                    <input
+                      type="text"
+                      value={editModal.data.bookingConditions || ""}
+                      onChange={(e) =>
+                        setEditModal({
+                          ...editModal,
+                          data: { ...editModal.data, bookingConditions: e.target.value },
                         })
                       }
                       className="w-full px-3.5 py-2.5 rounded-xl border border-[#E9E0D2] text-xs focus:border-[#183D2B] outline-none"
@@ -3314,6 +3757,158 @@ export default function AdminPage() {
                         })
                       }
                       className="w-full px-3.5 py-2.5 rounded-xl border border-[#E9E0D2] text-xs focus:border-[#183D2B] outline-none"
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-xs font-semibold uppercase tracking-wider text-[#183D2B] mb-1.5">
+                        Stay Style
+                      </label>
+                      <input
+                        type="text"
+                        value={editModal.data.stayStyle || ""}
+                        onChange={(e) =>
+                          setEditModal({
+                            ...editModal,
+                            data: { ...editModal.data, stayStyle: e.target.value },
+                          })
+                        }
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-[#E9E0D2] text-xs focus:border-[#183D2B] outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold uppercase tracking-wider text-[#183D2B] mb-1.5">
+                        Best Suited For
+                      </label>
+                      <input
+                        type="text"
+                        value={editModal.data.bestFor || ""}
+                        onChange={(e) =>
+                          setEditModal({
+                            ...editModal,
+                            data: { ...editModal.data, bestFor: e.target.value },
+                          })
+                        }
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-[#E9E0D2] text-xs focus:border-[#183D2B] outline-none"
+                      />
+                    </div>
+                  </div>
+                </>
+              )}
+
+              {/* Handpicked Stay Form Fields */}
+              {editModal.section === "stay" && (
+                <>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-xs font-semibold uppercase tracking-wider text-[#183D2B] mb-1.5">
+                        Property / Stay Name *
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        value={editModal.data.name || ""}
+                        onChange={(e) =>
+                          setEditModal({
+                            ...editModal,
+                            data: { ...editModal.data, name: e.target.value },
+                          })
+                        }
+                        placeholder="e.g. Tea Bungalow Retreat"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-[#E9E0D2] text-xs focus:border-[#183D2B] outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold uppercase tracking-wider text-[#183D2B] mb-1.5">
+                        Stay Category *
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        value={editModal.data.category || ""}
+                        onChange={(e) =>
+                          setEditModal({
+                            ...editModal,
+                            data: { ...editModal.data, category: e.target.value },
+                          })
+                        }
+                        placeholder="e.g. Heritage Bungalow, Backwater Villa"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-[#E9E0D2] text-xs focus:border-[#183D2B] outline-none"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold uppercase tracking-wider text-[#183D2B] mb-1.5">
+                      Location * (e.g. Munnar, Kerala)
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={editModal.data.location || ""}
+                      onChange={(e) =>
+                        setEditModal({
+                          ...editModal,
+                          data: { ...editModal.data, location: e.target.value },
+                        })
+                      }
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#E9E0D2] text-xs focus:border-[#183D2B] outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold uppercase tracking-wider text-[#183D2B] mb-1.5">
+                      Short Atmosphere Line *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={editModal.data.shortVibe || ""}
+                      onChange={(e) =>
+                        setEditModal({
+                          ...editModal,
+                          data: { ...editModal.data, shortVibe: e.target.value },
+                        })
+                      }
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#E9E0D2] text-xs focus:border-[#183D2B] outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold uppercase tracking-wider text-[#183D2B] mb-1.5">
+                      Description *
+                    </label>
+                    <textarea
+                      rows={3}
+                      required
+                      value={editModal.data.description || ""}
+                      onChange={(e) =>
+                        setEditModal({
+                          ...editModal,
+                          data: { ...editModal.data, description: e.target.value },
+                        })
+                      }
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#E9E0D2] text-xs focus:border-[#183D2B] outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <MediaUploaderWithPreview
+                      label="Stay Photo *"
+                      value={editModal.data.image || ""}
+                      onChange={({ url }) =>
+                        setEditModal({
+                          ...editModal,
+                          data: { ...editModal.data, image: url },
+                        })
+                      }
+                      onClear={() =>
+                        setEditModal({
+                          ...editModal,
+                          data: { ...editModal.data, image: "" },
+                        })
+                      }
                     />
                   </div>
                 </>
@@ -3555,6 +4150,49 @@ export default function AdminPage() {
                       placeholder="Thank you for your kind feedback..."
                       className="w-full px-3.5 py-2.5 rounded-xl border border-[#E9E0D2] text-xs focus:border-[#183D2B] outline-none"
                     />
+                  </div>
+
+                  <div className="p-3.5 rounded-2xl bg-[#FFFCF5] border border-[#E9E0D2] space-y-3">
+                    <label className="flex items-center gap-2.5 cursor-pointer text-xs font-semibold text-[#183D2B]">
+                      <input
+                        type="checkbox"
+                        checked={Boolean(editModal.data.isVerifiedGenuine)}
+                        onChange={(e) =>
+                          setEditModal({
+                            ...editModal,
+                            data: { ...editModal.data, isVerifiedGenuine: e.target.checked },
+                          })
+                        }
+                        className="w-4 h-4 rounded text-[#183D2B]"
+                      />
+                      <span>Verified Genuine Guest Review (required to show publicly)</span>
+                    </label>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <input
+                        type="text"
+                        placeholder="Source label (e.g. Google Review, Email Note)"
+                        value={editModal.data.sourceLabel || ""}
+                        onChange={(e) =>
+                          setEditModal({
+                            ...editModal,
+                            data: { ...editModal.data, sourceLabel: e.target.value },
+                          })
+                        }
+                        className="w-full px-3.5 py-2 rounded-xl border border-[#E9E0D2] text-xs outline-none"
+                      />
+                      <input
+                        type="url"
+                        placeholder="Source URL (optional)"
+                        value={editModal.data.sourceUrl || ""}
+                        onChange={(e) =>
+                          setEditModal({
+                            ...editModal,
+                            data: { ...editModal.data, sourceUrl: e.target.value },
+                          })
+                        }
+                        className="w-full px-3.5 py-2 rounded-xl border border-[#E9E0D2] text-xs outline-none"
+                      />
+                    </div>
                   </div>
                 </>
               )}
@@ -3922,6 +4560,58 @@ export default function AdminPage() {
                       className="w-full px-3.5 py-2.5 rounded-xl border border-[#E9E0D2] text-xs focus:border-[#183D2B] outline-none"
                       placeholder="e.g. Best Time: October through March&#10;Stay in authentic restored planters' bungalows"
                     />
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                      <label className="block text-xs font-semibold uppercase tracking-wider text-[#183D2B] mb-1.5">
+                        Author
+                      </label>
+                      <input
+                        type="text"
+                        value={editModal.data.author || "Jibu Thomas"}
+                        onChange={(e) =>
+                          setEditModal({
+                            ...editModal,
+                            data: { ...editModal.data, author: e.target.value },
+                          })
+                        }
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-[#E9E0D2] text-xs focus:border-[#183D2B] outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold uppercase tracking-wider text-[#183D2B] mb-1.5">
+                        Published Date
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="e.g. 2026-03-15"
+                        value={editModal.data.publishedDate || ""}
+                        onChange={(e) =>
+                          setEditModal({
+                            ...editModal,
+                            data: { ...editModal.data, publishedDate: e.target.value },
+                          })
+                        }
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-[#E9E0D2] text-xs focus:border-[#183D2B] outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold uppercase tracking-wider text-[#183D2B] mb-1.5">
+                        Updated Date
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="e.g. 2026-10-01"
+                        value={editModal.data.updatedDate || ""}
+                        onChange={(e) =>
+                          setEditModal({
+                            ...editModal,
+                            data: { ...editModal.data, updatedDate: e.target.value },
+                          })
+                        }
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-[#E9E0D2] text-xs focus:border-[#183D2B] outline-none"
+                      />
+                    </div>
                   </div>
                 </>
               )}

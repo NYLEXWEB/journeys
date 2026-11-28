@@ -35,6 +35,10 @@ export async function PUT(
       text,
       isLocalGuide,
       guideStats,
+      isVerifiedGenuine,
+      sourceLabel,
+      sourceUrl,
+      status,
       ownerResponseDate,
       ownerResponseText,
       order,
@@ -57,6 +61,10 @@ export async function PUT(
     if (text) existing.text = text.trim();
     if (isLocalGuide !== undefined) existing.isLocalGuide = Boolean(isLocalGuide);
     if (guideStats !== undefined) existing.guideStats = guideStats ? String(guideStats).trim() : "";
+    if (isVerifiedGenuine !== undefined) existing.isVerifiedGenuine = Boolean(isVerifiedGenuine);
+    if (sourceLabel !== undefined) existing.sourceLabel = String(sourceLabel).trim();
+    if (sourceUrl !== undefined) existing.sourceUrl = String(sourceUrl).trim();
+    if (status === "draft" || status === "published") existing.status = status;
     if (ownerResponseDate !== undefined || ownerResponseText !== undefined) {
       existing.ownerResponse = {
         date: ownerResponseDate ? String(ownerResponseDate).trim() : (existing.ownerResponse?.date ?? ""),

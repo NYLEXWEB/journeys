@@ -23,7 +23,24 @@ export async function PUT(
 
     const { id } = await context.params;
     const body = await req.json();
-    const { name, state, region, shortVibe, overview, highlights, order, image } = body;
+    const {
+      name,
+      state,
+      region,
+      shortVibe,
+      overview,
+      highlights,
+      order,
+      image,
+      bestTimeToVisit,
+      suggestedDuration,
+      practicalGuidance,
+      relatedExperiences,
+      relatedJourneys,
+      relatedStays,
+      faqs,
+      status,
+    } = body;
 
     const query = mongoose.isValidObjectId(id) ? { $or: [{ id }, { _id: id }] } : { id };
     const existing = await DestinationModel.findOne(query);
@@ -40,6 +57,15 @@ export async function PUT(
     if (region) existing.region = region.trim();
     if (shortVibe) existing.shortVibe = shortVibe.trim();
     if (overview) existing.overview = overview.trim();
+    if (bestTimeToVisit !== undefined) existing.bestTimeToVisit = String(bestTimeToVisit).trim();
+    if (suggestedDuration !== undefined) existing.suggestedDuration = String(suggestedDuration).trim();
+    if (practicalGuidance !== undefined) existing.practicalGuidance = String(practicalGuidance).trim();
+    if (Array.isArray(relatedExperiences)) existing.relatedExperiences = relatedExperiences;
+    if (Array.isArray(relatedJourneys)) existing.relatedJourneys = relatedJourneys;
+    if (Array.isArray(relatedStays)) existing.relatedStays = relatedStays;
+    if (Array.isArray(faqs)) existing.faqs = faqs;
+    if (status === "draft" || status === "published") existing.status = status;
+
     if (image !== undefined && image.trim() !== existing.image) {
       const oldImage = existing.image;
       existing.image = image.trim();
@@ -85,7 +111,6 @@ export async function DELETE(
       return NextResponse.json({ error: "Destination not found" }, { status: 404 });
     }
 
-    // Automatically purge remote cloud assets from UploadThing if uploaded
     if (deleted.image) {
       deleteUploadThingFiles([deleted.image]).catch((err) => {
         console.warn("[UploadThing] Failed to delete file after destination deletion:", err);

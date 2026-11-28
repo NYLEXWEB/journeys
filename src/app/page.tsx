@@ -49,81 +49,77 @@ export default function Home() {
       />
       <SmoothScroll>
         <div className="min-h-screen bg-[#FFFCF5] text-[#242424] flex flex-col font-sans selection:bg-[#183D2B] selection:text-[#FFFCF5]">
-          {/* Editorial Navigation with Exact Site Hierarchy Mega-menus */}
           <Navbar />
 
-          {/* Main Content Flow */}
           <main className="flex-1 relative">
-            {/* HOME Cover: Cinematic Hero */}
-            <div className="relative z-0 min-h-screen w-full overflow-hidden">
+            {/* Hero Cover */}
+            <div className="relative z-10 min-h-screen w-full overflow-hidden">
               <Hero />
             </div>
 
-            {/* 1. ABOUT US: Page 1 */}
+            {/* 1. About Us */}
             <StackingSection zIndex={10} isFirst={true}>
               <AboutUs />
             </StackingSection>
 
-            {/* Fixed Background Video Curtain Reveal between About Us & Destinations */}
-            <CurtainVideoReveal slot={1} videoSrc="/video/video-1.mp4" portalZIndex={5} />
+            {/* Background Curtain Reveal 1 (z-2 below sections z-10+) */}
+            <CurtainVideoReveal slot={1} videoSrc="/video/video-1.mp4" portalZIndex={2} />
 
-            {/* 2. DESTINATIONS: Page 2 */}
+            {/* 2. Explore Kerala & South India (Destinations) */}
             <StackingSection zIndex={12}>
               <Destinations />
             </StackingSection>
 
-            {/* 3. CURATED EXPERIENCES: Page 3 */}
+            {/* 3. Authentic Local Experiences */}
             <StackingSection zIndex={14}>
               <CuratedExperiences />
             </StackingSection>
 
-            {/* Fixed Background Image Curtain Reveal between Curated Experiences & Travel With Jibu */}
+            {/* Background Curtain Image Reveal */}
             <CurtainImageReveal
               imageSrc="/images/generated/hero-kerala.webp"
               alt="Misty Western Ghats and Emerald Waterways of Kerala"
-              portalZIndex={6}
+              portalZIndex={2}
             />
 
-            {/* 4. TRAVEL WITH JIBU: Page 4 */}
+            {/* 4. Journeys, Never Packages (Travel With Jibu) */}
             <StackingSection zIndex={16}>
               <TravelWithJibu />
             </StackingSection>
 
-            {/* 5. OUR SERVICES: Page 5 */}
+            {/* 5. Ways to Travel & Stays */}
             <StackingSection zIndex={18} disableScale={true}>
               <OurServices />
             </StackingSection>
 
-            {/* Fixed Background Video Curtain Reveal between Our Services & Travel Blog */}
-            <CurtainVideoReveal slot={2} videoSrc="/video/video-4.mp4" portalZIndex={7} />
+            {/* Background Curtain Reveal 2 */}
+            <CurtainVideoReveal slot={2} videoSrc="/video/video-4.mp4" portalZIndex={2} />
 
-            {/* 6. TRAVEL BLOG: Page 6 */}
+            {/* 6. Travel Guide & Stories */}
             <StackingSection zIndex={20}>
               <TravelJournal />
             </StackingSection>
 
-            {/* Authentic Google Reviews & Guest Stories: Page 7 */}
+            {/* 7. Guest Stories (Renders only genuine published reviews when present in CMS) */}
             <StackingSection zIndex={22} disableScale={true}>
               <GoogleReviews />
             </StackingSection>
 
-            {/* 7. FREQUENTLY ASKED QUESTIONS: Page 8 (100% Admin Editable Accordion) */}
+            {/* 8. Frequently Asked Questions */}
             <StackingSection zIndex={23} disableOverlap={true}>
               <FAQ />
             </StackingSection>
 
-            {/* 8. CONTACT US: Page 9 */}
+            {/* 9. Quick Consultation / Plan Your Journey */}
             <StackingSection zIndex={24} disableOverlap={true}>
               <ContactUs />
             </StackingSection>
           </main>
 
-          {/* Structured Brand Footer: Page 10 */}
           <StackingSection zIndex={26} isFooter={true}>
             <Footer />
           </StackingSection>
 
-          {/* Floating Minimalist WhatsApp Concierge */}
           <FloatingWhatsApp />
         </div>
       </SmoothScroll>

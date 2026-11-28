@@ -23,7 +23,22 @@ export async function PUT(
 
     const { id } = await context.params;
     const body = await req.json();
-    const { title, locations, description, highlights, order, image } = body;
+    const {
+      title,
+      locations,
+      description,
+      highlights,
+      order,
+      image,
+      category,
+      categoryLabel,
+      suitability,
+      seasonality,
+      bookingConditions,
+      relatedDestinations,
+      relatedJourneys,
+      status,
+    } = body;
     const idealDuration = body.idealDuration || body.duration;
 
     const query = mongoose.isValidObjectId(id) ? { $or: [{ id }, { _id: id }] } : { id };
@@ -36,6 +51,15 @@ export async function PUT(
     if (idealDuration) existing.idealDuration = idealDuration.trim();
     if (locations) existing.locations = locations.trim();
     if (description) existing.description = description.trim();
+    if (category !== undefined) existing.category = String(category).trim();
+    if (categoryLabel !== undefined) existing.categoryLabel = String(categoryLabel).trim();
+    if (suitability !== undefined) existing.suitability = String(suitability).trim();
+    if (seasonality !== undefined) existing.seasonality = String(seasonality).trim();
+    if (bookingConditions !== undefined) existing.bookingConditions = String(bookingConditions).trim();
+    if (Array.isArray(relatedDestinations)) existing.relatedDestinations = relatedDestinations;
+    if (Array.isArray(relatedJourneys)) existing.relatedJourneys = relatedJourneys;
+    if (status === "draft" || status === "published") existing.status = status;
+
     if (image !== undefined && image.trim() !== existing.image) {
       const oldImage = existing.image;
       existing.image = image.trim();
@@ -81,7 +105,6 @@ export async function DELETE(
       return NextResponse.json({ error: "Experience not found" }, { status: 404 });
     }
 
-    // Automatically purge remote cloud assets from UploadThing if uploaded
     if (deleted.image) {
       deleteUploadThingFiles([deleted.image]).catch((err) => {
         console.warn("[UploadThing] Failed to delete file after experience deletion:", err);

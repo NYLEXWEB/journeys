@@ -21,6 +21,7 @@ export const DEFAULT_FALLBACK_CONTENT = {
   destinations: INITIAL_DESTINATIONS,
   experiences: INITIAL_EXPERIENCES,
   journeys: INITIAL_JOURNEYS,
+  stays: [],
   reviews: INITIAL_REVIEWS,
   contactInfo: INITIAL_CONTACT_INFO,
   footerContent: INITIAL_FOOTER_CONTENT,
@@ -87,7 +88,6 @@ export function useWebsiteContent() {
   useEffect(() => {
     listeners.add(setContent);
 
-    // If not wrapped in WebsiteContentProvider and globalContentCache is not populated yet
     if (!contextValue && !globalContentCache) {
       if (!fetchPromise) {
         fetchPromise = fetch("/api/content/all")

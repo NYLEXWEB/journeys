@@ -36,7 +36,17 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const route = body.route;
     const title = body.title || route;
-    const { duration, shortVibe, overview, highlights, image } = body;
+    const {
+      duration,
+      shortVibe,
+      overview,
+      highlights,
+      image,
+      category,
+      relatedDestinations,
+      relatedExperiences,
+      status,
+    } = body;
 
     if (!route || !duration || !shortVibe || !overview) {
       return NextResponse.json(
@@ -66,9 +76,13 @@ export async function POST(req: NextRequest) {
       title: title.trim(),
       route: route.trim(),
       duration: duration.trim(),
+      category: category?.trim() || "classic",
       shortVibe: shortVibe.trim(),
       overview: overview.trim(),
       highlights: Array.isArray(highlights) ? highlights : [],
+      relatedDestinations: Array.isArray(relatedDestinations) ? relatedDestinations : [],
+      relatedExperiences: Array.isArray(relatedExperiences) ? relatedExperiences : [],
+      status: status === "draft" ? "draft" : "published",
       image: image || "/images/generated/houseboat-backwaters.webp",
       order: count + 1,
     });

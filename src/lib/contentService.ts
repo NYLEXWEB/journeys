@@ -1,6 +1,7 @@
 import { revalidatePath } from "next/cache";
 import { connectToDatabase } from "@/lib/db";
 import { seedInitialDataIfEmpty } from "@/lib/seedDatabase";
+import { isGenuinePublishedReview, isPubliclyPublished } from "@/lib/businessConfig";
 import {
   INITIAL_HERO_SLIDES,
   INITIAL_DESTINATIONS,
@@ -18,6 +19,7 @@ import { HeroSlideModel } from "@/models/HeroSlide";
 import { DestinationModel } from "@/models/Destination";
 import { ExperienceModel } from "@/models/Experience";
 import { JourneyModel } from "@/models/Journey";
+import { StayModel } from "@/models/Stay";
 import { ReviewModel } from "@/models/Review";
 import { ContactInfoModel } from "@/models/ContactInfo";
 import { FooterContentModel } from "@/models/FooterContent";
@@ -32,6 +34,7 @@ export interface WebsiteContentData {
   destinations: any[];
   experiences: any[];
   journeys: any[];
+  stays: any[];
   reviews: any[];
   contactInfo: any;
   footerContent: any;
@@ -47,6 +50,7 @@ export const FALLBACK_CONTENT: WebsiteContentData = {
   destinations: INITIAL_DESTINATIONS,
   experiences: INITIAL_EXPERIENCES,
   journeys: INITIAL_JOURNEYS,
+  stays: [],
   reviews: INITIAL_REVIEWS,
   contactInfo: INITIAL_CONTACT_INFO,
   footerContent: INITIAL_FOOTER_CONTENT,
@@ -56,44 +60,53 @@ export const FALLBACK_CONTENT: WebsiteContentData = {
   faqs: INITIAL_FAQS,
 };
 
-// In-memory server-side cache
-let cachedContent: WebsiteContentData | null = null;
-let lastFetchTime = 0;
-const CACHE_TTL_MS = 300000; // 5 minutes cache (instantly invalidated whenever Admin updates content)
+const CACHE_TTL_MS = 60000; // 1 minute safety TTL, busted immediately via globalThis on CMS writes
+
+const globalForCache = globalThis as unknown as {
+  __jbjtCachedContent?: WebsiteContentData | null;
+  __jbjtLastFetchTime?: number;
+};
 
 export function invalidateContentCache() {
-  cachedContent = null;
-  lastFetchTime = 0;
+  globalForCache.__jbjtCachedContent = null;
+  globalForCache.__jbjtLastFetchTime = 0;
   try {
     revalidatePath("/", "layout");
+    revalidatePath("/");
+    revalidatePath("/destinations");
+    revalidatePath("/destinations/[id]", "page");
+    revalidatePath("/journeys");
+    revalidatePath("/journeys/[id]", "page");
+    revalidatePath("/experiences");
+    revalidatePath("/experiences/[id]", "page");
+    revalidatePath("/journal");
+    revalidatePath("/blog");
+    revalidatePath("/blog/[id]", "page");
+    revalidatePath("/about");
   } catch {
     // Graceful fallback outside request scope
   }
 }
 
-/**
- * Directly queries MongoDB on the server with connection caching & smart TTL.
- * Delivers sub-millisecond responses on repeated visits and eliminates
- * client-side fetching delay or image flickering completely.
- */
 export async function getLiveWebsiteContent(): Promise<WebsiteContentData> {
   const now = Date.now();
-  if (cachedContent && now - lastFetchTime < CACHE_TTL_MS) {
-    return cachedContent;
+  const cached = globalForCache.__jbjtCachedContent;
+  const lastFetch = globalForCache.__jbjtLastFetchTime || 0;
+  if (cached && now - lastFetch < CACHE_TTL_MS) {
+    return cached;
   }
 
   try {
     const db = await connectToDatabase();
 
     if (!db) {
-      if (!cachedContent) {
-        cachedContent = FALLBACK_CONTENT;
-        lastFetchTime = now;
+      if (!globalForCache.__jbjtCachedContent) {
+        globalForCache.__jbjtCachedContent = FALLBACK_CONTENT;
+        globalForCache.__jbjtLastFetchTime = now;
       }
-      return cachedContent || FALLBACK_CONTENT;
+      return globalForCache.__jbjtCachedContent || FALLBACK_CONTENT;
     }
 
-    // Fast check once per runtime
     await seedInitialDataIfEmpty().catch(() => {});
 
     const [
@@ -101,6 +114,7 @@ export async function getLiveWebsiteContent(): Promise<WebsiteContentData> {
       destinations,
       experiences,
       journeys,
+      stays,
       reviews,
       contactInfoDoc,
       footerContentDoc,
@@ -113,6 +127,7 @@ export async function getLiveWebsiteContent(): Promise<WebsiteContentData> {
       DestinationModel.find().sort({ order: 1 }).lean(),
       ExperienceModel.find().sort({ order: 1 }).lean(),
       JourneyModel.find().sort({ order: 1 }).lean(),
+      StayModel.find().sort({ order: 1 }).lean(),
       ReviewModel.find().sort({ order: 1 }).lean(),
       ContactInfoModel.findOne().lean(),
       FooterContentModel.findOne().lean(),
@@ -128,7 +143,8 @@ export async function getLiveWebsiteContent(): Promise<WebsiteContentData> {
       destinations: destinations.length ? destinations : INITIAL_DESTINATIONS,
       experiences: experiences.length ? experiences : INITIAL_EXPERIENCES,
       journeys: journeys.length ? journeys : INITIAL_JOURNEYS,
-      reviews: reviews.length ? reviews : INITIAL_REVIEWS,
+      stays: stays || [],
+      reviews: reviews || [],
       contactInfo: contactInfoDoc || INITIAL_CONTACT_INFO,
       footerContent: footerContentDoc || INITIAL_FOOTER_CONTENT,
       services: services.length ? services : INITIAL_SERVICES,
@@ -138,16 +154,30 @@ export async function getLiveWebsiteContent(): Promise<WebsiteContentData> {
     };
 
     const serialized = JSON.parse(JSON.stringify(result));
-    cachedContent = serialized;
-    lastFetchTime = now;
+    globalForCache.__jbjtCachedContent = serialized;
+    globalForCache.__jbjtLastFetchTime = now;
 
     return serialized;
   } catch (err: any) {
     console.error("[getLiveWebsiteContent] Error:", err.message);
-    if (!cachedContent) {
-      cachedContent = FALLBACK_CONTENT;
-      lastFetchTime = now;
+    if (!globalForCache.__jbjtCachedContent) {
+      globalForCache.__jbjtCachedContent = FALLBACK_CONTENT;
+      globalForCache.__jbjtLastFetchTime = now;
     }
-    return cachedContent || FALLBACK_CONTENT;
+    return globalForCache.__jbjtCachedContent || FALLBACK_CONTENT;
   }
+}
+
+export async function getPublicWebsiteContent(): Promise<WebsiteContentData> {
+  const data = await getLiveWebsiteContent();
+  return {
+    ...data,
+    destinations: (data.destinations || []).filter((d) => isPubliclyPublished(d)),
+    experiences: (data.experiences || []).filter((e) => isPubliclyPublished(e)),
+    journeys: (data.journeys || []).filter((j) => isPubliclyPublished(j)),
+    stays: (data.stays || []).filter((s) => isPubliclyPublished(s)),
+    journal: (data.journal || []).filter((a) => isPubliclyPublished(a)),
+    reviews: (data.reviews || []).filter((r) => isGenuinePublishedReview(r)),
+    faqs: (data.faqs || []).filter((f) => isPubliclyPublished(f)),
+  };
 }

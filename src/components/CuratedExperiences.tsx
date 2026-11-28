@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useMemo } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -14,6 +14,7 @@ import {
   ArrowUpRight,
 } from "lucide-react";
 import { useWebsiteContent } from "@/hooks/useWebsiteContent";
+import { isPubliclyPublished } from "@/lib/businessConfig";
 import ScrollReveal from "./ScrollReveal";
 
 export interface ExperienceItem {
@@ -38,12 +39,12 @@ export const EXPERIENCES_DATA: ExperienceItem[] = [
     idealDuration: "1 to 3 Nights",
     locations: "Alleppey · Kumarakom · Vembanad Lake",
     description:
-      "Drift gently along secluded lagoons of Alleppey and Kumarakom on your private traditional kettuvallam. Handcrafted from indigenous jackwood planks bound with coir ropes without nails, your boat is staffed with a private captain and dedicated chef serving freshly prepared local delicacies.",
+      "Drift along the tranquil canals and lagoons of Alleppey and Kumarakom aboard a private kettuvallam. Built traditionally with jackwood and coir, your boat includes a dedicated crew and freshly cooked local meals.",
     highlights: [
-      "Exclusive private houseboats with air-conditioned staterooms",
-      "Personal onboard chef crafting customized local banquets",
-      "Narrow canal exploration in open wooden country canoes",
-      "Quiet sunset mooring away from commercial tourist boat lines",
+      "Private houseboats with comfortable air-conditioned staterooms",
+      "Onboard cook preparing freshly made Kerala dishes",
+      "Country canoe excursions into smaller village canals",
+      "Calm sunset mooring away from congested routes",
     ],
   },
   {
@@ -55,12 +56,12 @@ export const EXPERIENCES_DATA: ExperienceItem[] = [
     idealDuration: "3 to 5 Days",
     locations: "Munnar · Wayanad · Ooty · Coorg",
     description:
-      "Step into the timeless world of colonial tea and cardamom estates nestled across the dramatic peaks of Munnar, Wayanad, and Coorg. Wake up to crisp mountain air in century-old British tea planters' bungalows and walk private plantation ridges with senior estate naturalists.",
+      "Spend unhurried mornings among the misty tea slopes and cardamom estates of Munnar, Wayanad, and Coorg. Stay in heritage planters' bungalows and explore quiet plantation trails.",
     highlights: [
-      "Stays in restored heritage tea planters' bungalows",
-      "Private tea tasting sessions & factory heritage tours",
-      "Guided highland ridge treks with sunrise cloud views",
-      "Fragrant cardamom and Arabica coffee estate walks",
+      "Character stays in restored heritage estate bungalows",
+      "Tea estate walks and tasting sessions",
+      "Morning viewpoint outings across the Western Ghats",
+      "Guided spice, coffee, and cardamom plantation visits",
     ],
   },
   {
@@ -72,12 +73,12 @@ export const EXPERIENCES_DATA: ExperienceItem[] = [
     idealDuration: "2 to 4 Days",
     locations: "Thekkady · Wayanad · Periyar · Nagarhole",
     description:
-      "Immerse yourself in the bio-diverse Western Ghats. Venture into Periyar Tiger Reserve for silent bamboo rafting and tranquil lake safaris. Discover endemic bird species and wild elephants bathing at dawn, escorted by tribal trackers.",
+      "Explore the biodiversity of the Western Ghats on forest walks, boat rides on Periyar Lake, and guided birdwatching mornings with local naturalists.",
     highlights: [
-      "Silent lake boat safaris in Periyar National Park",
-      "Guided bamboo rafting through untouched jungle shores",
-      "Endemic birdwatching with seasoned wildlife naturalists",
-      "Canopy walks exploring bioluminescent flora and fauna",
+      "Boat excursions and guided forest walks in Periyar",
+      "Bamboo rafting and nature trails with forest guides",
+      "Birdwatching outings tailored to seasonal habitats",
+      "Slow exploration of highland valleys and wetlands",
     ],
   },
   {
@@ -89,12 +90,12 @@ export const EXPERIENCES_DATA: ExperienceItem[] = [
     idealDuration: "3 to 6 Days",
     locations: "Fort Kochi · Kannur · Madurai · Mysore · Hampi",
     description:
-      "Witness the divine spectacle of Theyyam ritual dances in sacred temple groves of northern Kerala, appreciate classical Kathakali, and walk through centuries of maritime history in Fort Kochi, Jew Town, Madurai, and Hampi.",
+      "Discover South India's living heritage through temple traditions in northern Kerala, classical Kathakali performances, and guided walks across Fort Kochi, Madurai, Mysore, and Hampi.",
     highlights: [
-      "Privately arranged access to authentic village Theyyam rituals",
-      "Classical Kathakali & Kalaripayattu martial arts demonstrations",
-      "Guided walks through 16th-century colonial spice warehouses",
-      "Exploration of ancient Dravidian temple architecture",
+      "Seasonal visits to village Theyyam traditions in North Kerala",
+      "Kathakali and Kalaripayattu cultural performances",
+      "Walking tours through historic port towns and palaces",
+      "Dravidian temple architecture and craft workshops",
     ],
   },
   {
@@ -106,12 +107,12 @@ export const EXPERIENCES_DATA: ExperienceItem[] = [
     idealDuration: "3 to 5 Days",
     locations: "Varkala · Marari · Kovalam · Bekal",
     description:
-      "From the dramatic red laterite cliffs of Varkala to the crowd-free golden sands of Marari and the calm crescent bays of Kovalam. Unwind in boutique seaside eco-resorts with restorative Ayurvedic treatments and ocean sunsets.",
+      "Unwind along Kerala's Arabian Sea coastline—from Varkala's laterite cliffs and quiet stretches of Marari and Bekal to restful seaside boutique stays.",
     highlights: [
-      "Secluded luxury beachfront villas away from crowds",
-      "Sunset yoga pavilions overlooking the Arabian Sea",
-      "Traditional Ayurvedic rejuvenation treatments",
-      "Leisurely coastal walks along tranquil fishing villages",
+      "Calm seaside cottages and coastal resorts",
+      "Ayurvedic therapies at established wellness retreats",
+      "Unhurried coastal walks at sunrise and sunset",
+      "Seamless pairing with backwater and highland routes",
     ],
   },
   {
@@ -121,14 +122,14 @@ export const EXPERIENCES_DATA: ExperienceItem[] = [
     image: "/images/generated/traditional-cuisine.webp",
     icon: UtensilsCrossed,
     idealDuration: "Custom Integrated",
-    locations: "Central Kerala · Fort Kochi · Calicut · Chettinad",
+    locations: "Central Kerala · Fort Kochi · Kozhikode · Chettinad",
     description:
-      "Embark on a sensory exploration of South India's spice coast. Partake in an authentic vegetarian Kerala Sadhya on fresh banana leaves, and learn regional cooking secrets during private masterclasses with local families.",
+      "Taste South India's distinct regional kitchens, from traditional banana-leaf Sadhya feasts and Malabar flavours in Kozhikode to hands-on home cooking lessons.",
     highlights: [
-      "Traditional Kerala Sadhya feast served on fresh banana leaves",
-      "Private hands-on cooking masterclasses with regional home chefs",
-      "Guided spice plantation walks tasting fresh pepper & vanilla",
-      "Seafood culinary journeys in authentic coastal fishing harbors",
+      "Traditional vegetarian Kerala Sadhya served on banana leaves",
+      "Home-hosted cooking demonstrations with local families",
+      "Spice farm tastings featuring pepper, vanilla, and cinnamon",
+      "Malabar and coastal seafood dining recommendations",
     ],
   },
   {
@@ -140,139 +141,118 @@ export const EXPERIENCES_DATA: ExperienceItem[] = [
     idealDuration: "Full / Half Day",
     locations: "Kumbalangi · Aymanam · Wayanad · Alleppey Countryside",
     description:
-      "Experience the gentle cadence of rural Kerala. Travel by wooden canoe to meet village women spinning coir ropes from coconut husks, watch generational handloom weavers, and share conversations with village elders.",
+      "Connect gently with rural life through village canal boat rides, coir and handloom craft visits, and honest conversations with local hosts.",
     highlights: [
-      "Intimate visits to generational coir & handloom artisans",
-      "Slow-paced country boat canoe rides through tiny village canals",
-      "Organic farm visits with local farming families",
-      "Conscious interactions that directly support local communities",
+      "Visits with coir spinners, potters, and handloom weavers",
+      "Small country boat excursions through quiet village waterways",
+      "Organic homestead and spice-garden visits",
+      "Respectful community-led interactions paced around rural life",
     ],
   },
 ];
 
+// Alternating editorial column spans on lg/xl grids so cards never feel like uniform boxed clones
+const EDITORIAL_SPAN_PATTERN = [
+  "lg:col-span-7",
+  "lg:col-span-5",
+  "lg:col-span-4",
+  "lg:col-span-4",
+  "lg:col-span-4",
+  "lg:col-span-6",
+  "lg:col-span-6",
+];
+
 export default function CuratedExperiences() {
   const content = useWebsiteContent();
-  const experiencesData: ExperienceItem[] =
-    content.experiences && content.experiences.length > 0
-      ? content.experiences
-      : EXPERIENCES_DATA;
+
+  const experiencesData: ExperienceItem[] = useMemo(() => {
+    const raw =
+      content.experiences && content.experiences.length > 0
+        ? content.experiences
+        : EXPERIENCES_DATA;
+    return raw.filter((e: any) => isPubliclyPublished(e));
+  }, [content.experiences]);
 
   return (
-    <section id="experiences" className="pt-10 sm:pt-14 md:pt-16 pb-20 sm:pb-24 md:pb-28 bg-[#FFFCF5] relative overflow-visible">
+    <section id="experiences" className="pt-12 sm:pt-16 md:pt-20 pb-20 sm:pb-24 md:pb-28 bg-[#FFFCF5] relative overflow-visible">
       <div className="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        {/* Section Header with Apple-Style Slim Minimalist Typography */}
-        <ScrollReveal className="mb-8 sm:mb-10">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 sm:pb-6 border-b border-[#E9E0D2]">
-            <div className="space-y-2">
-              <span className="text-[11px] font-mono tracking-[0.25em] uppercase text-[#8B5E35] font-semibold flex items-center gap-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#8B5E35] animate-pulse" />
-                THE SENSES OF SOUTH INDIA &bull; EXPERIENCES
+        {/* Section Header */}
+        <ScrollReveal className="mb-8 sm:mb-12">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-5 sm:pb-6 border-b border-[#E9E0D2]">
+            <div className="space-y-2.5">
+              <span className="text-[11px] font-sans tracking-[0.22em] uppercase text-[#8B5E35] font-medium block">
+                Curated Experiences
               </span>
-              <h2 className="text-2xl min-[400px]:text-3xl sm:text-4xl lg:text-5xl font-sans font-light tracking-[-0.03em] text-[#183D2B] leading-[1.15]">
-                Immersive Local Knowledge, <span className="font-normal text-[#8B5E35]">Privately Guided</span>.
+              <h2 className="editorial-heading text-2xl min-[400px]:text-3xl sm:text-4xl lg:text-5xl">
+                Immersive Local Knowledge, <span className="editorial-accent">Privately Guided</span>
               </h2>
             </div>
 
             <Link
               prefetch={true}
               href="/experiences"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-[#E9E0D2] bg-white/80 hover:bg-[#183D2B] text-[#183D2B] hover:text-white text-xs font-semibold uppercase tracking-wider transition-all duration-300 shadow-sm self-start md:self-end"
+              className="inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.18em] font-medium text-[#183D2B] hover:text-[#8B5E35] transition-colors self-start md:self-end border-b border-[#183D2B]/30 hover:border-[#8B5E35] pb-1"
             >
-              <span>Explore All Experiences</span>
+              <span>All Experiences ({experiencesData.length})</span>
               <ArrowUpRight className="w-3.5 h-3.5" />
             </Link>
           </div>
         </ScrollReveal>
 
-        {/* 
-          PURE VISUAL TILES
-          Desktop / Tablet: Clean Multi-Column Luxury Grid with Staggered Scroll Reveal
-        */}
-        <div className="hidden sm:grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 sm:gap-6">
-          {experiencesData.map((exp, idx) => (
-            <ScrollReveal key={exp.id} delay={idx * 0.07}>
-              <Link
-                href={`/experiences#${exp.id}`}
-                className="group relative h-[480px] lg:h-[520px] rounded-[2rem] sm:rounded-[2.4rem] overflow-hidden cursor-pointer border border-white/10 hover:border-[#8B5E35]/60 hover:-translate-y-2 transition-all duration-500 select-none bg-[#183D2B] hover:shadow-[0_12px_30px_rgba(24,61,43,0.08)] block"
-              >
-                <Image
-                  src={exp.image}
-                  alt={`${exp.title} - Kerala bespoke travel experience`}
-                  fill
-                  sizes="(max-width: 1024px) 50vw, 25vw"
-                  className="object-cover transition-transform duration-1000 ease-out group-hover:scale-110"
-                />
+        {/* Asymmetric Editorial Bento Grid on Desktop + Clean Responsive Grid on Mobile */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-5 sm:gap-6">
+          {experiencesData.map((exp, idx) => {
+            const colSpanClass = EDITORIAL_SPAN_PATTERN[idx % EDITORIAL_SPAN_PATTERN.length];
+            const isFeaturedWide = idx === 0 || idx === 5 || idx === 6;
 
-                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-black/10 transition-opacity duration-500 group-hover:from-black/90" />
+            return (
+              <ScrollReveal key={exp.id} delay={Math.min(idx * 0.05, 0.25)} className={colSpanClass}>
+                <Link
+                  href={`/experiences/${exp.id}`}
+                  className={`group relative ${
+                    isFeaturedWide ? "h-[340px] sm:h-[390px] lg:h-[430px]" : "h-[330px] sm:h-[370px] lg:h-[400px]"
+                  } rounded-xl overflow-hidden cursor-pointer select-none bg-[#183D2B] block`}
+                >
+                  <Image
+                    src={exp.image}
+                    alt={`${exp.title} - South India bespoke travel experience`}
+                    fill
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 45vw"
+                    className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                  />
 
-                <div className="absolute top-5 left-5 z-10">
-                  <span className="font-mono text-xs font-semibold text-[#E9E0D2] bg-black/40 backdrop-blur-md px-2.5 py-1 rounded-full border border-white/10 drop-shadow-sm transition-transform duration-300 group-hover:-translate-y-0.5 block">
-                    {exp.number}
-                  </span>
-                </div>
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
 
-                <div className="absolute inset-x-0 bottom-0 z-10 p-6 sm:p-7 flex flex-col justify-end space-y-3">
-                  <h3 className="font-sans text-xl sm:text-2xl text-white font-light leading-snug group-hover:text-[#E9E0D2] group-hover:translate-x-0.5 transition-all duration-300">
-                    {exp.title}
-                  </h3>
-
-                  <div className="pt-1">
-                    <span className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.2em] font-medium text-[#E9E0D2] group-hover:text-white transition-colors duration-300">
-                      <span>View Details</span>
-                      <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-1.5 group-hover:-translate-y-0.5" />
-                    </span>
+                  <div className="absolute inset-x-0 bottom-0 z-10 p-5 sm:p-7 flex flex-col justify-end space-y-2">
+                    <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.18em] text-[#E9E0D2]/90 font-medium">
+                      <span>{exp.number}</span>
+                      {exp.idealDuration && (
+                        <>
+                          <span className="text-white/40">&mdash;</span>
+                          <span>{exp.idealDuration}</span>
+                        </>
+                      )}
+                      {exp.locations && (
+                        <>
+                          <span className="text-white/40 hidden sm:inline">&middot;</span>
+                          <span className="hidden sm:inline truncate opacity-85">{exp.locations}</span>
+                        </>
+                      )}
+                    </div>
+                    <h3 className="font-serif text-xl sm:text-2xl lg:text-3xl text-white font-normal leading-snug group-hover:text-[#E9E0D2] transition-colors">
+                      {exp.title}
+                    </h3>
+                    <div className="pt-0.5">
+                      <span className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.18em] font-medium text-[#E9E0D2] group-hover:text-white transition-colors">
+                        <span>Explore Experience</span>
+                        <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                      </span>
+                    </div>
                   </div>
-                </div>
-              </Link>
-            </ScrollReveal>
-          ))}
-        </div>
-
-        {/* 
-          MOBILE ONLY: Sticky Stacking Card Deck
-        */}
-        <div className="sm:hidden flex flex-col relative">
-          {experiencesData.map((exp, idx) => (
-            <Link
-              key={exp.id}
-              href={`/experiences#${exp.id}`}
-              style={{
-                top: `calc(75px + ${idx * 6}px)`,
-                zIndex: idx + 5,
-              }}
-              className={`sticky group relative h-[65vh] min-h-[360px] max-h-[500px] rounded-[2rem] overflow-hidden cursor-pointer shadow-[0_-4px_20px_rgba(0,0,0,0.18)] select-none bg-[#183D2B] border border-white/15 block ${idx === experiencesData.length - 1 ? "mb-0" : "mb-6"
-                }`}
-            >
-              <Image
-                src={exp.image}
-                alt={exp.title}
-                fill
-                sizes="100vw"
-                className="object-cover"
-              />
-
-              <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-black/10" />
-
-              <div className="absolute top-5 left-5 z-10">
-                <span className="font-serif italic text-lg text-[#E9E0D2] drop-shadow-sm">
-                  {exp.number}
-                </span>
-              </div>
-
-              <div className="absolute inset-x-0 bottom-0 z-10 p-6 flex flex-col justify-end space-y-3">
-                <h3 className="font-serif text-2xl text-white font-light leading-snug">
-                  {exp.title}
-                </h3>
-
-                <div className="pt-1">
-                  <span className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.2em] font-medium text-[#E9E0D2]">
-                    <span>View Details</span>
-                    <ArrowUpRight className="w-3.5 h-3.5" />
-                  </span>
-                </div>
-              </div>
-            </Link>
-          ))}
+                </Link>
+              </ScrollReveal>
+            );
+          })}
         </div>
       </div>
     </section>

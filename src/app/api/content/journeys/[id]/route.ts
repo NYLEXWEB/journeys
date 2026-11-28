@@ -23,7 +23,20 @@ export async function PUT(
 
     const { id } = await context.params;
     const body = await req.json();
-    const { title, route, duration, shortVibe, overview, highlights, order, image } = body;
+    const {
+      title,
+      route,
+      duration,
+      shortVibe,
+      overview,
+      highlights,
+      order,
+      image,
+      category,
+      relatedDestinations,
+      relatedExperiences,
+      status,
+    } = body;
 
     const query = mongoose.isValidObjectId(id) ? { $or: [{ id }, { _id: id }] } : { id };
     const existing = await JourneyModel.findOne(query);
@@ -34,8 +47,13 @@ export async function PUT(
     if (title) existing.title = title.trim();
     if (route) existing.route = route.trim();
     if (duration) existing.duration = duration.trim();
+    if (category) existing.category = category.trim();
     if (shortVibe) existing.shortVibe = shortVibe.trim();
     if (overview) existing.overview = overview.trim();
+    if (Array.isArray(relatedDestinations)) existing.relatedDestinations = relatedDestinations;
+    if (Array.isArray(relatedExperiences)) existing.relatedExperiences = relatedExperiences;
+    if (status === "draft" || status === "published") existing.status = status;
+
     if (image !== undefined && image.trim() !== existing.image) {
       const oldImage = existing.image;
       existing.image = image.trim();
@@ -81,7 +99,6 @@ export async function DELETE(
       return NextResponse.json({ error: "Journey not found" }, { status: 404 });
     }
 
-    // Automatically purge remote cloud assets from UploadThing if uploaded
     if (deleted.image) {
       deleteUploadThingFiles([deleted.image]).catch((err) => {
         console.warn("[UploadThing] Failed to delete file after journey deletion:", err);

@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Plus_Jakarta_Sans, Cormorant_Garamond } from "next/font/google";
+import { Inter, Plus_Jakarta_Sans, Newsreader } from "next/font/google";
 import "./globals.css";
-import { getLiveWebsiteContent } from "@/lib/contentService";
+import { getPublicWebsiteContent } from "@/lib/contentService";
 import { WebsiteContentProvider } from "@/hooks/useWebsiteContent";
 import AnalyticsTracker from "@/components/AnalyticsTracker";
 import AssetPreloader from "@/components/AssetPreloader";
@@ -22,9 +22,9 @@ const plusJakarta = Plus_Jakarta_Sans({
   display: "swap",
 });
 
-const cormorant = Cormorant_Garamond({
+const newsreader = Newsreader({
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600"],
+  weight: ["300", "400", "500"],
   style: ["normal", "italic"],
   variable: "--font-serif",
   display: "swap",
@@ -198,13 +198,13 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const initialContent = await getLiveWebsiteContent();
+  const initialContent = await getPublicWebsiteContent();
 
   return (
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${inter.variable} ${plusJakarta.variable} ${cormorant.variable} antialiased`}
+      className={`${inter.variable} ${plusJakarta.variable} ${newsreader.variable} antialiased`}
     >
       <head>
         <script

@@ -1,11 +1,13 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import FloatingWhatsApp from "@/components/FloatingWhatsApp";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
+import { useWebsiteContent } from "@/hooks/useWebsiteContent";
+import { buildWhatsAppUrl, resolveContactInfo } from "@/lib/businessConfig";
 import {
   Send,
   CheckCircle2,
@@ -14,28 +16,104 @@ import {
   MapPin,
   Clock,
   ArrowLeft,
-  ArrowUpRight,
-  Sparkles,
-  ShieldCheck,
-  Check,
+  ArrowRight,
   AlertCircle,
+  Check,
 } from "lucide-react";
-import { trackEnquirySubmitted, trackWhatsAppClick, trackPhoneCallClick } from "@/lib/analytics";
+import {
+  trackEnquirySubmitted,
+  trackWhatsAppClick,
+  trackPhoneCallClick,
+} from "@/lib/analytics";
+
+const REGION_OPTIONS = [
+  "Kerala (Highlights & Classics)",
+  "Munnar & Western Ghats Highlands",
+  "Alleppey & Kumarakom Backwaters",
+  "Coastal Kerala (Varkala, Marari & Bekal)",
+  "Northern Kerala (Wayanad, Kozhikode & Kannur)",
+  "Tamil Nadu Extension",
+  "Karnataka Extension",
+  "Open to Jibu's Suggestions",
+];
+
+const INTEREST_OPTIONS = [
+  "Backwaters & Houseboats",
+  "Tea & Hill Country",
+  "Nature & Wildlife",
+  "Culture & Heritage",
+  "Beaches & Coastal Stays",
+  "Food & Local Cuisine",
+  "Village & Community Visits",
+  "Ayurveda & Wellness",
+  "Family & Multi-Generational Comfort",
+];
+
+const PACE_OPTIONS = [
+  "Slow & unhurried (fewer stops, longer stays)",
+  "Balanced (comfort with steady exploration)",
+  "Active & immersive (covering wider ground)",
+];
+
+const STAY_STYLE_OPTIONS = [
+  "Heritage planters' bungalows & character homes",
+  "Luxury boutique resorts & retreats",
+  "Mix of heritage & boutique comfort stays",
+  "Calm mid-range & family-run homestays",
+];
+
+const CURRENCY_OPTIONS = ["GBP", "EUR", "USD", "AUD", "INR", "SGD", "CHF"];
+
+const COUNTRY_CODES = [
+  { code: "+44", label: "UK (+44)" },
+  { code: "+1", label: "US/CA (+1)" },
+  { code: "+61", label: "AU (+61)" },
+  { code: "+49", label: "DE (+49)" },
+  { code: "+33", label: "FR (+33)" },
+  { code: "+31", label: "NL (+31)" },
+  { code: "+41", label: "CH (+41)" },
+  { code: "+91", label: "IN (+91)" },
+  { code: "+65", label: "SG (+65)" },
+  { code: "+971", label: "UAE (+971)" },
+];
+
+const STEPS = [
+  { num: 1, title: "Your Trip", subtitle: "Regions, timing & group" },
+  { num: 2, title: "Your Interests", subtitle: "What draws you to South India" },
+  { num: 3, title: "Your Preferences", subtitle: "Pace, stays & practical care" },
+  { num: 4, title: "Your Details", subtitle: "How Jibu should reach you" },
+] as const;
 
 export default function ContactClient() {
+  const content = useWebsiteContent();
+  const contact = resolveContactInfo(content.contactInfo);
+  const whatsAppHref = buildWhatsAppUrl(
+    contact,
+    "Hello Jibu, I would like to discuss planning a private journey in Kerala or South India."
+  );
+
+  const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
   const [formData, setFormData] = useState({
-    fullName: "",
-    email: "",
-    phone: "",
-    country: "",
+    travelRegions: ["Kerala (Highlights & Classics)"],
     travelMonth: "",
-    duration: "7 to 10 days",
-    travellers: "2 Adults",
-    states: ["Kerala"],
-    experiences: ["Backwater & Houseboat", "Hill Stations & Tea Trails"],
-    accommodationTier: "Heritage Bungalows & Luxury Boutique",
-    dietaryNotes: "",
+    duration: "10 to 13 days",
+    adultCount: 2,
+    childrenCount: 0,
+    childrenAges: "",
+    specialInterests: ["Backwaters & Houseboats", "Tea & Hill Country"],
+    preferredPace: PACE_OPTIONS[0],
+    accommodationStyle: STAY_STYLE_OPTIONS[0],
+    budgetCurrency: "GBP",
+    budgetExpectation: "",
+    mobilityRequirements: "",
+    dietaryRequirements: "",
     message: "",
+    fullName: "",
+    country: "",
+    email: "",
+    whatsappCountryCode: "+44",
+    phone: "",
+    preferredContactMethod: "whatsapp",
     hpWebsite: "",
   });
 
@@ -43,87 +121,129 @@ export default function ContactClient() {
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
 
-  // Auto-fill destination if passed via URL query
   useEffect(() => {
     if (typeof window !== "undefined") {
       const params = new URLSearchParams(window.location.search);
       const dest = params.get("destination");
-      if (dest) {
+      const journey = params.get("journey");
+      const experience = params.get("experience");
+      const topic = params.get("topic");
+      const presetNotes = [
+        dest ? `Interested in including ${dest}.` : "",
+        journey ? `Inspired by sample route: ${journey}.` : "",
+        experience ? `Interested in experience: ${experience}.` : "",
+        topic ? `Question following travel guide: ${topic}.` : "",
+      ]
+        .filter(Boolean)
+        .join(" ");
+
+      if (presetNotes) {
         setFormData((prev) => ({
           ...prev,
-          message: `I am interested in curating an itinerary featuring ${dest}.`,
+          message: prev.message || presetNotes,
         }));
       }
     }
   }, []);
 
-  const handleStateToggle = (st: string) => {
+  const toggleRegion = (region: string) => {
     setFormData((prev) => {
-      const exists = prev.states.includes(st);
+      const exists = prev.travelRegions.includes(region);
       if (exists) {
-        if (prev.states.length === 1) return prev;
-        return { ...prev, states: prev.states.filter((s) => s !== st) };
+        if (prev.travelRegions.length === 1) return prev;
+        return { ...prev, travelRegions: prev.travelRegions.filter((r) => r !== region) };
       }
-      return { ...prev, states: [...prev.states, st] };
+      return { ...prev, travelRegions: [...prev.travelRegions, region] };
     });
   };
 
-  const handleExpToggle = (exp: string) => {
+  const toggleInterest = (interest: string) => {
     setFormData((prev) => {
-      const exists = prev.experiences.includes(exp);
+      const exists = prev.specialInterests.includes(interest);
       return {
         ...prev,
-        experiences: exists
-          ? prev.experiences.filter((e) => e !== exp)
-          : [...prev.experiences, exp],
+        specialInterests: exists
+          ? prev.specialInterests.filter((i) => i !== interest)
+          : [...prev.specialInterests, interest],
       };
     });
   };
 
+  const goNext = () => {
+    setErrorMessage("");
+    if (step === 1 && formData.childrenCount > 0 && !formData.childrenAges.trim()) {
+      setErrorMessage("Please share approximate ages of children travelling so we pace activities well.");
+      return;
+    }
+    if (step < 4) {
+      setStep((prev) => (prev + 1) as 1 | 2 | 3 | 4);
+      if (typeof window !== "undefined") {
+        window.scrollTo({ top: 180, behavior: "smooth" });
+      }
+    }
+  };
+
+  const goBack = () => {
+    setErrorMessage("");
+    if (step > 1) {
+      setStep((prev) => (prev - 1) as 1 | 2 | 3 | 4);
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
     setErrorMessage("");
 
     if (!formData.fullName.trim()) {
       setErrorMessage("Please enter your full name.");
       return;
     }
-    if (!formData.email.trim() || !formData.email.includes("@")) {
+    if (!formData.email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) {
       setErrorMessage("Please enter a valid email address.");
       return;
     }
-    if (!formData.phone.trim()) {
-      setErrorMessage("Please enter a contact number.");
+    if (!formData.phone.trim() || formData.phone.replace(/[^0-9]/g, "").length < 6) {
+      setErrorMessage("Please enter a valid phone or WhatsApp number.");
       return;
     }
 
     setIsSubmitting(true);
 
     try {
-      const fullMessage = [
-        formData.message ? `Notes: ${formData.message}` : "",
-        formData.dietaryNotes ? `Dietary / Special Needs: ${formData.dietaryNotes}` : "",
-        formData.states.length ? `States of Interest: ${formData.states.join(", ")}` : "",
-      ]
-        .filter(Boolean)
-        .join("\n\n");
+      const guestsSummary =
+        formData.childrenCount > 0
+          ? `${formData.adultCount} Adults, ${formData.childrenCount} Children (Ages: ${formData.childrenAges || "not specified"})`
+          : `${formData.adultCount} ${formData.adultCount === 1 ? "Adult" : "Adults"}`;
+
+      const composedPhone = `${formData.whatsappCountryCode} ${formData.phone.trim()}`.trim();
 
       const res = await fetch("/api/enquiries", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          fullName: formData.fullName,
-          email: formData.email,
-          phone: formData.phone,
-          countryOrCity: formData.country,
-          travelDates: formData.travelMonth,
+          fullName: formData.fullName.trim(),
+          email: formData.email.trim(),
+          phone: composedPhone,
+          whatsappCountryCode: formData.whatsappCountryCode,
+          countryOrCity: formData.country.trim(),
+          travelRegions: formData.travelRegions,
+          travelDates: formData.travelMonth.trim(),
           approximateDays: formData.duration,
-          guestsCount: formData.travellers,
-          accommodationStyle: formData.accommodationTier,
-          specialInterests: formData.experiences,
-          message: fullMessage,
+          guestsCount: guestsSummary,
+          adultCount: formData.adultCount,
+          childrenCount: formData.childrenCount,
+          childrenAges: formData.childrenCount > 0 ? formData.childrenAges.trim() : "",
+          preferredPace: formData.preferredPace,
+          accommodationStyle: formData.accommodationStyle,
+          specialInterests: formData.specialInterests,
+          budgetExpectation: formData.budgetExpectation.trim(),
+          budgetCurrency: formData.budgetCurrency,
+          mobilityRequirements: formData.mobilityRequirements.trim(),
+          dietaryRequirements: formData.dietaryRequirements.trim(),
+          message: formData.message.trim(),
+          preferredContactMethod: formData.preferredContactMethod,
           website: formData.hpWebsite,
-          preferredContactMethod: "whatsapp",
         }),
       });
 
@@ -134,14 +254,18 @@ export default function ContactClient() {
         trackEnquirySubmitted({
           fullName: formData.fullName,
           travelDates: formData.travelMonth,
-          guestsCount: formData.travellers,
+          guestsCount: guestsSummary,
         });
-        window.scrollTo({ top: 200, behavior: "smooth" });
+        if (typeof window !== "undefined") {
+          window.scrollTo({ top: 140, behavior: "smooth" });
+        }
       } else {
-        setErrorMessage(data.error || "Failed to submit. Please contact Jibu directly on WhatsApp.");
+        setErrorMessage(
+          data.error || "Unable to submit right now. You may also contact Jibu directly on WhatsApp."
+        );
       }
     } catch {
-      setErrorMessage("Connection issue. Please reach Jibu Thomas directly on WhatsApp.");
+      setErrorMessage("Connection issue. Please try submitting again or message Jibu on WhatsApp.");
     } finally {
       setIsSubmitting(false);
     }
@@ -152,8 +276,7 @@ export default function ContactClient() {
       <Navbar />
 
       <main className="flex-1 pt-28 sm:pt-36 pb-20">
-        {/* Breadcrumb */}
-        <div className="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 mb-8">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 mb-6">
           <Link
             href="/"
             className="inline-flex items-center gap-2 text-xs uppercase tracking-widest text-[#8B5E35] hover:text-[#183D2B] transition-colors font-medium"
@@ -164,401 +287,630 @@ export default function ContactClient() {
         </div>
 
         {/* Header */}
-        <header className="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 pb-12 border-b border-[#E9E0D2]">
-          <div className="inline-flex items-center gap-2 text-[#8B5E35] text-xs uppercase tracking-[0.25em] font-semibold mb-3">
-            <span className="w-6 h-[1.5px] bg-[#8B5E35]" />
-            <span>BESPOKE JOURNEY PLANNER &bull; ATELIER CONSULTATION</span>
-          </div>
-          <h1 className="text-3xl min-[400px]:text-4xl sm:text-6xl font-serif text-[#183D2B] font-light tracking-tight leading-[1.08] max-w-4xl">
-            Let us craft your journey,{" "}
-            <span className="italic font-normal underline decoration-[#8B5E35]/40 decoration-1 underline-offset-8">
-              from a blank canvas.
+        <header className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pb-10 border-b border-[#E9E0D2]">
+          <span className="text-[11px] font-sans uppercase tracking-[0.22em] text-[#8B5E35] font-medium block mb-3">
+            Private Consultation
+          </span>
+          <h1 className="editorial-heading text-3xl min-[400px]:text-4xl sm:text-5xl lg:text-6xl max-w-4xl">
+            Let us plan a journey{" "}
+            <span className="editorial-accent">
+              shaped around you
             </span>
           </h1>
-          <p className="mt-5 text-base sm:text-xl text-[#242424]/80 font-light leading-relaxed max-w-3xl">
-            Every itinerary is personally curated by Jibu Thomas. Share your preliminary thoughts below or contact us directly on WhatsApp.
+          <p className="mt-4 text-base sm:text-lg text-[#242424]/80 font-light leading-relaxed max-w-3xl">
+            Share your dates, preferred pace, and interests in four quick steps. Jibu Thomas personally reviews every enquiry and prepares an initial route suggestion.
           </p>
-
-          {/* Instant WhatsApp Pill Card */}
-          <div className="mt-8 p-5 sm:p-6 rounded-2xl bg-white border border-[#E9E0D2] shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4 max-w-3xl">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-[#25D366]/15 flex items-center justify-center text-[#25D366] shrink-0">
-                <WhatsAppIcon className="w-5 h-5 fill-current" />
-              </div>
-              <div>
-                <span className="text-xs uppercase tracking-wider text-[#8B5E35] font-semibold block">
-                  Prefer a Direct Voice or Chat?
-                </span>
-                <span className="text-sm font-serif text-[#183D2B]">
-                  Connect immediately with Jibu on WhatsApp
-                </span>
-              </div>
-            </div>
-
-            <a
-              href="https://wa.me/919847030110?text=Hello%20Jibu%2C%20I%20would%20like%20to%20plan%20a%20private%20journey%20to%20South%20India."
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#25D366] hover:bg-[#20ba59] text-white text-xs uppercase tracking-widest font-semibold transition-all shadow-sm shrink-0"
-            >
-              <WhatsAppIcon className="w-4 h-4 fill-current" />
-              <span>WhatsApp Jibu Directly</span>
-            </a>
-          </div>
         </header>
 
-        {/* Content Section: Form & Details */}
-        <section className="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-            {/* Form Column */}
+        <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+            {/* Main 4-Step Guided Planner */}
             <div className="lg:col-span-8">
               {isSubmitted ? (
-                <div className="p-8 sm:p-14 rounded-[2.5rem] bg-white border border-[#E9E0D2] shadow-xl text-center space-y-6">
-                  <div className="w-20 h-20 rounded-full bg-[#183D2B]/10 text-[#183D2B] flex items-center justify-center mx-auto">
-                    <CheckCircle2 className="w-10 h-10" />
+                <div className="p-8 sm:p-12 rounded-2xl bg-white border border-[#E9E0D2] text-center space-y-5">
+                  <div className="w-16 h-16 rounded-full bg-[#183D2B]/10 text-[#183D2B] flex items-center justify-center mx-auto">
+                    <CheckCircle2 className="w-8 h-8" />
                   </div>
-                  <h2 className="text-3xl sm:text-4xl font-serif text-[#183D2B]">
-                    Your Journey Details Have Been Received
+                  <h2 className="text-3xl font-serif text-[#183D2B] font-light">
+                    Thank You, {formData.fullName}
                   </h2>
-                  <p className="text-sm sm:text-base text-[#242424]/80 font-light leading-relaxed max-w-lg mx-auto">
-                    Thank you, {formData.fullName || "valued guest"}. Jibu Thomas is personally reviewing your dates and preferences. You will receive a thoughtful response within two hours.
+                  <p className="text-sm sm:text-base text-[#242424]/80 font-light max-w-xl mx-auto leading-relaxed">
+                    Your enquiry has been saved for Jibu Thomas. We will review your notes covering{" "}
+                    <span className="font-medium text-[#183D2B]">
+                      {formData.travelRegions.join(", ")}
+                    </span>{" "}
+                    and reach out via{" "}
+                    <span className="font-medium text-[#183D2B]">
+                      {formData.preferredContactMethod}
+                    </span>
+                    .
                   </p>
-                  <div className="pt-4 flex flex-wrap justify-center gap-3">
+                  <div className="pt-4 flex flex-wrap justify-center gap-4">
                     <Link
                       href="/"
-                      className="px-8 py-3.5 rounded-full bg-[#183D2B] text-white text-xs uppercase tracking-widest font-semibold hover:bg-[#8B5E35] transition-all"
+                      className="px-6 py-3 rounded-full bg-[#183D2B] text-white text-xs uppercase tracking-widest font-semibold hover:bg-[#8B5E35] transition-colors"
                     >
-                      Return to Homepage
+                      Back to Home
                     </Link>
                     <button
-                      onClick={() => setIsSubmitted(false)}
-                      className="px-6 py-3.5 rounded-full border border-[#E9E0D2] text-[#183D2B] text-xs uppercase tracking-widest font-semibold hover:bg-white transition-all"
+                      type="button"
+                      onClick={() => {
+                        setIsSubmitted(false);
+                        setStep(1);
+                      }}
+                      className="px-6 py-3 rounded-full border border-[#E9E0D2] text-[#183D2B] text-xs uppercase tracking-widest font-semibold hover:bg-[#E9E0D2]/30 transition-colors cursor-pointer"
                     >
-                      Submit Another Query
+                      Submit Another Enquiry
                     </button>
                   </div>
                 </div>
               ) : (
-                <form
-                  onSubmit={handleSubmit}
-                  className="p-5 sm:p-10 lg:p-12 rounded-[2rem] sm:rounded-[2.5rem] bg-white border border-[#E9E0D2] shadow-[0_15px_45px_rgba(24,61,43,0.06)] space-y-8"
-                >
-                  {/* Honeypot field */}
-                  <div className="hidden" aria-hidden="true">
-                    <label htmlFor="website-hp-contact">Website</label>
-                    <input
-                      id="website-hp-contact"
-                      type="text"
-                      name="website"
-                      tabIndex={-1}
-                      autoComplete="off"
-                      value={formData.hpWebsite}
-                      onChange={(e) => setFormData({ ...formData, hpWebsite: e.target.value })}
-                    />
-                  </div>
+                <div className="p-6 sm:p-8 lg:p-10 rounded-2xl bg-white border border-[#E9E0D2] space-y-8">
+                  {/* Step Progress Bar */}
+                  <nav aria-label="Planning steps" className="grid grid-cols-2 sm:grid-cols-4 gap-3 pb-6 border-b border-[#E9E0D2]">
+                    {STEPS.map((s) => {
+                      const active = step === s.num;
+                      const completed = step > s.num;
+                      return (
+                        <button
+                          key={s.num}
+                          type="button"
+                          onClick={() => {
+                            if (s.num <= step) {
+                              setErrorMessage("");
+                              setStep(s.num as 1 | 2 | 3 | 4);
+                            }
+                          }}
+                          className={`text-left p-3 rounded-xl border transition-colors ${
+                            active
+                              ? "bg-[#183D2B] text-white border-[#183D2B]"
+                              : completed
+                              ? "bg-[#FFFCF5] text-[#183D2B] border-[#8B5E35]/50 cursor-pointer hover:bg-[#E9E0D2]/30"
+                              : "bg-transparent text-[#242424]/45 border-[#E9E0D2] cursor-default"
+                          }`}
+                        >
+                          <div className="flex items-center justify-between text-[10px] uppercase tracking-widest font-mono mb-1">
+                            <span>Step {s.num} of 4</span>
+                            {completed && <Check className="w-3.5 h-3.5 text-[#8B5E35]" />}
+                          </div>
+                          <div className={`font-serif text-base ${active ? "text-white" : "text-[#183D2B]"}`}>
+                            {s.title}
+                          </div>
+                          <div className={`text-[11px] font-light line-clamp-1 ${active ? "text-[#E9E0D2]" : "text-[#242424]/60"}`}>
+                            {s.subtitle}
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </nav>
 
                   {errorMessage && (
-                    <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 flex items-center gap-2">
-                      <AlertCircle className="w-4 h-4 shrink-0 text-red-500" />
+                    <div
+                      role="alert"
+                      className="p-4 rounded-xl bg-red-50 border border-red-200 text-xs sm:text-sm text-red-700 flex items-center gap-2.5"
+                    >
+                      <AlertCircle className="w-4 h-4 shrink-0 text-red-600" />
                       <span>{errorMessage}</span>
                     </div>
                   )}
-                  {/* Step 1: Contact Details */}
-                  <div className="space-y-4">
-                    <span className="text-xs uppercase tracking-[0.2em] text-[#8B5E35] font-semibold block">
-                      01 &bull; Your Information
-                    </span>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <div>
-                        <label className="text-xs uppercase tracking-wider text-[#183D2B] font-semibold block mb-1.5">
-                          Full Name *
-                        </label>
-                        <input
-                          type="text"
-                          required
-                          suppressHydrationWarning
-                          placeholder="e.g. Eleanor & David Vance"
-                          value={formData.fullName}
-                          onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
-                          className="w-full px-4 py-3 rounded-xl bg-[#FFFCF5] border border-[#E9E0D2] text-sm text-[#242424] focus:outline-none focus:border-[#183D2B] transition-colors"
-                        />
-                      </div>
-                      <div>
-                        <label className="text-xs uppercase tracking-wider text-[#183D2B] font-semibold block mb-1.5">
-                          Email Address *
-                        </label>
-                        <input
-                          type="email"
-                          required
-                          suppressHydrationWarning
-                          placeholder="eleanor@example.com"
-                          value={formData.email}
-                          onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                          className="w-full px-4 py-3 rounded-xl bg-[#FFFCF5] border border-[#E9E0D2] text-sm text-[#242424] focus:outline-none focus:border-[#183D2B] transition-colors"
-                        />
-                      </div>
-                      <div>
-                        <label className="text-xs uppercase tracking-wider text-[#183D2B] font-semibold block mb-1.5">
-                          WhatsApp or Telephone *
-                        </label>
-                        <input
-                          type="tel"
-                          required
-                          suppressHydrationWarning
-                          placeholder="+44 7700 900077"
-                          value={formData.phone}
-                          onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                          className="w-full px-4 py-3 rounded-xl bg-[#FFFCF5] border border-[#E9E0D2] text-sm text-[#242424] focus:outline-none focus:border-[#183D2B] transition-colors"
-                        />
-                      </div>
-                      <div>
-                        <label className="text-xs uppercase tracking-wider text-[#183D2B] font-semibold block mb-1.5">
-                          Country of Residence
-                        </label>
-                        <input
-                          type="text"
-                          suppressHydrationWarning
-                          placeholder="e.g. United Kingdom / USA / Australia"
-                          value={formData.country}
-                          onChange={(e) => setFormData({ ...formData, country: e.target.value })}
-                          className="w-full px-4 py-3 rounded-xl bg-[#FFFCF5] border border-[#E9E0D2] text-sm text-[#242424] focus:outline-none focus:border-[#183D2B] transition-colors"
-                        />
-                      </div>
-                    </div>
-                  </div>
 
-                  {/* Step 2: Trip Timing & Travellers */}
-                  <div className="space-y-4 pt-6 border-t border-[#E9E0D2]">
-                    <span className="text-xs uppercase tracking-[0.2em] text-[#8B5E35] font-semibold block">
-                      02 &bull; Timing &amp; Party Size
-                    </span>
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                      <div>
-                        <label className="text-xs uppercase tracking-wider text-[#183D2B] font-semibold block mb-1.5">
-                          Estimated Month / Year
-                        </label>
-                        <input
-                          type="text"
-                          suppressHydrationWarning
-                          placeholder="e.g. Dec 2026 / Jan 2027"
-                          value={formData.travelMonth}
-                          onChange={(e) => setFormData({ ...formData, travelMonth: e.target.value })}
-                          className="w-full px-4 py-3 rounded-xl bg-[#FFFCF5] border border-[#E9E0D2] text-sm text-[#242424] focus:outline-none focus:border-[#183D2B] transition-colors"
-                        />
-                      </div>
-                      <div>
-                        <label className="text-xs uppercase tracking-wider text-[#183D2B] font-semibold block mb-1.5">
-                          Trip Duration
-                        </label>
-                        <select
-                          value={formData.duration}
-                          onChange={(e) => setFormData({ ...formData, duration: e.target.value })}
-                          className="w-full px-4 py-3 rounded-xl bg-[#FFFCF5] border border-[#E9E0D2] text-sm text-[#242424] focus:outline-none focus:border-[#183D2B] transition-colors"
-                        >
-                          <option>5 to 7 days</option>
-                          <option>7 to 10 days</option>
-                          <option>10 to 14 days</option>
-                          <option>14 to 21 days</option>
-                          <option>Over 3 weeks</option>
-                        </select>
-                      </div>
-                      <div>
-                        <label className="text-xs uppercase tracking-wider text-[#183D2B] font-semibold block mb-1.5">
-                          Party Size
-                        </label>
-                        <select
-                          value={formData.travellers}
-                          onChange={(e) => setFormData({ ...formData, travellers: e.target.value })}
-                          className="w-full px-4 py-3 rounded-xl bg-[#FFFCF5] border border-[#E9E0D2] text-sm text-[#242424] focus:outline-none focus:border-[#183D2B] transition-colors"
-                        >
-                          <option>Solo Traveller</option>
-                          <option>Couple (2 Adults)</option>
-                          <option>Small Family (3–4)</option>
-                          <option>Multi-Generational Family (5+)</option>
-                          <option>Private Group of Friends</option>
-                        </select>
-                      </div>
+                  <form onSubmit={handleSubmit} className="space-y-7">
+                    {/* Honeypot */}
+                    <div className="hidden" aria-hidden="true">
+                      <label htmlFor="hp-website">Website</label>
+                      <input
+                        id="hp-website"
+                        type="text"
+                        tabIndex={-1}
+                        autoComplete="off"
+                        value={formData.hpWebsite}
+                        onChange={(e) => setFormData({ ...formData, hpWebsite: e.target.value })}
+                      />
                     </div>
-                  </div>
 
-                  {/* Step 3: Destinations of Interest */}
-                  <div className="space-y-4 pt-6 border-t border-[#E9E0D2]">
-                    <span className="text-xs uppercase tracking-[0.2em] text-[#8B5E35] font-semibold block">
-                      03 &bull; Regions You Wish to Traverse
-                    </span>
-                    <div className="flex flex-wrap gap-2.5">
-                      {["Kerala", "Tamil Nadu", "Karnataka"].map((st) => {
-                        const isSelected = formData.states.includes(st);
-                        return (
-                          <button
-                            type="button"
-                            key={st}
-                            suppressHydrationWarning
-                            onClick={() => handleStateToggle(st)}
-                            className={`px-4 py-2 rounded-full text-xs uppercase tracking-wider font-semibold transition-all cursor-pointer ${
-                              isSelected
-                                ? "bg-[#183D2B] text-white shadow-sm"
-                                : "bg-[#FFFCF5] text-[#183D2B] border border-[#E9E0D2] hover:border-[#183D2B]"
-                            }`}
+                    {/* STEP 1: YOUR TRIP */}
+                    {step === 1 && (
+                      <div className="space-y-6">
+                        <div>
+                          <span className="text-xs uppercase tracking-widest text-[#183D2B] font-semibold block mb-3">
+                            Which regions are you considering?
+                          </span>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            {REGION_OPTIONS.map((region) => {
+                              const selected = formData.travelRegions.includes(region);
+                              return (
+                                <button
+                                  key={region}
+                                  type="button"
+                                  onClick={() => toggleRegion(region)}
+                                  className={`p-3.5 rounded-xl border text-left text-xs sm:text-sm transition-colors flex items-center justify-between gap-2 cursor-pointer ${
+                                    selected
+                                      ? "bg-[#183D2B] text-white border-[#183D2B]"
+                                      : "bg-[#FFFCF5] text-[#183D2B] border-[#E9E0D2] hover:border-[#8B5E35]"
+                                  }`}
+                                >
+                                  <span>{region}</span>
+                                  {selected && <Check className="w-4 h-4 shrink-0 text-[#E9E0D2]" />}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                          <div>
+                            <label htmlFor="travel-month" className="text-xs uppercase tracking-wider text-[#183D2B] font-semibold block mb-1.5">
+                              Approximate Travel Dates or Month
+                            </label>
+                            <input
+                              id="travel-month"
+                              type="text"
+                              placeholder="e.g. November 2026 or flexible in Jan"
+                              value={formData.travelMonth}
+                              onChange={(e) => setFormData({ ...formData, travelMonth: e.target.value })}
+                              className="w-full px-4 py-3 rounded-xl bg-[#FFFCF5] border border-[#E9E0D2] text-sm focus:outline-none focus:border-[#183D2B]"
+                            />
+                          </div>
+
+                          <div>
+                            <label htmlFor="trip-duration" className="text-xs uppercase tracking-wider text-[#183D2B] font-semibold block mb-1.5">
+                              Approximate Trip Duration
+                            </label>
+                            <select
+                              id="trip-duration"
+                              value={formData.duration}
+                              onChange={(e) => setFormData({ ...formData, duration: e.target.value })}
+                              className="w-full px-4 py-3 rounded-xl bg-[#FFFCF5] border border-[#E9E0D2] text-sm focus:outline-none focus:border-[#183D2B]"
+                            >
+                              <option value="4 to 6 days">4 to 6 days (Short Escape)</option>
+                              <option value="7 to 9 days">7 to 9 days (One Week+)</option>
+                              <option value="10 to 13 days">10 to 13 days (Unhurried Classic)</option>
+                              <option value="14+ days">14+ days (Deep South India)</option>
+                              <option value="Still deciding">Still deciding / Flexible</option>
+                            </select>
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                          <div>
+                            <label htmlFor="adults-count" className="text-xs uppercase tracking-wider text-[#183D2B] font-semibold block mb-1.5">
+                              Number of Adults
+                            </label>
+                            <input
+                              id="adults-count"
+                              type="number"
+                              min={1}
+                              max={30}
+                              value={formData.adultCount}
+                              onChange={(e) =>
+                                setFormData({
+                                  ...formData,
+                                  adultCount: Math.max(1, Number(e.target.value) || 1),
+                                })
+                              }
+                              className="w-full px-4 py-3 rounded-xl bg-[#FFFCF5] border border-[#E9E0D2] text-sm focus:outline-none focus:border-[#183D2B]"
+                            />
+                          </div>
+
+                          <div>
+                            <label htmlFor="children-count" className="text-xs uppercase tracking-wider text-[#183D2B] font-semibold block mb-1.5">
+                              Number of Children
+                            </label>
+                            <input
+                              id="children-count"
+                              type="number"
+                              min={0}
+                              max={20}
+                              value={formData.childrenCount}
+                              onChange={(e) =>
+                                setFormData({
+                                  ...formData,
+                                  childrenCount: Math.max(0, Number(e.target.value) || 0),
+                                })
+                              }
+                              className="w-full px-4 py-3 rounded-xl bg-[#FFFCF5] border border-[#E9E0D2] text-sm focus:outline-none focus:border-[#183D2B]"
+                            />
+                          </div>
+                        </div>
+
+                        {formData.childrenCount > 0 && (
+                          <div>
+                            <label htmlFor="children-ages" className="text-xs uppercase tracking-wider text-[#183D2B] font-semibold block mb-1.5">
+                              Children&apos;s Ages *
+                            </label>
+                            <input
+                              id="children-ages"
+                              type="text"
+                              placeholder="e.g. 6 and 11 years"
+                              value={formData.childrenAges}
+                              onChange={(e) => setFormData({ ...formData, childrenAges: e.target.value })}
+                              className="w-full px-4 py-3 rounded-xl bg-[#FFFCF5] border border-[#E9E0D2] text-sm focus:outline-none focus:border-[#183D2B]"
+                            />
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    {/* STEP 2: YOUR INTERESTS */}
+                    {step === 2 && (
+                      <div className="space-y-4">
+                        <span className="text-xs uppercase tracking-widest text-[#183D2B] font-semibold block">
+                          Select experiences and themes that appeal to you
+                        </span>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+                          {INTEREST_OPTIONS.map((interest) => {
+                            const selected = formData.specialInterests.includes(interest);
+                            return (
+                              <button
+                                key={interest}
+                                type="button"
+                                onClick={() => toggleInterest(interest)}
+                                className={`p-4 rounded-xl border text-left text-xs sm:text-sm transition-colors flex items-center justify-between gap-2 cursor-pointer ${
+                                  selected
+                                    ? "bg-[#183D2B] text-white border-[#183D2B]"
+                                    : "bg-[#FFFCF5] text-[#183D2B] border-[#E9E0D2] hover:border-[#8B5E35]"
+                                }`}
+                              >
+                                <span>{interest}</span>
+                                {selected && <Check className="w-4 h-4 shrink-0 text-[#E9E0D2]" />}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* STEP 3: YOUR PREFERENCES */}
+                    {step === 3 && (
+                      <div className="space-y-5">
+                        <div>
+                          <label htmlFor="preferred-pace" className="text-xs uppercase tracking-wider text-[#183D2B] font-semibold block mb-1.5">
+                            Preferred Travel Pace
+                          </label>
+                          <select
+                            id="preferred-pace"
+                            value={formData.preferredPace}
+                            onChange={(e) => setFormData({ ...formData, preferredPace: e.target.value })}
+                            className="w-full px-4 py-3 rounded-xl bg-[#FFFCF5] border border-[#E9E0D2] text-sm focus:outline-none focus:border-[#183D2B]"
                           >
-                            {isSelected ? `✓ ${st}` : `+ ${st}`}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
+                            {PACE_OPTIONS.map((p) => (
+                              <option key={p} value={p}>
+                                {p}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
 
-                  {/* Step 4: Experiences */}
-                  <div className="space-y-4 pt-6 border-t border-[#E9E0D2]">
-                    <span className="text-xs uppercase tracking-[0.2em] text-[#8B5E35] font-semibold block">
-                      04 &bull; Preferred Experiences
-                    </span>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                      {[
-                        "Backwater & Houseboat",
-                        "Hill Stations & Tea Trails",
-                        "Nature & Wildlife Safaris",
-                        "Culture & Temple Heritage",
-                        "Beaches & Coastal Hideaways",
-                        "Culinary & Village Cooking",
-                        "Authentic Ayurvedic Rejuvenation",
-                        "Gentle Walking & Nature Hikes",
-                      ].map((exp) => {
-                        const checked = formData.experiences.includes(exp);
-                        return (
-                          <button
-                            type="button"
-                            key={exp}
-                            suppressHydrationWarning
-                            onClick={() => handleExpToggle(exp)}
-                            className={`p-3 rounded-xl text-left text-xs transition-all flex items-center justify-between border cursor-pointer ${
-                              checked
-                                ? "bg-[#183D2B]/5 border-[#183D2B] text-[#183D2B] font-semibold"
-                                : "bg-[#FFFCF5] border-[#E9E0D2] text-[#242424]/75 hover:border-[#8B5E35]"
-                            }`}
+                        <div>
+                          <label htmlFor="stay-style" className="text-xs uppercase tracking-wider text-[#183D2B] font-semibold block mb-1.5">
+                            Accommodation Style
+                          </label>
+                          <select
+                            id="stay-style"
+                            value={formData.accommodationStyle}
+                            onChange={(e) => setFormData({ ...formData, accommodationStyle: e.target.value })}
+                            className="w-full px-4 py-3 rounded-xl bg-[#FFFCF5] border border-[#E9E0D2] text-sm focus:outline-none focus:border-[#183D2B]"
                           >
-                            <span>{exp}</span>
-                            {checked && <Check className="w-3.5 h-3.5 text-[#183D2B]" />}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
+                            {STAY_STYLE_OPTIONS.map((s) => (
+                              <option key={s} value={s}>
+                                {s}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
 
-                  {/* Step 5: Notes & Questions */}
-                  <div className="space-y-4 pt-6 border-t border-[#E9E0D2]">
-                    <span className="text-xs uppercase tracking-[0.2em] text-[#8B5E35] font-semibold block">
-                      05 &bull; Personal Vision &amp; Special Requests
-                    </span>
-                    <textarea
-                      rows={4}
-                      suppressHydrationWarning
-                      value={formData.message}
-                      onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                      placeholder="Share anything that matters to you: special dietary needs, mobility considerations, flight arrival cities, or milestones you are celebrating..."
-                      className="w-full px-4 py-3 rounded-xl bg-[#FFFCF5] border border-[#E9E0D2] text-sm text-[#242424] placeholder-[#242424]/40 focus:outline-none focus:border-[#183D2B] transition-colors resize-none"
-                    />
-                  </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                          <div>
+                            <label htmlFor="budget-currency" className="text-xs uppercase tracking-wider text-[#183D2B] font-semibold block mb-1.5">
+                              Currency
+                            </label>
+                            <select
+                              id="budget-currency"
+                              value={formData.budgetCurrency}
+                              onChange={(e) => setFormData({ ...formData, budgetCurrency: e.target.value })}
+                              className="w-full px-4 py-3 rounded-xl bg-[#FFFCF5] border border-[#E9E0D2] text-sm focus:outline-none focus:border-[#183D2B]"
+                            >
+                              {CURRENCY_OPTIONS.map((c) => (
+                                <option key={c} value={c}>
+                                  {c}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+                          <div className="sm:col-span-2">
+                            <label htmlFor="budget-range" className="text-xs uppercase tracking-wider text-[#183D2B] font-semibold block mb-1.5">
+                              Approximate Budget (Optional, per person or total)
+                            </label>
+                            <input
+                              id="budget-range"
+                              type="text"
+                              placeholder="e.g. 2,500 – 4,000 per person"
+                              value={formData.budgetExpectation}
+                              onChange={(e) => setFormData({ ...formData, budgetExpectation: e.target.value })}
+                              className="w-full px-4 py-3 rounded-xl bg-[#FFFCF5] border border-[#E9E0D2] text-sm focus:outline-none focus:border-[#183D2B]"
+                            />
+                          </div>
+                        </div>
 
-                  {/* Submit Button */}
-                  <div className="pt-4">
-                    <button
-                      type="submit"
-                      suppressHydrationWarning
-                      disabled={isSubmitting}
-                      className="w-full py-4 rounded-full bg-[#183D2B] hover:bg-[#8B5E35] text-white text-xs uppercase tracking-widest font-semibold transition-all duration-300 shadow-lg hover:shadow-xl disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer"
-                    >
-                      {isSubmitting ? (
-                        <span>Curating Your Enquiry...</span>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                          <div>
+                            <label htmlFor="mobility-notes" className="text-xs uppercase tracking-wider text-[#183D2B] font-semibold block mb-1.5">
+                              Mobility / Accessibility Requirements
+                            </label>
+                            <input
+                              id="mobility-notes"
+                              type="text"
+                              placeholder="e.g. ground-floor rooms, gentle walks only"
+                              value={formData.mobilityRequirements}
+                              onChange={(e) => setFormData({ ...formData, mobilityRequirements: e.target.value })}
+                              className="w-full px-4 py-3 rounded-xl bg-[#FFFCF5] border border-[#E9E0D2] text-sm focus:outline-none focus:border-[#183D2B]"
+                            />
+                          </div>
+
+                          <div>
+                            <label htmlFor="dietary-notes" className="text-xs uppercase tracking-wider text-[#183D2B] font-semibold block mb-1.5">
+                              Dietary Requirements
+                            </label>
+                            <input
+                              id="dietary-notes"
+                              type="text"
+                              placeholder="e.g. vegetarian, gluten-free, mild spice"
+                              value={formData.dietaryRequirements}
+                              onChange={(e) => setFormData({ ...formData, dietaryRequirements: e.target.value })}
+                              className="w-full px-4 py-3 rounded-xl bg-[#FFFCF5] border border-[#E9E0D2] text-sm focus:outline-none focus:border-[#183D2B]"
+                            />
+                          </div>
+                        </div>
+
+                        <div>
+                          <label htmlFor="special-notes" className="text-xs uppercase tracking-wider text-[#183D2B] font-semibold block mb-1.5">
+                            Special Requests, Occasions, or Flight Notes
+                          </label>
+                          <textarea
+                            id="special-notes"
+                            rows={3}
+                            placeholder="Share any special occasion, favourite places, or questions for Jibu..."
+                            value={formData.message}
+                            onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+                            className="w-full px-4 py-3 rounded-xl bg-[#FFFCF5] border border-[#E9E0D2] text-sm focus:outline-none focus:border-[#183D2B] resize-none"
+                          />
+                        </div>
+                      </div>
+                    )}
+
+                    {/* STEP 4: YOUR DETAILS */}
+                    {step === 4 && (
+                      <div className="space-y-5">
+                        <div className="p-4 rounded-xl bg-[#FFFCF5] border border-[#E9E0D2] text-xs space-y-1">
+                          <span className="uppercase tracking-wider text-[#8B5E35] font-semibold block">
+                            Your Trip Summary
+                          </span>
+                          <p className="text-[#183D2B]">
+                            {formData.travelRegions.join(", ")} &bull; {formData.duration} &bull;{" "}
+                            {formData.adultCount} Adult(s)
+                            {formData.childrenCount > 0 ? `, ${formData.childrenCount} Child(ren)` : ""}
+                            {formData.travelMonth ? ` • ${formData.travelMonth}` : ""}
+                          </p>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                          <div>
+                            <label htmlFor="guest-name" className="text-xs uppercase tracking-wider text-[#183D2B] font-semibold block mb-1.5">
+                              Full Name *
+                            </label>
+                            <input
+                              id="guest-name"
+                              type="text"
+                              required
+                              placeholder="e.g. Alistair & Fiona Ross"
+                              value={formData.fullName}
+                              onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
+                              className="w-full px-4 py-3 rounded-xl bg-[#FFFCF5] border border-[#E9E0D2] text-sm focus:outline-none focus:border-[#183D2B]"
+                            />
+                          </div>
+
+                          <div>
+                            <label htmlFor="guest-country" className="text-xs uppercase tracking-wider text-[#183D2B] font-semibold block mb-1.5">
+                              Country / City of Residence
+                            </label>
+                            <input
+                              id="guest-country"
+                              type="text"
+                              placeholder="e.g. London, United Kingdom"
+                              value={formData.country}
+                              onChange={(e) => setFormData({ ...formData, country: e.target.value })}
+                              className="w-full px-4 py-3 rounded-xl bg-[#FFFCF5] border border-[#E9E0D2] text-sm focus:outline-none focus:border-[#183D2B]"
+                            />
+                          </div>
+                        </div>
+
+                        <div>
+                          <label htmlFor="guest-email" className="text-xs uppercase tracking-wider text-[#183D2B] font-semibold block mb-1.5">
+                            Email Address *
+                          </label>
+                          <input
+                            id="guest-email"
+                            type="email"
+                            required
+                            placeholder="you@example.com"
+                            value={formData.email}
+                            onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                            className="w-full px-4 py-3 rounded-xl bg-[#FFFCF5] border border-[#E9E0D2] text-sm focus:outline-none focus:border-[#183D2B]"
+                          />
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                          <div>
+                            <label htmlFor="wa-code" className="text-xs uppercase tracking-wider text-[#183D2B] font-semibold block mb-1.5">
+                              Country Code
+                            </label>
+                            <select
+                              id="wa-code"
+                              value={formData.whatsappCountryCode}
+                              onChange={(e) =>
+                                setFormData({ ...formData, whatsappCountryCode: e.target.value })
+                              }
+                              className="w-full px-3 py-3 rounded-xl bg-[#FFFCF5] border border-[#E9E0D2] text-sm focus:outline-none focus:border-[#183D2B]"
+                            >
+                              {COUNTRY_CODES.map((c) => (
+                                <option key={c.code} value={c.code}>
+                                  {c.label}
+                                </option>
+                              ))}
+                              <option value="">Other</option>
+                            </select>
+                          </div>
+
+                          <div className="sm:col-span-2">
+                            <label htmlFor="guest-phone" className="text-xs uppercase tracking-wider text-[#183D2B] font-semibold block mb-1.5">
+                              WhatsApp / Phone Number *
+                            </label>
+                            <input
+                              id="guest-phone"
+                              type="tel"
+                              required
+                              placeholder="7700 900077"
+                              value={formData.phone}
+                              onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                              className="w-full px-4 py-3 rounded-xl bg-[#FFFCF5] border border-[#E9E0D2] text-sm focus:outline-none focus:border-[#183D2B]"
+                            />
+                          </div>
+                        </div>
+
+                        <div>
+                          <span className="text-xs uppercase tracking-wider text-[#183D2B] font-semibold block mb-2">
+                            Preferred Contact Method
+                          </span>
+                          <div className="flex flex-wrap gap-2.5">
+                            {[
+                              { id: "whatsapp", label: "WhatsApp" },
+                              { id: "email", label: "Email" },
+                              { id: "phone", label: "Phone Call" },
+                            ].map((m) => (
+                              <button
+                                key={m.id}
+                                type="button"
+                                onClick={() =>
+                                  setFormData({ ...formData, preferredContactMethod: m.id })
+                                }
+                                className={`px-4 py-2 rounded-full border text-xs uppercase tracking-wider font-semibold cursor-pointer transition-colors ${
+                                  formData.preferredContactMethod === m.id
+                                    ? "bg-[#183D2B] text-white border-[#183D2B]"
+                                    : "bg-[#FFFCF5] text-[#183D2B] border-[#E9E0D2] hover:border-[#8B5E35]"
+                                }`}
+                              >
+                                {m.label}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Navigation / Submit Footer */}
+                    <div className="pt-6 border-t border-[#E9E0D2] flex items-center justify-between gap-4">
+                      {step > 1 ? (
+                        <button
+                          type="button"
+                          onClick={goBack}
+                          className="inline-flex items-center gap-2 px-5 py-3 rounded-full border border-[#E9E0D2] text-[#183D2B] hover:bg-[#E9E0D2]/30 text-xs uppercase tracking-widest font-semibold cursor-pointer transition-colors"
+                        >
+                          <ArrowLeft className="w-3.5 h-3.5" />
+                          <span>Back</span>
+                        </button>
                       ) : (
-                        <>
-                          <span>Send My Journey Request</span>
-                          <Send className="w-4 h-4" />
-                        </>
+                        <span className="text-xs text-[#242424]/55">
+                          No obligation or upfront payment required.
+                        </span>
                       )}
-                    </button>
-                    <p className="text-xs text-center text-[#242424]/60 font-light mt-3">
-                      We respect your privacy. No spam, no outsourced third-party calls.
-                    </p>
-                  </div>
-                </form>
+
+                      {step < 4 ? (
+                        <button
+                          type="button"
+                          onClick={goNext}
+                          className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#183D2B] hover:bg-[#8B5E35] text-white text-xs uppercase tracking-widest font-semibold cursor-pointer transition-colors"
+                        >
+                          <span>Continue</span>
+                          <ArrowRight className="w-3.5 h-3.5" />
+                        </button>
+                      ) : (
+                        <button
+                          type="submit"
+                          disabled={isSubmitting}
+                          className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full bg-[#183D2B] hover:bg-[#8B5E35] text-white text-xs uppercase tracking-widest font-semibold cursor-pointer transition-colors disabled:opacity-50"
+                        >
+                          {isSubmitting ? (
+                            <span>Sending Request...</span>
+                          ) : (
+                            <>
+                              <span>Send Journey Request</span>
+                              <Send className="w-3.5 h-3.5" />
+                            </>
+                          )}
+                        </button>
+                      )}
+                    </div>
+                  </form>
+                </div>
               )}
             </div>
 
-            {/* Sidebar Column: Office & Standards */}
-            <div className="lg:col-span-4 space-y-6">
-              <div className="p-6 sm:p-8 rounded-[2rem] bg-white border border-[#E9E0D2] shadow-sm space-y-5">
-                <span className="text-xs uppercase tracking-widest text-[#8B5E35] font-semibold block">
-                  Kerala Atelier &bull; Contact
+            {/* Sidebar: Direct Contact Details (Secondary, never competing with primary submit) */}
+            <aside className="lg:col-span-4 space-y-6">
+              <div className="p-6 sm:p-7 rounded-2xl bg-white border border-[#E9E0D2] space-y-4">
+                <span className="text-[10px] uppercase tracking-[0.22em] text-[#8B5E35] font-semibold block">
+                  Direct Contact
                 </span>
+                <h2 className="font-serif text-2xl text-[#183D2B] font-light">
+                  Prefer a direct message first?
+                </h2>
+                <p className="text-xs sm:text-sm text-[#242424]/75 font-light leading-relaxed">
+                  Reach Jibu Thomas directly by phone, email, or WhatsApp if you prefer to talk through initial ideas before completing the planner.
+                </p>
 
-                <div className="space-y-4 text-xs text-[#242424]/80">
-                  <div className="flex items-start gap-3">
-                    <MapPin className="w-4 h-4 text-[#8B5E35] shrink-0 mt-0.5" />
-                    <div>
-                      <strong className="text-[#183D2B] block">Registered Office</strong>
-                      <span>Kochi, Kerala &bull; South India</span>
-                    </div>
+                <div className="space-y-3 pt-2 border-t border-[#E9E0D2] text-xs sm:text-sm text-[#242424]/80">
+                  <div className="flex items-center gap-3">
+                    <Phone className="w-4 h-4 text-[#8B5E35] shrink-0" />
+                    <a
+                      href={`tel:${contact.phoneNumber.replace(/[^0-9+]/g, "")}`}
+                      onClick={() => trackPhoneCallClick(contact.phoneNumber, "planner_sidebar")}
+                      className="hover:text-[#183D2B] font-medium"
+                    >
+                      {contact.displayPhone || contact.phoneNumber}
+                    </a>
                   </div>
+                  <div className="flex items-center gap-3">
+                    <Mail className="w-4 h-4 text-[#8B5E35] shrink-0" />
+                    <a href={`mailto:${contact.email}`} className="hover:text-[#183D2B] break-all">
+                      {contact.email}
+                    </a>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <MapPin className="w-4 h-4 text-[#8B5E35] shrink-0" />
+                    <span>{contact.address}</span>
+                  </div>
+                  {contact.officeHours && (
+                    <div className="flex items-center gap-3">
+                      <Clock className="w-4 h-4 text-[#8B5E35] shrink-0" />
+                      <span>{contact.officeHours}</span>
+                    </div>
+                  )}
+                </div>
 
-                  <div className="flex items-start gap-3">
-                    <Phone className="w-4 h-4 text-[#8B5E35] shrink-0 mt-0.5" />
-                    <div>
-                      <strong className="text-[#183D2B] block">Direct Line</strong>
-                      <a href="tel:+919847030110" className="hover:text-[#183D2B]">
-                        +91 98470 30110
-                      </a>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-3">
-                    <Mail className="w-4 h-4 text-[#8B5E35] shrink-0 mt-0.5" />
-                    <div>
-                      <strong className="text-[#183D2B] block">Direct Email</strong>
-                      <a href="mailto:contact@journeysbyjibuthomas.com" className="hover:text-[#183D2B]">
-                        contact@journeysbyjibuthomas.com
-                      </a>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-3">
-                    <Clock className="w-4 h-4 text-[#8B5E35] shrink-0 mt-0.5" />
-                    <div>
-                      <strong className="text-[#183D2B] block">Concierge Hours</strong>
-                      <span>Mon – Sat &bull; 09:00 – 19:00 IST</span>
-                      <p className="text-[11px] text-[#242424]/60 mt-0.5">
-                        (Active guest on-ground emergency line: 24/7)
-                      </p>
-                    </div>
-                  </div>
+                <div className="pt-2">
+                  <a
+                    href={whatsAppHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => trackWhatsAppClick("planner_sidebar", "Plan Your Journey")}
+                    className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full border border-[#183D2B]/25 hover:bg-[#183D2B] hover:text-white text-[#183D2B] text-xs uppercase tracking-widest font-semibold transition-colors"
+                  >
+                    <WhatsAppIcon className="w-4 h-4 fill-[#25D366]" />
+                    <span>Chat on WhatsApp</span>
+                  </a>
                 </div>
               </div>
-
-              {/* Four Guarantees */}
-              <div className="p-6 sm:p-8 rounded-[2rem] bg-[#183D2B] text-white shadow-md space-y-4">
-                <span className="text-xs uppercase tracking-widest text-[#E9E0D2] font-semibold block">
-                  The Boutique Commitment
-                </span>
-                <div className="space-y-3 text-xs text-[#FFFCF5]/85 font-light">
-                  <div className="flex items-center gap-2">
-                    <Check className="w-3.5 h-3.5 text-[#E9E0D2]" />
-                    <span>Direct personal accountability with Jibu</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Check className="w-3.5 h-3.5 text-[#E9E0D2]" />
-                    <span>100% private, sanitized air-conditioned fleet</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Check className="w-3.5 h-3.5 text-[#E9E0D2]" />
-                    <span>Zero tourist commission shopping stops</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Check className="w-3.5 h-3.5 text-[#E9E0D2]" />
-                    <span>Real-time on-ground WhatsApp support</span>
-                  </div>
-                </div>
-              </div>
-            </div>
+            </aside>
           </div>
         </section>
       </main>
@@ -568,4 +920,3 @@ export default function ContactClient() {
     </div>
   );
 }
-

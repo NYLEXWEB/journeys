@@ -2,74 +2,89 @@
 
 @layer base {
   :root {
-    --font-apple-stack: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "SF Pro", "Google Sans", var(--font-sans), "Inter", "Helvetica Neue", -apple-system, system-ui, sans-serif;
-    --apple-google-font: var(--font-plus-jakarta), -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "SF Pro", "Google Sans", var(--font-sans), "Inter", "Helvetica Neue", Arial, sans-serif;
+    --font-apple-stack: var(--font-plus-jakarta), -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Google Sans", var(--font-sans), "Inter", "Helvetica Neue", system-ui, sans-serif;
+    --apple-google-font: var(--font-plus-jakarta), -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Google Sans", var(--font-sans), "Inter", "Helvetica Neue", Arial, sans-serif;
+    --jbjt-ivory: #FFFCF5;
+    --jbjt-sand: #E9E0D2;
+    --jbjt-forest: #183D2B;
+    --jbjt-earth: #8B5E35;
+    --jbjt-ink: #242424;
   }
 
   html,
   body {
-    background-color: #fffcf5;
+    background-color: #FFFCF5;
     color: #242424;
     overflow-x: hidden;
     overflow-x: clip;
     width: 100%;
     max-width: 100vw;
     -webkit-tap-highlight-color: transparent;
-    font-family: var(--font-apple-stack);
     font-family: var(--apple-google-font);
     font-weight: 300;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
-    letter-spacing: -0.015em;
-    letter-spacing: -0.018em;
+    letter-spacing: -0.014em;
   }
 
-  /* Apple & Google sleek minimalist titles - ultra-slim, refined, modern */
   h1,
   h2,
   h3,
   h4,
   h5,
   h6 {
-    font-family: var(--font-apple-stack);
-    letter-spacing: -0.03em;
     font-family: var(--apple-google-font);
-    letter-spacing: -0.028em;
+    letter-spacing: -0.024em;
     font-weight: 300;
+  }
+
+  /* Accessible visible keyboard focus indicator */
+  :focus-visible {
+    outline: 2px solid #8B5E35;
+    outline-offset: 2px;
   }
 }
 
-/* Custom font utilities mapping to Apple & Google slim aesthetic */
+/* Editorial serif voice using Newsreader alongside clean sans body copy */
 .font-serif {
-  font-family: var(--font-serif), "Cormorant Garamond", "Playfair Display", "Georgia", "Baskerville", serif !important;
-  font-weight: 400;
-  letter-spacing: -0.01em;
+  font-family: var(--font-serif), "Newsreader", "Georgia", serif !important;
+  letter-spacing: -0.014em;
 }
 
 .font-sans,
 .font-display {
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Google Sans", var(--font-sans), "Inter", "Helvetica Neue", system-ui, sans-serif !important;
+  font-family: var(--apple-google-font) !important;
 }
 
-/* Force all font utilities across the entire app to the Apple & Google sleek modern minimalist font style */
-.font-serif,
-.font-display,
-.font-sans {
-  font-family: var(--apple-google-font) !important;
-  letter-spacing: -0.022em;
+/* Harmonized dual-voice section & page heading pairing */
+.editorial-heading {
+  font-family: var(--apple-google-font);
+  font-weight: 400;
+  letter-spacing: -0.026em;
+  line-height: 1.13;
+  color: #183D2B;
+}
+
+.editorial-accent {
+  font-family: var(--font-serif), "Newsreader", "Georgia", serif !important;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.06em;
+  letter-spacing: -0.012em;
+  color: #8B5E35;
 }
 
 .font-light {
-  font-weight: 300 !important;
+  font-weight: 300;
 }
 
 .font-extralight,
 .font-thin {
-  font-weight: 200 !important;
+  font-weight: 200;
 }
 
-/* Lenis 100% Ultra-Smooth Momentum Scrolling Engine */
+/* Lenis smooth momentum scrolling support */
 html.lenis,
 html.lenis body {
   height: auto;
@@ -96,7 +111,7 @@ html {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Hide scrollbar for clean horizontal tab lists and modal inner scroll */
+/* Hide scrollbar for horizontal tab lists */
 .no-scrollbar::-webkit-scrollbar {
   display: none !important;
 }
@@ -106,114 +121,16 @@ html {
   scrollbar-width: none !important;
 }
 
-/* Modal Open state - freeze background completely */
+/* Modal open state */
 body.modal-open,
 html.modal-open {
   overflow: hidden !important;
   touch-action: none;
 }
 
-/* Editorial line-clamp and image hover treatments */
+/* Editorial proportions */
 .aspect-editorial {
   aspect-ratio: 4 / 5;
-}
-
-/* Infinite Horizontal Marquee Animations (GPU Compositor Accelerated) */
-@keyframes marquee-horizontal-left {
-  0% {
-    transform: translate3d(0, 0, 0);
-  }
-
-  100% {
-    transform: translate3d(-50%, 0, 0);
-  }
-}
-
-@keyframes marquee-horizontal-right {
-  0% {
-    transform: translate3d(-50%, 0, 0);
-  }
-
-  100% {
-    transform: translate3d(0, 0, 0);
-  }
-}
-
-/* Ambient Living Motion & Breathing Animations (No Heavy Shadows, Subtle & Luxury) */
-@keyframes ken-burns-slow {
-  0% {
-    transform: scale(1) translate3d(0, 0, 0);
-  }
-
-  50% {
-    transform: scale(1.04) translate3d(-0.4%, -0.4%, 0);
-  }
-
-  100% {
-    transform: scale(1) translate3d(0, 0, 0);
-  }
-}
-
-@keyframes float-gentle {
-
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-
-  50% {
-    transform: translateY(-4px);
-  }
-}
-
-@keyframes pulse-subtle {
-
-  0%,
-  100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-
-  50% {
-    opacity: 0.85;
-    transform: scale(1.03);
-  }
-}
-
-.animate-ken-burns {
-  animation: ken-burns-slow 16s ease-in-out infinite alternate;
-  will-change: transform;
-}
-
-.animate-float-slow {
-  animation: float-gentle 5s ease-in-out infinite;
-  will-change: transform;
-}
-
-.animate-pulse-subtle {
-  animation: pulse-subtle 3.5s ease-in-out infinite;
-}
-
-.animate-marquee-left {
-  display: flex;
-  width: max-content;
-  animation: marquee-horizontal-left 46s linear infinite;
-  will-change: transform;
-}
-
-.animate-marquee-left:hover {
-  animation-play-state: paused;
-}
-
-.animate-marquee-right {
-  display: flex;
-  width: max-content;
-  animation: marquee-horizontal-right 46s linear infinite;
-  will-change: transform;
-}
-
-.animate-marquee-right:hover {
-  animation-play-state: paused;
 }
 
 .aspect-landscape {
@@ -224,6 +141,89 @@ html.modal-open {
   aspect-ratio: 21 / 9;
 }
 
+/* GPU-accelerated infinite marquee animations */
+@keyframes marquee-horizontal-left {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes marquee-horizontal-right {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-marquee-left {
+  display: flex;
+  width: max-content;
+  animation: marquee-horizontal-left 52s linear infinite;
+  will-change: transform;
+}
+
+.animate-marquee-left:hover {
+  animation-play-state: paused;
+}
+
+.animate-marquee-right {
+  display: flex;
+  width: max-content;
+  animation: marquee-horizontal-right 56s linear infinite;
+  will-change: transform;
+}
+
+.animate-marquee-right:hover {
+  animation-play-state: paused;
+}
+
+/* Subtle ambient ken burns */
+@keyframes ken-burns-slow {
+  0% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.04) translate3d(-0.4%, -0.4%, 0);
+  }
+  100% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+}
+
+.animate-ken-burns {
+  animation: ken-burns-slow 16s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+/* Preloader shimmer */
+@keyframes shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(200%);
+  }
+}
+
+.preloader-bg-responsive {
+  background-image: url('/images/loading-screen-bg.webp');
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-position: center 55%;
+}
+
+@media (max-width: 768px) {
+  .preloader-bg-responsive {
+    background-position: center center;
+  }
+}
+
+/* Fine scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
 }
@@ -241,39 +241,17 @@ html.modal-open {
   background: #8B5E35;
 }
 
-/* Subtle image zoom transition */
-.image-zoom-container {
-  overflow: hidden;
-}
-
-.image-zoom-container img {
-  transition: transform 1.2s cubic-bezier(0.25, 1, 0.5, 1);
-}
-
-.image-zoom-container:hover img {
-  transform: scale(1.05);
-}
-
-/* Real-Time Preloader Animations & Responsive Background */
-@keyframes shimmer {
-  0% {
-    transform: translateX(-100%);
+/* Respect reduced motion globally */
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee-left,
+  .animate-marquee-right,
+  .animate-ken-burns {
+    animation: none !important;
   }
-
-  100% {
-    transform: translateX(200%);
-  }
-}
-
-.preloader-bg-responsive {
-  background-image: url('/images/loading-screen-bg.webp');
-  background-size: cover;
-  background-repeat: no-repeat;
-  background-position: center 55%;
-}
-
-@media (max-width: 768px) {
-  .preloader-bg-responsive {
-    background-position: center center;
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
   }
 }

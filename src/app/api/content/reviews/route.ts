@@ -13,7 +13,7 @@ export async function GET() {
     }
     const reviews = await ReviewModel.find().sort({ order: 1 }).lean();
     return NextResponse.json({
-      reviews: reviews.length ? reviews : INITIAL_REVIEWS,
+      reviews,
       isLiveDb: true,
     });
   } catch (err: any) {
@@ -43,6 +43,10 @@ export async function POST(req: NextRequest) {
       text,
       isLocalGuide,
       guideStats,
+      isVerifiedGenuine,
+      sourceLabel,
+      sourceUrl,
+      status,
       ownerResponseDate,
       ownerResponseText,
     } = body;
@@ -68,8 +72,12 @@ export async function POST(req: NextRequest) {
       guideStats: guideStats || (isLocalGuide ? "Local Guide" : ""),
       rating: Number(rating) || 5,
       relativeTime: relativeTime || "Recently",
-      tripType: tripType || "Bespoke Kerala Journey",
+      tripType: tripType || "Tailor-Made Kerala Journey",
       text: text.trim(),
+      isVerifiedGenuine: isVerifiedGenuine !== undefined ? Boolean(isVerifiedGenuine) : true,
+      sourceLabel: sourceLabel ? String(sourceLabel).trim() : "",
+      sourceUrl: sourceUrl ? String(sourceUrl).trim() : "",
+      status: status === "draft" ? "draft" : "published",
       ownerResponse: {
         date: ownerResponseDate || "",
         text: ownerResponseText || "",

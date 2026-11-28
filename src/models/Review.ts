@@ -12,10 +12,14 @@ export interface IReview extends Document {
   relativeTime: string;
   tripType?: string;
   text: string;
+  isVerifiedGenuine?: boolean;
+  sourceLabel?: string;
+  sourceUrl?: string;
   ownerResponse?: {
     date: string;
     text: string;
   };
+  status: "published" | "draft";
   order: number;
 }
 
@@ -32,9 +36,18 @@ const ReviewSchema = new Schema<IReview>(
     relativeTime: { type: String, required: true },
     tripType: { type: String, default: "" },
     text: { type: String, required: true },
+    isVerifiedGenuine: { type: Boolean, default: false },
+    sourceLabel: { type: String, default: "" },
+    sourceUrl: { type: String, default: "" },
     ownerResponse: {
       date: { type: String, default: "" },
       text: { type: String, default: "" },
+    },
+    status: {
+      type: String,
+      enum: ["published", "draft"],
+      default: "published",
+      index: true,
     },
     order: { type: Number, default: 0 },
   },
@@ -43,4 +56,3 @@ const ReviewSchema = new Schema<IReview>(
 
 export const ReviewModel: Model<IReview> =
   mongoose.models.Review || mongoose.model<IReview>("Review", ReviewSchema);
-

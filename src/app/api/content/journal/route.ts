@@ -37,12 +37,19 @@ export async function POST(req: NextRequest) {
       subtitle,
       category,
       categoryKey,
+      author,
+      publishedDate,
+      updatedDate,
       readTime,
       date,
       image,
       summary,
       fullContent,
       takeaways,
+      relatedDestinations,
+      relatedJourneys,
+      faqs,
+      status,
       order,
     } = body;
 
@@ -61,17 +68,24 @@ export async function POST(req: NextRequest) {
 
     const newArticle = await JournalModel.create({
       id: slugId,
-      issueNumber: body.issueNumber || "Dispatches",
+      issueNumber: body.issueNumber || "Travel Story",
       category: category || "Travel Guide",
-      categoryKey: categoryKey || "general",
+      categoryKey: categoryKey || "guides",
       title: title.trim(),
       subtitle: subtitle || "",
+      author: author ? String(author).trim() : "",
+      publishedDate: publishedDate ? String(publishedDate).trim() : "",
+      updatedDate: updatedDate ? String(updatedDate).trim() : "",
       readTime: readTime || "5 min read",
-      date: date || "Recently Published",
+      date: date || "Travel Guide",
       image: image || "/images/generated/tea-plantation-approach.webp",
       summary: summary.trim(),
       fullContent: Array.isArray(fullContent) ? fullContent : [summary],
       takeaways: Array.isArray(takeaways) ? takeaways : [],
+      relatedDestinations: Array.isArray(relatedDestinations) ? relatedDestinations : [],
+      relatedJourneys: Array.isArray(relatedJourneys) ? relatedJourneys : [],
+      faqs: Array.isArray(faqs) ? faqs : [],
+      status: status === "draft" ? "draft" : "published",
       order: Number(order) || 0,
     });
 
@@ -82,4 +96,3 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Failed to create article." }, { status: 500 });
   }
 }
-

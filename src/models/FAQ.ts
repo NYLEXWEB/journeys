@@ -5,6 +5,7 @@ export interface IFAQ extends Document {
   question: string;
   answer: string;
   category?: string;
+  status: "published" | "draft";
   order: number;
 }
 
@@ -14,6 +15,12 @@ const FAQSchema = new Schema<IFAQ>(
     question: { type: String, required: true, trim: true },
     answer: { type: String, required: true, trim: true },
     category: { type: String, default: "General" },
+    status: {
+      type: String,
+      enum: ["published", "draft"],
+      default: "published",
+      index: true,
+    },
     order: { type: Number, default: 0 },
   },
   { timestamps: true }

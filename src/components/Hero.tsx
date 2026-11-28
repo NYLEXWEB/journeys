@@ -255,24 +255,24 @@ export default function Hero() {
               </AnimatePresence>
             </div>
 
-            {/* Required Primary Headline with smooth masked line reveal */}
+            {/* Required Primary Headline with smooth baseline unfold */}
             <h1 className="text-3xl min-[400px]:text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-serif font-light text-[#FFFCF5] tracking-[-0.02em] leading-[1.1] drop-shadow-[0_4px_24px_rgba(0,0,0,0.65)] max-w-4xl">
               <span className="block overflow-hidden">
                 <motion.span
-                  initial={shouldReduceMotion ? false : { y: "35%", opacity: 0 }}
-                  animate={{ y: "0%", opacity: 1 }}
-                  transition={{ duration: 0.75, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-                  className="block"
+                  initial={shouldReduceMotion ? false : { y: "75%", opacity: 0.01, skewY: 2 }}
+                  animate={{ y: "0%", opacity: 1, skewY: 0 }}
+                  transition={{ duration: 0.85, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
+                  className="block origin-bottom-left"
                 >
                   Kerala &amp; South India,
                 </motion.span>
               </span>
               <span className="block overflow-hidden">
                 <motion.span
-                  initial={shouldReduceMotion ? false : { y: "35%", opacity: 0 }}
-                  animate={{ y: "0%", opacity: 1 }}
-                  transition={{ duration: 0.85, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                  className="block italic font-normal text-[#E9E0D2]"
+                  initial={shouldReduceMotion ? false : { y: "75%", opacity: 0.01, skewY: 2 }}
+                  animate={{ y: "0%", opacity: 1, skewY: 0 }}
+                  transition={{ duration: 0.92, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                  className="block italic font-normal text-[#E9E0D2] origin-bottom-left"
                 >
                   thoughtfully planned around you.
                 </motion.span>
@@ -281,24 +281,24 @@ export default function Hero() {
 
             {/* Required Supporting Copy */}
             <motion.p
-              initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
+              initial={shouldReduceMotion ? false : { opacity: 0.01, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.32, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.72, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
               className="text-sm sm:text-base md:text-lg text-white/90 font-light leading-relaxed max-w-2xl drop-shadow-[0_2px_12px_rgba(0,0,0,0.75)]"
             >
               Private, personalised journeys. Handpicked stays. Authentic local experiences. Personally curated by Jibu Thomas.
             </motion.p>
 
-            {/* Clear CTA Hierarchy with tactile hover choreography */}
+            {/* Clear CTA Hierarchy with bottom-up kinetic wipe */}
             <motion.div
               initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.42, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.72, delay: 0.44, ease: [0.22, 1, 0.36, 1] }}
               className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3.5 sm:gap-4 w-full sm:w-auto"
             >
               <Link
                 href="/plan-your-journey"
-                className="group w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-[#FFFCF5] hover:bg-[#8B5E35] text-[#183D2B] hover:text-[#FFFCF5] text-xs uppercase tracking-[0.18em] font-semibold transition-all duration-300 shadow-lg hover:shadow-xl hover:-translate-y-0.5 active:translate-y-0"
+                className="btn-kinetic group w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-[#FFFCF5] text-[#183D2B] hover:text-[#FFFCF5] text-xs uppercase tracking-[0.18em] font-semibold shadow-lg"
               >
                 <span>Plan Your Journey</span>
                 <ArrowUpRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -306,7 +306,8 @@ export default function Hero() {
 
               <Link
                 href="#destinations"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-black/30 hover:bg-white/15 text-[#FFFCF5] border border-white/40 hover:border-white/75 text-xs uppercase tracking-[0.18em] font-medium transition-all duration-300 hover:-translate-y-0.5"
+                style={{ ["--btn-hover-bg" as any]: "rgba(255,252,245,0.16)" }}
+                className="btn-kinetic w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-black/30 text-[#FFFCF5] border border-white/40 hover:border-white/75 text-xs uppercase tracking-[0.18em] font-medium"
               >
                 <span>Discover Kerala</span>
               </Link>

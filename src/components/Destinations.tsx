@@ -117,7 +117,7 @@ export default function Destinations() {
         isGrid
           ? "w-full h-[360px] sm:h-[400px]"
           : "w-[270px] sm:w-[330px] md:w-[370px] h-[330px] sm:h-[380px] shrink-0 mx-2 sm:mx-2.5"
-      } rounded-xl overflow-hidden cursor-pointer bg-[#183D2B] select-none block transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 hover:shadow-[0_20px_45px_rgba(24,61,43,0.18)]`}
+      } rounded-xl overflow-hidden cursor-pointer bg-[#183D2B] select-none block`}
     >
       <Image
         src={dest.image}
@@ -128,12 +128,15 @@ export default function Destinations() {
             ? "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
             : "(max-width: 640px) 270px, (max-width: 1024px) 330px, 370px"
         }
-        className="object-cover media-hover-zoom"
+        className="object-cover media-film-hover"
       />
 
-      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent transition-opacity duration-500 group-hover:from-black/85" />
+      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent transition-opacity duration-500 group-hover:from-black/90" />
 
-      <div className="absolute inset-x-0 bottom-0 z-10 p-5 sm:p-6 flex flex-col justify-end space-y-1.5 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1">
+      {/* Architectural inner inset hairline border that draws softly on hover */}
+      <div className="pointer-events-none absolute inset-3 rounded-lg border border-white/0 scale-[1.02] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:border-white/35 group-hover:scale-100 z-10" />
+
+      <div className="absolute inset-x-0 bottom-0 z-10 p-5 sm:p-6 flex flex-col justify-end space-y-1.5">
         <span className="text-[10px] uppercase tracking-[0.2em] text-[#E9E0D2]/90 font-medium">
           {dest.state} &middot; {dest.region}
         </span>
@@ -142,10 +145,19 @@ export default function Destinations() {
           {dest.name}
         </h3>
 
-        <div className="pt-0.5">
-          <span className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.18em] font-medium text-[#E9E0D2] group-hover:text-white transition-colors">
+        {/* Poetic teaser smoothly unfolds only on hover */}
+        {dest.shortVibe && (
+          <div className="grid grid-rows-[0fr] group-hover:grid-rows-[1fr] transition-[grid-template-rows] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]">
+            <p className="overflow-hidden text-xs text-white/80 font-light leading-relaxed opacity-0 group-hover:opacity-100 transition-opacity duration-500 line-clamp-2 pt-0.5">
+              {dest.shortVibe}
+            </p>
+          </div>
+        )}
+
+        <div className="pt-1">
+          <span className="editorial-link text-[11px] uppercase tracking-[0.18em] font-medium text-[#E9E0D2] group-hover:text-white transition-colors">
             <span>View Destination</span>
-            <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1" />
+            <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
           </span>
         </div>
       </div>
@@ -289,7 +301,7 @@ export default function Destinations() {
         <Link
           prefetch={true}
           href="/destinations"
-          className="group w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-full bg-[#183D2B] hover:bg-[#8B5E35] text-[#FFFCF5] text-xs uppercase tracking-widest font-semibold transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg"
+          className="btn-kinetic group w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-full bg-[#183D2B] text-[#FFFCF5] text-xs uppercase tracking-widest font-semibold"
         >
           <span>View All Destinations</span>
           <ArrowUpRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />

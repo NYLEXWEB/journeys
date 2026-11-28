@@ -8,7 +8,7 @@ import {
   ArrowUpRight,
 } from "lucide-react";
 import { useWebsiteContent } from "@/hooks/useWebsiteContent";
-import { HeadingReveal, TextReveal, PhotoReveal } from "./motion/EditorialReveal";
+import { HeadingReveal, TextReveal, PhotoReveal, ParallaxPhoto } from "./motion/EditorialReveal";
 
 export default function AboutUs() {
   const content = useWebsiteContent();
@@ -112,13 +112,15 @@ export default function AboutUs() {
             >
               <div className="lg:col-span-5 group">
                 <PhotoReveal className="relative h-72 sm:h-96 rounded-xl overflow-hidden bg-[#E9E0D2]/40">
-                  <Image
-                    src={about.storyImage || "/images/generated/tea-plantation-approach.webp"}
-                    alt="Munnar tea highlands and hill bungalow landscape"
-                    fill
-                    sizes="(max-width: 1024px) 100vw, 45vw"
-                    className="object-cover media-hover-zoom"
-                  />
+                  <ParallaxPhoto className="w-full h-full relative">
+                    <Image
+                      src={about.storyImage || "/images/generated/tea-plantation-approach.webp"}
+                      alt="Munnar tea highlands and hill bungalow landscape"
+                      fill
+                      sizes="(max-width: 1024px) 100vw, 45vw"
+                      className="object-cover media-film-hover"
+                    />
+                  </ParallaxPhoto>
                 </PhotoReveal>
                 <div className="mt-3 flex items-center justify-between text-xs text-[#242424]/70">
                   <span className="uppercase tracking-[0.2em] text-[10px] text-[#8B5E35] font-medium">
@@ -146,10 +148,10 @@ export default function AboutUs() {
                   <Link
                     prefetch={true}
                     href="/about#story"
-                    className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#183D2B] hover:bg-[#8B5E35] text-[#FFFCF5] text-xs uppercase tracking-widest font-semibold transition-colors cursor-pointer"
+                    className="btn-kinetic group inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#183D2B] text-[#FFFCF5] text-xs uppercase tracking-widest font-semibold cursor-pointer"
                   >
                     <span>Read Our Full Story</span>
-                    <ArrowUpRight className="w-3.5 h-3.5" />
+                    <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                   </Link>
                   <Link
                     href="/plan-your-journey"
@@ -174,13 +176,15 @@ export default function AboutUs() {
             >
               <div className="lg:col-span-5 group">
                 <PhotoReveal className="relative h-80 sm:h-[420px] rounded-xl overflow-hidden bg-[#E9E0D2]/40">
-                  <Image
-                    src={about.jibuImage || "/images/generated/fort-kochi-heritage.webp"}
-                    alt="Jibu Thomas - Founder of Journeys by Jibu Thomas"
-                    fill
-                    sizes="(max-width: 1024px) 100vw, 40vw"
-                    className="object-cover object-top media-hover-zoom"
-                  />
+                  <ParallaxPhoto className="w-full h-full relative">
+                    <Image
+                      src={about.jibuImage || "/images/generated/fort-kochi-heritage.webp"}
+                      alt="Jibu Thomas - Founder of Journeys by Jibu Thomas"
+                      fill
+                      sizes="(max-width: 1024px) 100vw, 40vw"
+                      className="object-cover object-top media-film-hover"
+                    />
+                  </ParallaxPhoto>
                 </PhotoReveal>
                 <div className="mt-3 flex items-center justify-between text-xs">
                   <span className="text-[10px] uppercase tracking-[0.2em] text-[#8B5E35] font-medium">

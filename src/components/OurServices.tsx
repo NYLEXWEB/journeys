@@ -7,7 +7,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import { useWebsiteContent } from "@/hooks/useWebsiteContent";
 import { buildWhatsAppUrl, isPubliclyPublished, resolveContactInfo } from "@/lib/businessConfig";
-import { HeadingReveal, TextReveal, StaggerItem } from "./motion/EditorialReveal";
+import { HeadingReveal, TextReveal, StaggerItem, InteractiveFrame } from "./motion/EditorialReveal";
 import { WhatsAppIcon } from "./WhatsAppIcon";
 
 export interface ServiceItem {
@@ -226,20 +226,23 @@ export default function OurServices() {
                   transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
                   className="grid grid-cols-1 md:grid-cols-12 gap-7 items-stretch"
                 >
-                  <motion.div
-                    initial={{ scale: 1.05, opacity: 0.85 }}
-                    animate={{ scale: 1, opacity: 1 }}
-                    transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
-                    className="md:col-span-6 group relative h-64 sm:h-80 md:h-auto min-h-[300px] rounded-xl overflow-hidden bg-[#E9E0D2]/40"
-                  >
-                    <Image
-                      src={currentService.image || "/images/services/private-chauffeur.webp"}
-                      alt={currentService.title}
-                      fill
-                      sizes="(max-width: 768px) 100vw, 40vw"
-                      className="object-cover media-hover-zoom"
-                    />
-                  </motion.div>
+                  <InteractiveFrame enableTilt={false} className="md:col-span-6 group rounded-xl">
+                    <motion.div
+                      initial={{ scale: 1.07, clipPath: "inset(8% 0% 0% 0%)" }}
+                      animate={{ scale: 1, clipPath: "inset(0% 0% 0% 0%)" }}
+                      transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
+                      className="relative h-64 sm:h-80 md:h-full min-h-[300px] rounded-xl overflow-hidden bg-[#E9E0D2]/40"
+                    >
+                      <Image
+                        src={currentService.image || "/images/services/private-chauffeur.webp"}
+                        alt={currentService.title}
+                        fill
+                        sizes="(max-width: 768px) 100vw, 40vw"
+                        className="object-cover media-film-hover"
+                      />
+                      <div className="spotlight-sheen absolute inset-0 z-10" />
+                    </motion.div>
+                  </InteractiveFrame>
 
                   <div className="md:col-span-6 flex flex-col justify-between space-y-5 py-1">
                     <div className="space-y-4">
@@ -254,10 +257,20 @@ export default function OurServices() {
                       </p>
                       <ul className="space-y-2.5 pt-3 border-t border-[#E9E0D2]">
                         {currentService.points.map((pt, pIdx) => (
-                          <li key={pIdx} className="flex items-start gap-2.5 text-xs sm:text-sm text-[#242424]/80 font-light leading-relaxed">
+                          <motion.li
+                            key={pIdx}
+                            initial={{ opacity: 0, x: -8 }}
+                            animate={{ opacity: 1, x: 0 }}
+                            transition={{
+                              duration: 0.45,
+                              delay: 0.08 + pIdx * 0.06,
+                              ease: [0.22, 1, 0.36, 1],
+                            }}
+                            className="flex items-start gap-2.5 text-xs sm:text-sm text-[#242424]/80 font-light leading-relaxed"
+                          >
                             <span className="text-[#8B5E35] shrink-0 select-none">&mdash;</span>
                             <span>{pt}</span>
-                          </li>
+                          </motion.li>
                         ))}
                       </ul>
                     </div>
@@ -265,7 +278,7 @@ export default function OurServices() {
                     <div className="pt-4 border-t border-[#E9E0D2] flex flex-wrap items-center gap-3">
                       <Link
                         href="/plan-your-journey"
-                        className="group inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#183D2B] hover:bg-[#8B5E35] text-[#FFFCF5] text-xs uppercase tracking-[0.18em] font-semibold transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md"
+                        className="btn-kinetic group inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#183D2B] text-[#FFFCF5] text-xs uppercase tracking-[0.18em] font-semibold"
                       >
                         <span>Plan Around This</span>
                         <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />

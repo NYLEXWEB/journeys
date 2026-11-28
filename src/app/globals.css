@@ -104,13 +104,110 @@
   transform-origin: left center;
 }
 
-/* Premium slow-easing media zoom */
-.media-hover-zoom {
-  transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), filter 0.6s ease;
+/* Kinetic wipe button with bottom-up organic fill & vertical label slot */
+.btn-kinetic {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), color 0.35s ease, border-color 0.35s ease;
 }
 
-.group:hover .media-hover-zoom {
-  transform: scale(1.06);
+.btn-kinetic::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-color: var(--btn-hover-bg, #8B5E35);
+  transform: translateY(102%);
+  border-radius: inherit;
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: -1;
+}
+
+.btn-kinetic:hover::before {
+  transform: translateY(0%);
+}
+
+.btn-kinetic:active {
+  transform: scale(0.985);
+}
+
+/* Pointer-tracking golden-hour spotlight & micro 3D tilt (zero-rerender CSS vars) */
+.spotlight-card {
+  --mx: 50%;
+  --my: 50%;
+  --rx: 0deg;
+  --ry: 0deg;
+  position: relative;
+}
+
+.tilt-surface {
+  transform: perspective(1100px) rotateX(var(--rx)) rotateY(var(--ry));
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.spotlight-sheen {
+  background: radial-gradient(
+    420px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 252, 245, 0.16),
+    transparent 65%
+  );
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+}
+
+.group:hover .spotlight-sheen,
+.spotlight-card:hover .spotlight-sheen {
+  opacity: 1;
+}
+
+/* Gallery sibling focus isolation (dim & settle adjacent cards on hover) */
+@media (hover: hover) {
+  .editorial-focus-group:hover .editorial-focus-card:not(:hover) {
+    opacity: 0.68;
+    filter: saturate(0.75);
+    transform: scale(0.982);
+  }
+}
+
+.editorial-focus-card {
+  transition: opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Center-outward hairline rule hover */
+.center-rule-hover {
+  position: relative;
+}
+
+.center-rule-hover::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 0;
+  right: 0;
+  height: 1.5px;
+  background-color: #8B5E35;
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.center-rule-hover:hover::before {
+  transform: scaleX(1);
+}
+
+/* Warm sunlight film-grade transition on photography hover */
+.media-film-hover {
+  filter: saturate(0.92) contrast(0.98);
+  transition: transform 0.95s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.group:hover .media-film-hover {
+  transform: scale(1.045);
+  filter: saturate(1.06) contrast(1.02);
 }
 
 .font-light {

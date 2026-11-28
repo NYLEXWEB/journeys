@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 import { useWebsiteContent } from "@/hooks/useWebsiteContent";
 import { isPubliclyPublished } from "@/lib/businessConfig";
-import { HeadingReveal, TextReveal, StaggerItem } from "./motion/EditorialReveal";
+import { HeadingReveal, TextReveal, StaggerItem, InteractiveFrame } from "./motion/EditorialReveal";
 
 export interface ExperienceItem {
   id: string;
@@ -213,49 +213,57 @@ export default function CuratedExperiences() {
 
             return (
               <StaggerItem key={exp.id} index={idx} className={colSpanClass}>
-                <Link
-                  href={`/experiences/${exp.id}`}
-                  className={`group relative ${
-                    isFeaturedWide ? "h-[340px] sm:h-[390px] lg:h-[430px]" : "h-[330px] sm:h-[370px] lg:h-[400px]"
-                  } rounded-xl overflow-hidden cursor-pointer select-none bg-[#183D2B] block transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 hover:shadow-[0_22px_50px_rgba(24,61,43,0.18)]`}
-                >
-                  <Image
-                    src={exp.image}
-                    alt={`${exp.title} - South India bespoke travel experience`}
-                    fill
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 45vw"
-                    className="object-cover media-hover-zoom"
-                  />
+                <InteractiveFrame className="rounded-xl">
+                  <Link
+                    href={`/experiences/${exp.id}`}
+                    className={`group relative ${
+                      isFeaturedWide ? "h-[340px] sm:h-[390px] lg:h-[430px]" : "h-[330px] sm:h-[370px] lg:h-[400px]"
+                    } rounded-xl overflow-hidden cursor-pointer select-none bg-[#183D2B] block shadow-[0_10px_30px_rgba(24,61,43,0.08)] hover:shadow-[0_24px_55px_rgba(24,61,43,0.22)] transition-shadow duration-500`}
+                  >
+                    <Image
+                      src={exp.image}
+                      alt={`${exp.title} - South India bespoke travel experience`}
+                      fill
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 45vw"
+                      className="object-cover media-film-hover"
+                    />
 
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent transition-opacity duration-500 group-hover:from-black/85" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/82 via-black/20 to-transparent" />
 
-                  <div className="absolute inset-x-0 bottom-0 z-10 p-5 sm:p-7 flex flex-col justify-end space-y-2 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1">
-                    <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.18em] text-[#E9E0D2]/90 font-medium">
-                      <span>{exp.number}</span>
-                      {exp.idealDuration && (
-                        <>
-                          <span className="text-white/40">&mdash;</span>
-                          <span>{exp.idealDuration}</span>
-                        </>
-                      )}
-                      {exp.locations && (
-                        <>
-                          <span className="text-white/40 hidden sm:inline">&middot;</span>
-                          <span className="hidden sm:inline truncate opacity-85">{exp.locations}</span>
-                        </>
-                      )}
+                    {/* Pointer-tracked golden-hour light sheen */}
+                    <div className="spotlight-sheen absolute inset-0 z-10" />
+
+                    {/* Subtle inset architectural border reveal */}
+                    <div className="pointer-events-none absolute inset-3.5 rounded-lg border border-white/0 scale-[1.02] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:border-white/30 group-hover:scale-100 z-10" />
+
+                    <div className="absolute inset-x-0 bottom-0 z-20 p-5 sm:p-7 flex flex-col justify-end space-y-2">
+                      <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.18em] text-[#E9E0D2]/90 font-medium">
+                        <span>{exp.number}</span>
+                        {exp.idealDuration && (
+                          <>
+                            <span className="text-white/40">&mdash;</span>
+                            <span>{exp.idealDuration}</span>
+                          </>
+                        )}
+                        {exp.locations && (
+                          <>
+                            <span className="text-white/40 hidden sm:inline">&middot;</span>
+                            <span className="hidden sm:inline truncate opacity-85">{exp.locations}</span>
+                          </>
+                        )}
+                      </div>
+                      <h3 className="font-serif text-xl sm:text-2xl lg:text-3xl text-white font-normal leading-snug group-hover:text-[#E9E0D2] transition-colors">
+                        {exp.title}
+                      </h3>
+                      <div className="pt-0.5 overflow-hidden">
+                        <span className="editorial-link text-[11px] uppercase tracking-[0.18em] font-medium text-[#E9E0D2] group-hover:text-white transition-colors">
+                          <span>Explore Experience</span>
+                          <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                        </span>
+                      </div>
                     </div>
-                    <h3 className="font-serif text-xl sm:text-2xl lg:text-3xl text-white font-normal leading-snug group-hover:text-[#E9E0D2] transition-colors">
-                      {exp.title}
-                    </h3>
-                    <div className="pt-0.5">
-                      <span className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.18em] font-medium text-[#E9E0D2] group-hover:text-white transition-colors">
-                        <span>Explore Experience</span>
-                        <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1" />
-                      </span>
-                    </div>
-                  </div>
-                </Link>
+                  </Link>
+                </InteractiveFrame>
               </StaggerItem>
             );
           })}

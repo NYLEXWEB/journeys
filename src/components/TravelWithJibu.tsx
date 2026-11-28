@@ -153,26 +153,29 @@ export default function TravelWithJibu() {
           </div>
         </div>
 
-        {/* Tab 1: SIGNATURE JOURNEYS */}
+        {/* Tab 1: SIGNATURE JOURNEYS with Sibling Spotlight Isolation */}
         {activeTab === "signature" && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-5 sm:gap-6">
+          <div className="editorial-focus-group grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-5 sm:gap-6">
             {signatureJourneys.map((j, idx) => (
               <StaggerItem key={j.id} index={idx}>
                 <Link
                   href={`/journeys/${j.id}`}
-                  className="group relative h-[400px] sm:h-[440px] rounded-xl overflow-hidden cursor-pointer bg-[#183D2B] select-none block transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 hover:shadow-[0_22px_50px_rgba(24,61,43,0.18)]"
+                  className="editorial-focus-card group relative h-[400px] sm:h-[440px] rounded-xl overflow-hidden cursor-pointer bg-[#183D2B] select-none block"
                 >
                   <Image
                     src={j.image}
                     alt={`${j.title} (${j.duration}) - Tailored South India route`}
                     fill
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 20vw"
-                    className="object-cover media-hover-zoom"
+                    className="object-cover media-film-hover"
                   />
 
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent transition-opacity duration-500 group-hover:from-black/85" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/82 via-black/20 to-transparent" />
 
-                  <div className="absolute inset-x-0 bottom-0 z-10 p-5 sm:p-6 flex flex-col justify-end space-y-1.5 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1">
+                  {/* Bottom bronze hairline sweep on hover */}
+                  <div className="absolute inset-x-0 bottom-0 h-[3px] bg-[#E9E0D2] scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] z-20" />
+
+                  <div className="absolute inset-x-0 bottom-0 z-10 p-5 sm:p-6 flex flex-col justify-end space-y-1.5">
                     <p className="text-[10px] font-sans text-[#E9E0D2]/90 tracking-[0.16em] uppercase font-medium line-clamp-1">
                       {j.duration} &middot; {j.route}
                     </p>
@@ -181,11 +184,18 @@ export default function TravelWithJibu() {
                       {j.title}
                     </h3>
 
-                    <div className="pt-0.5">
-                      <span className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.16em] font-medium text-[#E9E0D2] group-hover:text-white transition-colors">
-                        <span>Explore Itinerary</span>
-                        <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1" />
-                      </span>
+                    {/* Masked vertical kinetic slot CTA */}
+                    <div className="pt-1 h-5 overflow-hidden relative">
+                      <div className="flex flex-col transition-transform duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1/2">
+                        <span className="h-5 inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.16em] font-medium text-[#E9E0D2]">
+                          <span>Explore Itinerary</span>
+                          <ArrowUpRight className="w-3.5 h-3.5" />
+                        </span>
+                        <span className="h-5 inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.16em] font-medium text-white">
+                          <span>View Full Route</span>
+                          <ArrowUpRight className="w-3.5 h-3.5" />
+                        </span>
+                      </div>
                     </div>
                   </div>
                 </Link>

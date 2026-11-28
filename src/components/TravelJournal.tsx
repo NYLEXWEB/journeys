@@ -6,7 +6,7 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { useWebsiteContent } from "@/hooks/useWebsiteContent";
 import { isPubliclyPublished } from "@/lib/businessConfig";
-import { HeadingReveal, TextReveal, PhotoReveal, StaggerItem } from "./motion/EditorialReveal";
+import { HeadingReveal, TextReveal, PhotoReveal, ParallaxPhoto, InteractiveFrame, StaggerItem } from "./motion/EditorialReveal";
 
 export interface JournalArticle {
   id: string;
@@ -176,20 +176,25 @@ export default function TravelJournal() {
 
         {/* Quiet Editorial Split Layout (No boxed cards, no floating image badges) */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-          {/* Featured Lead Story */}
+          {/* Featured Lead Story with Analog Exposure + Counter-Parallax + Pointer Light */}
           <Link
             href={`/blog/${leadArticle.id}`}
             className="lg:col-span-7 group block cursor-pointer"
           >
-            <PhotoReveal className="relative aspect-[16/10] w-full rounded-xl overflow-hidden bg-[#E9E0D2]/40">
-              <Image
-                src={leadArticle.image}
-                alt={`${leadArticle.title} - Kerala travel story`}
-                fill
-                sizes="(max-width: 1024px) 100vw, 58vw"
-                className="object-cover media-hover-zoom"
-              />
-            </PhotoReveal>
+            <InteractiveFrame enableTilt={false} className="rounded-xl overflow-hidden">
+              <PhotoReveal className="relative aspect-[16/10] w-full rounded-xl overflow-hidden bg-[#E9E0D2]/40">
+                <ParallaxPhoto className="w-full h-full relative">
+                  <Image
+                    src={leadArticle.image}
+                    alt={`${leadArticle.title} - Kerala travel story`}
+                    fill
+                    sizes="(max-width: 1024px) 100vw, 58vw"
+                    className="object-cover media-film-hover"
+                  />
+                </ParallaxPhoto>
+                <div className="spotlight-sheen absolute inset-0 z-10" />
+              </PhotoReveal>
+            </InteractiveFrame>
 
             <TextReveal delay={0.12} className="pt-5 sm:pt-6 space-y-3">
               <div className="flex items-center gap-2.5 text-[11px] uppercase tracking-[0.18em] text-[#8B5E35] font-medium">
@@ -219,27 +224,29 @@ export default function TravelJournal() {
             </TextReveal>
           </Link>
 
-          {/* Companion Stories */}
+          {/* Companion Stories with vertical bronze margin draw */}
           <div className="lg:col-span-5 flex flex-col divide-y divide-[#E9E0D2] border-t lg:border-t-0 border-b border-[#E9E0D2]">
             {sideArticles.map((article, idx) => (
               <StaggerItem key={article.id} index={idx}>
                 <Link
                   href={`/blog/${article.id}`}
-                  className={`group flex flex-row gap-4 sm:gap-5 items-center cursor-pointer ${
+                  className={`group relative flex flex-row gap-4 sm:gap-5 items-center cursor-pointer pl-0 hover:pl-3.5 transition-[padding] duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                     idx === 0 ? "py-5 lg:pt-0 lg:pb-6" : "py-5 sm:py-6"
                   }`}
                 >
+                  <span className="absolute left-0 top-3 bottom-3 w-[2px] bg-[#8B5E35] scale-y-0 group-hover:scale-y-100 origin-top transition-transform duration-400 ease-[cubic-bezier(0.22,1,0.36,1)]" />
+
                   <div className="relative w-24 sm:w-32 aspect-[4/3] shrink-0 rounded-lg overflow-hidden bg-[#E9E0D2]/40">
                     <Image
                       src={article.image}
                       alt={`${article.title} - Kerala travel guide`}
                       fill
                       sizes="(max-width: 640px) 96px, 128px"
-                      className="object-cover media-hover-zoom"
+                      className="object-cover media-film-hover"
                     />
                   </div>
 
-                  <div className="space-y-1.5 flex-1 min-w-0 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1.5">
+                  <div className="space-y-1.5 flex-1 min-w-0">
                     <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.16em] text-[#8B5E35] font-medium">
                       <span className="truncate">{article.category}</span>
                       {article.readTime && (

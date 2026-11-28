@@ -141,7 +141,7 @@ export default function ContactUs() {
               <div className="pt-1">
                 <Link
                   href="/plan-your-journey"
-                  className="group inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#183D2B] hover:bg-[#8B5E35] text-[#FFFCF5] text-xs uppercase tracking-[0.18em] font-semibold transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md"
+                  className="btn-kinetic group inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#183D2B] text-[#FFFCF5] text-xs uppercase tracking-[0.18em] font-semibold"
                 >
                   <span>Open 4-Step Journey Planner</span>
                   <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -326,7 +326,7 @@ export default function ContactUs() {
                       type="submit"
                       suppressHydrationWarning
                       disabled={isSubmitting}
-                      className="w-full py-3.5 rounded-full bg-[#183D2B] hover:bg-[#8B5E35] text-[#FFFCF5] text-xs uppercase tracking-widest font-semibold transition-colors disabled:opacity-50 cursor-pointer flex items-center justify-center gap-2"
+                      className="btn-kinetic group w-full py-3.5 rounded-full bg-[#183D2B] text-[#FFFCF5] text-xs uppercase tracking-widest font-semibold disabled:opacity-50 cursor-pointer flex items-center justify-center gap-2"
                     >
                       {isSubmitting ? (
                         <span>Sending Enquiry...</span>

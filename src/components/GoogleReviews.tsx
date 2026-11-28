@@ -65,14 +65,14 @@ export default function GoogleReviews() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div className="editorial-focus-group grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {reviews.map((rev, index) => {
             const itemKey = rev.id || rev._id || `rev-${index}`;
 
             return (
               <StaggerItem key={itemKey} index={index}>
                 <div
-                  className="pt-6 border-t border-[#E9E0D2] hover:border-[#8B5E35] transition-colors duration-300 flex flex-col justify-between space-y-5 h-full"
+                  className="editorial-focus-card center-rule-hover pt-6 border-t border-[#E9E0D2] flex flex-col justify-between space-y-5 h-full"
                 >
                   <div className="space-y-3.5">
                     <div className="flex items-center justify-between gap-3">

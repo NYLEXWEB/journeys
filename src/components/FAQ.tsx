@@ -75,9 +75,14 @@ export default function FAQ() {
                     suppressHydrationWarning
                     aria-expanded={isOpen}
                     onClick={() => toggleFAQ(faq.id)}
-                    className="w-full text-left flex items-start justify-between gap-4 cursor-pointer group"
+                    className="relative w-full text-left flex items-start justify-between gap-4 cursor-pointer group pl-0 hover:pl-3 transition-[padding] duration-400 ease-[cubic-bezier(0.22,1,0.36,1)]"
                   >
-                    <div className="flex items-baseline gap-4 sm:gap-6 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1.5">
+                    <span
+                      className={`absolute left-0 top-1 bottom-1 w-[2px] bg-[#8B5E35] transition-transform duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] origin-top ${
+                        isOpen ? "scale-y-100" : "scale-y-0 group-hover:scale-y-100"
+                      }`}
+                    />
+                    <div className="flex items-baseline gap-4 sm:gap-6">
                       <span className="font-serif italic text-sm text-[#8B5E35] shrink-0">
                         {itemNumber}
                       </span>
@@ -87,10 +92,10 @@ export default function FAQ() {
                     </div>
 
                     <span
-                      className={`mt-1 w-7 h-7 rounded-full border border-[#E9E0D2] flex items-center justify-center shrink-0 transition-all duration-300 ${
+                      className={`mt-1 w-7 h-7 rounded-full border border-[#E9E0D2] flex items-center justify-center shrink-0 transition-all duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                         isOpen
                           ? "rotate-180 bg-[#183D2B] border-[#183D2B] text-white"
-                          : "text-[#183D2B] group-hover:border-[#8B5E35] group-hover:bg-[#8B5E35] group-hover:text-white"
+                          : "text-[#183D2B] group-hover:border-[#8B5E35] group-hover:text-[#8B5E35]"
                       }`}
                     >
                       <ChevronDown className="w-4 h-4" />
@@ -136,7 +141,7 @@ export default function FAQ() {
             <div className="flex flex-col sm:flex-row items-center gap-3 shrink-0 w-full sm:w-auto">
               <Link
                 href="/plan-your-journey"
-                className="group w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#183D2B] hover:bg-[#8B5E35] text-[#FFFCF5] text-xs font-semibold uppercase tracking-[0.18em] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md"
+                className="btn-kinetic group w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#183D2B] text-[#FFFCF5] text-xs font-semibold uppercase tracking-[0.18em]"
               >
                 <span>Plan Your Journey</span>
                 <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />

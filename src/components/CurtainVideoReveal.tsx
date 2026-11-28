@@ -32,8 +32,18 @@ export default function CurtainVideoReveal({
     offset: ["start end", "end start"],
   });
 
-  const videoScale = useTransform(scrollYProgress, [0, 1], [1.08, 1.0]);
-  const videoY = useTransform(scrollYProgress, [0, 1], ["-3%", "3%"]);
+  const videoScale = useTransform(scrollYProgress, [0, 0.5, 1], [1.12, 1.03, 1.0]);
+  const videoY = useTransform(scrollYProgress, [0, 1], ["-4%", "4%"]);
+  const irisClip = useTransform(
+    scrollYProgress,
+    [0, 0.35, 0.65, 1],
+    [
+      "inset(8% 5% 8% 5% round 24px)",
+      "inset(0% 0% 0% 0% round 0px)",
+      "inset(0% 0% 0% 0% round 0px)",
+      "inset(6% 4% 6% 4% round 20px)",
+    ]
+  );
 
   useEffect(() => {
     setMounted(true);
@@ -99,21 +109,26 @@ export default function CurtainVideoReveal({
             }}
             aria-hidden="true"
           >
-            <motion.video
-              ref={videoRef}
-              src={videoSrc}
-              autoPlay
-              loop
-              muted
-              playsInline
-              preload="metadata"
-              style={
-                shouldReduceMotion
-                  ? undefined
-                  : { scale: videoScale, y: videoY, willChange: "transform" }
-              }
-              className="w-full h-full object-cover"
-            />
+            <motion.div
+              style={shouldReduceMotion ? undefined : { clipPath: irisClip }}
+              className="w-full h-full overflow-hidden"
+            >
+              <motion.video
+                ref={videoRef}
+                src={videoSrc}
+                autoPlay
+                loop
+                muted
+                playsInline
+                preload="metadata"
+                style={
+                  shouldReduceMotion
+                    ? undefined
+                    : { scale: videoScale, y: videoY, willChange: "transform" }
+                }
+                className="w-full h-full object-cover"
+              />
+            </motion.div>
             <div className="absolute inset-0 bg-gradient-to-b from-[#183D2B]/25 via-transparent to-[#183D2B]/35 pointer-events-none" />
           </div>,
           document.body

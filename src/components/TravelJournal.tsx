@@ -186,6 +186,85 @@ export default function TravelJournal() {
       id="blog"
       className="pt-14 sm:pt-18 md:pt-24 pb-20 sm:pb-24 md:pb-28 bg-[#FFFCF5] relative overflow-hidden"
     >
+      {/* Unique Right-Side Natural Reference Accent (Botanical Spice Branch & Songbird Perched) */}
+      <div aria-hidden="true" className="pointer-events-none select-none absolute inset-0 overflow-hidden z-20">
+        {/* Top-Right Only: Botanical South India Branch & Perched Songbird (Bird bobs & leaves sway on hover) */}
+        <div className="hidden md:block pointer-events-auto group/el travel-motif cursor-default absolute right-6 lg:right-14 top-10 lg:top-14 w-48 lg:w-64">
+          <svg
+            viewBox="0 0 280 180"
+            fill="none"
+            className="w-full h-auto text-[#183D2B]/[0.36] group-hover/el:text-[#183D2B]/[0.72] transition-colors duration-500"
+          >
+            {/* Swaying Botanical Branch & Leaves */}
+            <g className="origin-right [transform-box:fill-box] transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/el:rotate-[-2deg]">
+              <path
+                d="M268 78 C210 82 152 104 72 132"
+                stroke="#8B5E35"
+                strokeOpacity="0.52"
+                strokeWidth="1.45"
+                strokeLinecap="round"
+              />
+              <path
+                d="M174 96 C158 76 138 72 124 80 C142 90 158 96 174 96 Z"
+                stroke="currentColor"
+                strokeWidth="1.25"
+                fill="currentColor"
+                fillOpacity="0.1"
+                className="origin-bottom-right [transform-box:fill-box] transition-transform duration-700 group-hover/el:rotate-[6deg]"
+              />
+              <path
+                d="M126 114 C104 128 88 144 80 160 C102 152 118 136 126 114 Z"
+                stroke="#8B5E35"
+                strokeOpacity="0.48"
+                strokeWidth="1.2"
+                fill="#8B5E35"
+                fillOpacity="0.1"
+                className="origin-top-right [transform-box:fill-box] transition-transform duration-700 group-hover/el:-rotate-[5deg]"
+              />
+              <path
+                d="M222 86 C214 66 202 54 188 48 C194 64 206 78 222 86 Z"
+                stroke="currentColor"
+                strokeWidth="1.2"
+                fill="currentColor"
+                fillOpacity="0.08"
+              />
+              {/* Tiny Blossoms along branch */}
+              <circle cx="94" cy="116" r="3" stroke="#8B5E35" strokeOpacity="0.55" strokeWidth="1.15" fill="#FFFCF5" />
+              <circle cx="242" cy="94" r="2.5" stroke="#8B5E35" strokeOpacity="0.5" strokeWidth="1.1" fill="#FFFCF5" />
+            </g>
+
+            {/* Perched Malabar Songbird (Head tilts & wings flutter subtly on hover) */}
+            <g className="origin-bottom [transform-box:fill-box] transition-transform duration-600 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/el:-translate-y-1 group-hover/el:-rotate-[6deg]">
+              {/* Tail */}
+              <path d="M190 82 L222 66 L216 80 L194 89" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" fill="currentColor" fillOpacity="0.08" />
+              {/* Bird Body */}
+              <path
+                d="M150 76 C154 62 170 60 184 72 C194 80 194 94 176 96 C160 98 148 90 150 76 Z"
+                stroke="#183D2B"
+                strokeOpacity="0.48"
+                strokeWidth="1.35"
+                fill="#8B5E35"
+                fillOpacity="0.12"
+              />
+              {/* Wing */}
+              <path
+                d="M164 78 C174 74 186 78 190 88 C178 92 168 88 164 78 Z"
+                stroke="#8B5E35"
+                strokeOpacity="0.55"
+                strokeWidth="1.15"
+                fill="#FFFCF5"
+                className="origin-top-left [transform-box:fill-box] transition-transform duration-500 group-hover/el:-rotate-[10deg]"
+              />
+              {/* Beak & Eye */}
+              <path d="M150 72 L139 75 L150 78" stroke="#8B5E35" strokeOpacity="0.6" strokeWidth="1.25" strokeLinejoin="round" />
+              <circle cx="158" cy="71" r="1.8" fill="currentColor" />
+              {/* Perch Feet */}
+              <path d="M170 96 L168 103 M178 96 L176 102" stroke="#8B5E35" strokeOpacity="0.55" strokeWidth="1.2" strokeLinecap="round" />
+            </g>
+          </svg>
+        </div>
+      </div>
+
       <div className="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Section Header */}
         <SectionHeader

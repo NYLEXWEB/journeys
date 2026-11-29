@@ -15,7 +15,7 @@ export function CurtainWaveEdges() {
         preserveAspectRatio="none"
         shapeRendering="geometricPrecision"
         aria-hidden="true"
-        className="absolute top-0 left-0 w-full h-9 sm:h-12 md:h-16 pointer-events-none block"
+        className="absolute top-0 left-0 w-full h-10 sm:h-14 md:h-20 pointer-events-none block"
       >
         <path
           d="M0,0 L1440,0 L1440,22 C1180,56 910,8 610,38 C350,62 155,16 0,34 Z"
@@ -36,7 +36,7 @@ export function CurtainWaveEdges() {
         preserveAspectRatio="none"
         shapeRendering="geometricPrecision"
         aria-hidden="true"
-        className="absolute bottom-0 left-0 w-full h-9 sm:h-12 md:h-16 pointer-events-none block"
+        className="absolute bottom-0 left-0 w-full h-10 sm:h-14 md:h-20 pointer-events-none block"
       >
         <path
           d="M0,64 L1440,64 L1440,28 C1200,8 950,54 650,24 C370,-2 175,48 0,20 Z"

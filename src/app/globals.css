@@ -457,11 +457,38 @@ html.modal-open {
   background: #8B5E35;
 }
 
+@keyframes travel-dash-flow {
+  0% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: -40;
+  }
+}
+
+.travel-motif {
+  transition:
+    opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  opacity: 0.48;
+}
+
+.travel-motif:hover {
+  opacity: 0.92;
+  filter: drop-shadow(0 8px 16px rgba(139, 94, 53, 0.16));
+}
+
+.travel-motif:hover .travel-dash-animated {
+  animation: travel-dash-flow 1.8s linear infinite;
+}
+
 /* Respect reduced motion globally */
 @media (prefers-reduced-motion: reduce) {
   .animate-marquee-left,
   .animate-marquee-right,
-  .animate-ken-burns {
+  .animate-ken-burns,
+  .travel-motif:hover .travel-dash-animated {
     animation: none !important;
   }
   *,

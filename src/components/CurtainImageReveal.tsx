@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import Image from "next/image";
 import { motion, useScroll, useTransform, useReducedMotion } from "framer-motion";
 import { useWebsiteContent } from "@/hooks/useWebsiteContent";
+import { CurtainWaveEdges } from "./CurtainWaveEdges";
 
 interface CurtainImageRevealProps {
   imageSrc?: string;
@@ -16,7 +17,7 @@ interface CurtainImageRevealProps {
 export default function CurtainImageReveal({
   imageSrc = "/images/generated/hero-kerala.webp",
   alt = "Misty Western Ghats and Waterways of Kerala",
-  heightClass = "h-[48vh] sm:h-[58vh] lg:h-[64vh]",
+  heightClass = "h-[60vh] sm:h-[72vh] lg:h-[82vh]",
   portalZIndex = 2,
 }: CurtainImageRevealProps) {
   const content = useWebsiteContent();
@@ -112,9 +113,11 @@ export default function CurtainImageReveal({
       {fixedImagePortal}
       <div
         ref={spacerRef}
-        className={`relative w-full ${heightClass} bg-[#183D2B]/10 pointer-events-none`}
+        className={`relative z-[9] w-full ${heightClass} pointer-events-none select-none overflow-hidden`}
         aria-hidden="true"
-      />
+      >
+        <CurtainWaveEdges />
+      </div>
     </>
   );
 }

@@ -101,6 +101,90 @@ export default function ContactUs() {
 
   return (
     <section id="contact" className="pt-12 sm:pt-16 md:pt-20 pb-20 sm:pb-24 md:pb-28 bg-[#FFFCF5] relative overflow-hidden">
+      {/* Unique Journey-Planning Line-Art Accents with Element-Logic Hover Animations */}
+      <div aria-hidden="true" className="pointer-events-none select-none absolute inset-0 overflow-hidden z-20">
+        {/* Top-Left: Tilted Vintage Travel Suitcase (Subtle jaunty tilt at rest, lifts & tag swings on hover) */}
+        <div className="hidden md:block pointer-events-auto group/el travel-motif cursor-default absolute left-6 lg:left-14 top-10 lg:top-14 w-40 lg:w-52">
+          <svg
+            viewBox="0 0 220 180"
+            fill="none"
+            className="w-full h-auto text-[#8B5E35]/[0.44] group-hover/el:text-[#8B5E35]/[0.82] transition-colors duration-500"
+          >
+            <g className="origin-center [transform-box:fill-box] -rotate-[10deg] transition-transform duration-600 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/el:-rotate-[4deg] group-hover/el:-translate-y-2">
+              <path d="M84 52 L84 36 C84 30 90 26 96 26 L124 26 C130 26 136 30 136 36 L136 52" stroke="#183D2B" strokeOpacity="0.42" strokeWidth="1.45" />
+              <rect x="38" y="52" width="144" height="96" rx="12" stroke="#183D2B" strokeOpacity="0.44" strokeWidth="1.5" fill="currentColor" fillOpacity="0.1" />
+              <path d="M72 52 L72 148 M148 52 L148 148" stroke="currentColor" strokeWidth="1.55" />
+              <rect x="67" y="92" width="10" height="14" rx="2" stroke="#183D2B" strokeOpacity="0.44" strokeWidth="1.25" fill="#FFFCF5" />
+              <rect x="143" y="92" width="10" height="14" rx="2" stroke="#183D2B" strokeOpacity="0.44" strokeWidth="1.25" fill="#FFFCF5" />
+              <path d="M38 70 Q56 70 56 52 M164 52 Q164 70 182 70" stroke="currentColor" strokeWidth="1.25" />
+              {/* Swinging Luggage Tag */}
+              <path
+                d="M136 42 L162 60 L154 74 L132 58 Z"
+                stroke="#183D2B"
+                strokeOpacity="0.44"
+                strokeWidth="1.25"
+                fill="#FFFCF5"
+                className="origin-top-left [transform-box:fill-box] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/el:-rotate-12"
+              />
+            </g>
+          </svg>
+        </div>
+
+        {/* Top-Right: Touring Car on Scenic Ghat Road (Car drives uphill & wheels spin on hover) */}
+        <div className="hidden md:block pointer-events-auto group/el travel-motif cursor-default absolute right-6 lg:right-14 top-10 lg:top-14 w-44 lg:w-60">
+          <svg
+            viewBox="0 0 280 180"
+            fill="none"
+            className="w-full h-auto text-[#183D2B]/[0.38] group-hover/el:text-[#183D2B]/[0.76] transition-colors duration-500"
+          >
+            {/* Winding Scenic Road */}
+            <path d="M24 148 C92 148 108 106 162 104 C206 102 224 72 258 64" stroke="#8B5E35" strokeOpacity="0.52" strokeWidth="1.45" strokeLinecap="round" />
+            <path d="M16 156 C94 156 112 114 166 112 C210 110 232 82 264 74" stroke="#8B5E35" strokeOpacity="0.36" strokeWidth="1.2" strokeDasharray="5 5" strokeLinecap="round" className="travel-dash-animated" />
+            {/* Driving Touring Car */}
+            <g className="origin-center [transform-box:fill-box] transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/el:translate-x-4 group-hover/el:-translate-y-2">
+              <g transform="translate(88 58) rotate(-8)">
+                <path d="M16 32 L30 14 L74 14 L92 32 L114 34 C118 35 120 38 120 43 L120 50 L8 50 L8 41 C8 36 11 33 16 32 Z" stroke="currentColor" strokeWidth="1.45" strokeLinejoin="round" fill="#8B5E35" fillOpacity="0.14" />
+                <path d="M34 18 L52 18 L52 32 L22 32 Z M58 18 L72 18 L86 32 L58 32 Z" stroke="currentColor" strokeOpacity="0.42" strokeWidth="1.15" />
+                <g className="origin-center [transform-box:fill-box] transition-transform duration-700 group-hover/el:rotate-180">
+                  <circle cx="30" cy="50" r="9" stroke="currentColor" strokeWidth="1.45" fill="#FFFCF5" />
+                  <path d="M30 43 L30 57 M23 50 L37 50" stroke="#8B5E35" strokeOpacity="0.5" strokeWidth="1" />
+                </g>
+                <g className="origin-center [transform-box:fill-box] transition-transform duration-700 group-hover/el:rotate-180">
+                  <circle cx="96" cy="50" r="9" stroke="currentColor" strokeWidth="1.45" fill="#FFFCF5" />
+                  <path d="M96 43 L96 57 M89 50 L103 50" stroke="#8B5E35" strokeOpacity="0.5" strokeWidth="1" />
+                </g>
+              </g>
+            </g>
+          </svg>
+        </div>
+
+        {/* Bottom-Left: Bespoke Journey Boarding Pass (Ticket straightens & pops up on hover) */}
+        <div className="hidden lg:block pointer-events-auto group/el travel-motif cursor-default absolute left-8 bottom-4 w-44 xl:w-52">
+          <svg
+            viewBox="0 0 240 120"
+            fill="none"
+            className="w-full h-auto text-[#8B5E35]/[0.42] group-hover/el:text-[#8B5E35]/[0.82] transition-colors duration-500"
+          >
+            <g className="origin-center [transform-box:fill-box] transition-transform duration-600 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/el:-translate-y-2 group-hover/el:rotate-[4deg] group-hover/el:scale-105">
+              <g transform="translate(14 14) rotate(-4)">
+                <path
+                  d="M12 12 L148 12 L148 22 A8 8 0 0 0 156 22 L198 22 L198 86 L156 86 A8 8 0 0 0 148 86 L12 86 C6 86 2 82 2 76 L2 22 C2 16 6 12 12 12 Z"
+                  stroke="#183D2B"
+                  strokeOpacity="0.4"
+                  strokeWidth="1.4"
+                  fill="currentColor"
+                  fillOpacity="0.1"
+                />
+                <path d="M152 24 L152 84" stroke="currentColor" strokeWidth="1.25" strokeDasharray="3 4" />
+                <circle cx="40" cy="49" r="16" stroke="#183D2B" strokeOpacity="0.4" strokeWidth="1.25" />
+                <ellipse cx="40" cy="49" rx="7" ry="16" stroke="currentColor" strokeWidth="1.1" />
+                <path d="M24 49 L56 49 M70 40 L132 40 M70 54 L116 54 M70 66 L100 66" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" />
+              </g>
+            </g>
+          </svg>
+        </div>
+      </div>
+
       <div className="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Section Header */}
         <SectionHeader

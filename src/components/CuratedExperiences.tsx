@@ -220,6 +220,100 @@ export default function CuratedExperiences() {
             : "sticky top-0 h-[100dvh] flex flex-col justify-start [@media(min-height:880px)]:justify-center overflow-hidden pt-[88px] sm:pt-[96px] pb-6 sm:pb-10"
         }`}
       >
+        {/* Unique Minimal Experience-Themed Travel Accents with Element-Logic Hover Animations */}
+        <div aria-hidden="true" className="pointer-events-none select-none absolute inset-0 overflow-hidden z-20">
+          {/* Top-Left: Misty Western Ghats Tea Hills (Sun rises smoothly behind ridges & mist settles accurately) */}
+          <div className="hidden md:block pointer-events-auto group/el travel-motif cursor-default absolute left-6 lg:left-14 top-24 lg:top-28 w-44 lg:w-60">
+            <svg
+              viewBox="0 0 280 170"
+              fill="none"
+              className="w-full h-auto text-[#183D2B]/[0.35] group-hover/el:text-[#183D2B]/[0.72] transition-colors duration-500"
+            >
+              {/* Rising Sun & Symmetric Centered Rays */}
+              <g className="transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] translate-y-2 group-hover/el:-translate-y-2">
+                <circle
+                  cx="96"
+                  cy="54"
+                  r="16"
+                  stroke="#8B5E35"
+                  strokeOpacity="0.55"
+                  strokeWidth="1.35"
+                  fill="#8B5E35"
+                  fillOpacity="0.14"
+                />
+                <g
+                  stroke="#8B5E35"
+                  strokeOpacity="0.52"
+                  strokeWidth="1.3"
+                  strokeLinecap="round"
+                  className="origin-center [transform-box:fill-box] transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/el:scale-115 group-hover/el:rotate-[22deg]"
+                >
+                  <line x1="96" y1="24" x2="96" y2="32" />
+                  <line x1="96" y1="76" x2="96" y2="84" />
+                  <line x1="66" y1="54" x2="74" y2="54" />
+                  <line x1="118" y1="54" x2="126" y2="54" />
+                  <line x1="74.8" y1="32.8" x2="80.4" y2="38.4" />
+                  <line x1="111.6" y1="69.6" x2="117.2" y2="75.2" />
+                  <line x1="117.2" y1="32.8" x2="111.6" y2="38.4" />
+                  <line x1="80.4" y1="69.6" x2="74.8" y2="75.2" />
+                </g>
+              </g>
+              {/* Rolling Tea Terraces (Subtle vertical layer lift on hover) */}
+              <path
+                d="M18 118 Q74 74 134 102 T258 92"
+                stroke="currentColor"
+                strokeWidth="1.4"
+                strokeLinecap="round"
+                className="transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/el:-translate-y-0.5"
+              />
+              <path
+                d="M14 138 Q86 98 158 124 T266 116"
+                stroke="#8B5E35"
+                strokeOpacity="0.46"
+                strokeWidth="1.3"
+                strokeLinecap="round"
+                className="transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/el:-translate-y-1"
+              />
+              <path
+                d="M28 156 Q104 128 182 146 T256 140"
+                stroke="currentColor"
+                strokeOpacity="0.3"
+                strokeWidth="1.15"
+                strokeDasharray="4 5"
+                strokeLinecap="round"
+                className="travel-dash-animated"
+              />
+            </svg>
+          </div>
+
+          {/* Bottom-Left Quiet Edge: Steaming Chai Cup & Spice Leaf (Steam rises & leaf sways on hover) */}
+          <div className="hidden xl:block pointer-events-auto group/el travel-motif cursor-default absolute left-8 bottom-2 w-28">
+            <svg
+              viewBox="0 0 180 130"
+              fill="none"
+              className="w-full h-auto text-[#8B5E35]/[0.4] group-hover/el:text-[#8B5E35]/[0.8] transition-colors duration-500"
+            >
+              {/* Rising Aroma Steam */}
+              <path
+                d="M62 42 C58 32 68 24 64 14 M82 40 C78 30 88 22 84 12 M102 42 C98 32 108 24 104 14"
+                stroke="currentColor"
+                strokeWidth="1.3"
+                strokeLinecap="round"
+                className="origin-bottom [transform-box:fill-box] transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/el:-translate-y-2.5 group-hover/el:scale-y-115"
+              />
+              {/* Cup & Saucer */}
+              <path d="M48 52 L116 52 L108 92 C106 100 98 104 82 104 C66 104 58 100 56 92 Z" stroke="#183D2B" strokeOpacity="0.42" strokeWidth="1.4" fill="currentColor" fillOpacity="0.1" />
+              <path d="M114 60 C128 60 130 82 111 84" stroke="#183D2B" strokeOpacity="0.42" strokeWidth="1.35" strokeLinecap="round" />
+              <path d="M36 108 Q82 115 128 108" stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" />
+              {/* Spice Leaf Sprig Swaying */}
+              <g className="origin-bottom-left [transform-box:fill-box] transition-transform duration-500 group-hover/el:rotate-[8deg]">
+                <path d="M132 98 C144 86 154 74 162 60" stroke="#183D2B" strokeOpacity="0.38" strokeWidth="1.15" strokeLinecap="round" />
+                <path d="M144 84 C138 74 146 66 154 72 Z M154 72 C164 74 166 64 160 58 Z" stroke="currentColor" strokeWidth="1.1" fill="currentColor" fillOpacity="0.15" />
+              </g>
+            </svg>
+          </div>
+        </div>
+
         {/* Section Header */}
         <div className="max-w-[1680px] w-full mx-auto px-4 sm:px-6 lg:px-8 relative z-10 mb-5 sm:mb-7 shrink-0">
           <SectionHeader

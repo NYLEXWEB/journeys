@@ -43,77 +43,123 @@ export default function AboutUs() {
 
   return (
     <section id="about" className="pt-12 sm:pt-16 md:pt-20 pb-20 sm:pb-24 md:pb-28 bg-[#FFFCF5] relative overflow-hidden">
-      {/* Subtle Minimalist Editorial Canvas Decorations (Zero clutter, matches South India route atelier theme) */}
-      <div aria-hidden="true" className="pointer-events-none select-none absolute inset-0 overflow-hidden z-0">
-        {/* Soft Left Topographic / Compass Arcs */}
-        <svg
-          viewBox="0 0 420 420"
-          fill="none"
-          className="hidden md:block absolute -left-28 top-10 w-[340px] lg:w-[440px] h-auto text-[#8B5E35]/[0.12]"
-        >
-          <circle cx="210" cy="210" r="195" stroke="currentColor" strokeWidth="0.9" strokeDasharray="4 6" />
-          <circle cx="210" cy="210" r="145" stroke="#183D2B" strokeOpacity="0.09" strokeWidth="0.8" />
-          <circle cx="210" cy="210" r="95" stroke="currentColor" strokeWidth="0.7" />
-          <path d="M210 5 L210 35 M210 385 L210 415 M5 210 L35 210 M385 210 L415 210" stroke="currentColor" strokeWidth="0.9" />
-        </svg>
+      {/* Recognizable, Minimal Travel Line-Art Accents with Element-Logic Hover Animations */}
+      <div aria-hidden="true" className="pointer-events-none select-none absolute inset-0 overflow-hidden z-20">
+        {/* Top-Right: Curved Flight Route (Plane flies forward & route dash flows on hover) */}
+        <div className="hidden md:block pointer-events-auto group/el travel-motif cursor-default absolute right-6 lg:right-14 top-10 lg:top-14 w-56 lg:w-80">
+          <svg
+            viewBox="0 0 360 200"
+            fill="none"
+            className="w-full h-auto text-[#8B5E35]/[0.44] group-hover/el:text-[#8B5E35]/[0.82] transition-colors duration-500"
+          >
+            {/* Start Location Pin */}
+            <path
+              d="M44 150 C44 138 62 138 62 150 C62 160 53 170 53 170 C53 170 44 160 44 150 Z"
+              stroke="currentColor"
+              strokeWidth="1.35"
+              fill="currentColor"
+              fillOpacity="0.14"
+              className="origin-bottom [transform-box:fill-box] transition-transform duration-500 group-hover/el:scale-110"
+            />
+            <circle cx="53" cy="150" r="3" fill="currentColor" />
 
-        {/* Soft Right Botanical Frond & Backwater Ripple Contour */}
-        <svg
-          viewBox="0 0 460 460"
-          fill="none"
-          className="hidden md:block absolute -right-24 top-16 lg:top-20 w-[340px] lg:w-[460px] h-auto text-[#183D2B]/[0.07]"
-        >
-          <path
-            d="M390 40 C310 110 260 205 235 340"
-            stroke="currentColor"
-            strokeWidth="1.1"
-            strokeLinecap="round"
-          />
-          <path
-            d="M338 98 C292 92 252 108 220 135 M316 138 C264 132 218 152 184 185 M294 182 C238 178 192 200 160 236 M274 230 C218 228 176 250 148 286"
-            stroke="currentColor"
-            strokeWidth="0.9"
-            strokeLinecap="round"
-          />
-          <path
-            d="M352 115 C382 142 396 176 394 214 M328 162 C360 190 374 224 370 264 M304 212 C336 240 348 274 342 312"
-            stroke="#8B5E35"
-            strokeOpacity="0.14"
-            strokeWidth="0.9"
-            strokeLinecap="round"
-          />
-          <circle cx="235" cy="340" r="3" fill="#8B5E35" fillOpacity="0.22" />
-        </svg>
+            {/* Dashed Curved Journey Route */}
+            <path
+              d="M66 154 C128 168 158 92 224 88 C258 86 280 68 302 44"
+              stroke="currentColor"
+              strokeWidth="1.45"
+              strokeDasharray="4 6"
+              strokeLinecap="round"
+              className="travel-dash-animated"
+            />
 
-        {/* Subtle Bottom-Right Horizon Contour Wave */}
-        <svg
-          viewBox="0 0 600 120"
-          fill="none"
-          className="hidden lg:block absolute right-8 bottom-6 w-[440px] h-auto text-[#8B5E35]/[0.14]"
-        >
-          <path d="M20 75 C140 35 260 105 380 65 C470 35 535 55 585 45" stroke="currentColor" strokeWidth="0.9" strokeDasharray="3 5" />
-          <path d="M80 95 C190 60 300 118 420 82 C500 58 550 72 590 66" stroke="#183D2B" strokeOpacity="0.08" strokeWidth="0.8" />
-        </svg>
+            {/* Airplane Icon gliding along trajectory on hover */}
+            <g className="origin-center [transform-box:fill-box] transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/el:translate-x-5 group-hover/el:-translate-y-3 group-hover/el:scale-110">
+              <g transform="translate(216 74) rotate(-22)">
+                <path
+                  d="M0 10 L18 10 L26 2 L30 2 L24 10 L34 10 L38 6 L41 6 L39 11 L41 16 L38 16 L34 12 L24 12 L30 20 L26 20 L18 12 L0 12 Z"
+                  fill="#183D2B"
+                  fillOpacity="0.32"
+                  stroke="#183D2B"
+                  strokeOpacity="0.48"
+                  strokeWidth="1.15"
+                  strokeLinejoin="round"
+                />
+              </g>
+            </g>
 
-        {/* Quiet Editorial Side Stamps on Wide Screens */}
-        <div className="hidden xl:flex flex-col items-center gap-3 absolute left-6 top-1/2 -translate-y-1/2">
-          <span className="w-[1px] h-12 bg-gradient-to-b from-transparent via-[#8B5E35]/30 to-[#8B5E35]/30" />
-          <span className="text-[9px] uppercase tracking-[0.28em] text-[#8B5E35]/55 font-medium [writing-mode:vertical-rl] rotate-180">
-            Kerala &middot; South India
-          </span>
-          <span className="w-[1px] h-12 bg-gradient-to-b from-[#8B5E35]/30 via-[#8B5E35]/30 to-transparent" />
+            {/* Destination Pin */}
+            <g className="origin-bottom [transform-box:fill-box] transition-transform duration-500 delay-75 group-hover/el:-translate-y-1 group-hover/el:scale-115">
+              <path
+                d="M300 32 C300 22 316 22 316 32 C316 40 308 49 308 49 C308 49 300 40 300 32 Z"
+                stroke="#183D2B"
+                strokeOpacity="0.45"
+                strokeWidth="1.35"
+                fill="#183D2B"
+                fillOpacity="0.18"
+              />
+              <circle cx="308" cy="32" r="2.6" fill="#183D2B" fillOpacity="0.5" />
+            </g>
+          </svg>
         </div>
 
-        <div className="hidden xl:flex flex-col items-center gap-3 absolute right-6 top-1/2 -translate-y-1/2">
-          <span className="w-[1px] h-12 bg-gradient-to-b from-transparent via-[#8B5E35]/30 to-[#8B5E35]/30" />
-          <span className="text-[9px] uppercase tracking-[0.28em] text-[#8B5E35]/55 font-medium [writing-mode:vertical-rl]">
-            Unhurried &middot; Private
-          </span>
-          <span className="w-[1px] h-12 bg-gradient-to-b from-[#8B5E35]/30 via-[#8B5E35]/30 to-transparent" />
+        {/* Bottom-Right: Kerala Houseboat & Coconut Palm (Boat glides & palm sways on hover) */}
+        <div className="hidden lg:block pointer-events-auto group/el travel-motif cursor-default absolute right-10 bottom-3 w-64 xl:w-80">
+          <svg
+            viewBox="0 0 380 160"
+            fill="none"
+            className="w-full h-auto text-[#183D2B]/[0.34] group-hover/el:text-[#183D2B]/[0.68] transition-colors duration-500"
+          >
+            {/* Sun Arc */}
+            <path
+              d="M236 92 A26 26 0 0 1 288 92"
+              stroke="#8B5E35"
+              strokeOpacity="0.44"
+              strokeWidth="1.25"
+              strokeDasharray="3 4"
+              className="origin-bottom [transform-box:fill-box] transition-transform duration-700 group-hover/el:-translate-y-1.5 group-hover/el:scale-105"
+            />
+            {/* Kettuvallam Houseboat Gliding */}
+            <g className="origin-bottom [transform-box:fill-box] transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/el:-translate-x-3.5 group-hover/el:-rotate-[1.8deg]">
+              <path
+                d="M72 110 C96 126 210 126 238 106 L252 98 L62 102 Z"
+                stroke="currentColor"
+                strokeWidth="1.4"
+                strokeLinejoin="round"
+                fill="currentColor"
+                fillOpacity="0.1"
+              />
+              <path
+                d="M98 101 C104 72 184 70 196 100"
+                stroke="#8B5E35"
+                strokeOpacity="0.52"
+                strokeWidth="1.4"
+              />
+              <path
+                d="M126 80 L126 101 M150 77 L150 100 M174 79 L174 100"
+                stroke="#8B5E35"
+                strokeOpacity="0.38"
+                strokeWidth="1.1"
+              />
+            </g>
+            {/* Swaying Palm Tree */}
+            <g className="origin-bottom [transform-box:fill-box] transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/el:rotate-[4deg]">
+              <path d="M306 116 C308 90 314 66 322 44" stroke="currentColor" strokeWidth="1.45" strokeLinecap="round" />
+              <path
+                d="M322 44 C308 38 294 42 284 52 M322 44 C312 28 296 24 282 28 M322 44 C334 30 350 32 360 44 M322 44 C338 42 352 50 358 64 M322 44 C310 54 304 64 304 74"
+                stroke="currentColor"
+                strokeWidth="1.25"
+                strokeLinecap="round"
+              />
+            </g>
+            {/* Water Ripples */}
+            <path d="M40 132 Q120 126 196 132 T346 130" stroke="#8B5E35" strokeOpacity="0.4" strokeWidth="1.2" strokeLinecap="round" className="transition-transform duration-700 group-hover/el:translate-x-2" />
+            <path d="M74 142 Q150 138 228 142 T326 141" stroke="currentColor" strokeOpacity="0.28" strokeWidth="1.05" strokeLinecap="round" className="transition-transform duration-700 group-hover/el:-translate-x-2" />
+          </svg>
         </div>
       </div>
 
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 relative z-10">
+      <div className="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Section Header */}
         <SectionHeader
           eyebrow="Our Approach"
@@ -160,7 +206,7 @@ export default function AboutUs() {
         </TextReveal>
 
         {/* Interactive Tab Panels */}
-        <div className="max-w-6xl mx-auto">
+        <div className="max-w-[1440px] mx-auto">
         <AnimatePresence mode="wait">
           {/* TAB 1: OUR STORY */}
           {activeTab === "story" && (
@@ -170,17 +216,12 @@ export default function AboutUs() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -12 }}
               transition={{ duration: 0.3 }}
-              className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center"
+              className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-center"
             >
               <div className="lg:col-span-5 group">
-                <div className="relative max-w-[420px] mx-auto lg:mx-0">
-                  {/* Offset architectural secondary arch halo */}
-                  <div
-                    aria-hidden="true"
-                    className="hidden sm:block pointer-events-none absolute -inset-3 -bottom-2 rounded-t-full rounded-b-none border border-dashed border-[#8B5E35]/25 transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.015]"
-                  />
-                  <div className="relative p-2 sm:p-2.5 rounded-t-full rounded-b-none border border-[#8B5E35]/35 bg-[#FFFCF5] shadow-[0_18px_45px_rgba(24,61,43,0.09)] transition-colors duration-500 group-hover:border-[#183D2B]/60">
-                    <PhotoReveal className="relative h-[360px] sm:h-[430px] rounded-t-full rounded-b-none overflow-hidden bg-[#E9E0D2]/40 [transform:translateZ(0)]">
+                <div className="relative max-w-[490px] mx-auto lg:mx-0">
+                  <div className="relative p-2.5 sm:p-3 rounded-t-full rounded-b-none border border-[#8B5E35]/35 bg-[#FFFCF5] shadow-[0_18px_45px_rgba(24,61,43,0.09)] transition-colors duration-500 group-hover:border-[#183D2B]/60">
+                    <PhotoReveal className="relative h-[390px] sm:h-[470px] lg:h-[490px] rounded-t-full rounded-b-none overflow-hidden bg-[#E9E0D2]/40 [transform:translateZ(0)]">
                       <ParallaxPhoto className="w-full h-full relative">
                         <Image
                           src={about.storyImage || "/images/generated/tea-plantation-approach.webp"}
@@ -193,56 +234,56 @@ export default function AboutUs() {
                     </PhotoReveal>
                   </div>
                 </div>
-                <div className="mt-4 max-w-[420px] mx-auto lg:mx-0 flex items-center justify-between gap-4 text-xs text-[#242424]/70">
+                <div className="mt-4 max-w-[490px] mx-auto lg:mx-0 flex items-center justify-between gap-4 text-xs text-[#242424]/70">
                   <span className="uppercase tracking-[0.2em] text-[10px] text-[#8B5E35] font-medium shrink-0">
                     Western Ghats &middot; Kerala
                   </span>
-                  <p className="font-serif italic text-sm text-[#183D2B] text-right">
+                  <p className="font-serif italic text-sm sm:text-base text-[#183D2B] text-right">
                     {about.storyQuote || "South India, experienced at a thoughtful pace."}
                   </p>
                 </div>
               </div>
 
-              <div className="lg:col-span-7 space-y-5">
+              <div className="lg:col-span-7 space-y-6">
                 <div className="inline-flex items-center gap-2.5">
-                  <span className="h-[1px] w-5 bg-[#8B5E35]/60" />
-                  <span className="text-[11px] uppercase tracking-[0.2em] text-[#8B5E35] font-medium">
+                  <span className="h-[1px] w-6 bg-[#8B5E35]/60" />
+                  <span className="text-[11px] sm:text-xs uppercase tracking-[0.2em] text-[#8B5E35] font-medium">
                     {about.storyBadge || "Our Story"}
                   </span>
                 </div>
-                <h3 className="text-2xl sm:text-4xl font-serif text-[#183D2B] font-normal leading-snug">
+                <h3 className="text-2xl sm:text-4xl lg:text-[2.65rem] font-serif text-[#183D2B] font-normal leading-[1.18]">
                   {about.storyTitle || "Thoughtful journeys away from rushed tour circuits."}
                 </h3>
-                <p className="text-sm sm:text-base text-[#242424]/80 font-light leading-relaxed max-w-2xl">
+                <p className="text-base sm:text-[17px] lg:text-lg text-[#242424]/80 font-light leading-relaxed max-w-2xl">
                   {about.storyDescription ||
                     "Journeys by Jibu Thomas was founded to share Kerala and South India at a human pace. Raised along these waterways and highland roads, Jibu crafts private itineraries shaped around unhurried stays, welcoming local hosts, and genuine encounters."}
                 </p>
 
                 {/* Minimal Factual Editorial Pillars Strip */}
-                <div className="flex flex-wrap items-center gap-6 sm:gap-8 py-4 border-y border-[#E9E0D2]/90">
+                <div className="flex flex-wrap items-center gap-6 sm:gap-10 py-5 border-y border-[#E9E0D2]/90">
                   {displayStats.map((st: any, sIdx: number) => (
                     <React.Fragment key={sIdx}>
-                      {sIdx > 0 && <div className="w-[1px] h-8 bg-[#E9E0D2] hidden sm:block" />}
+                      {sIdx > 0 && <div className="w-[1px] h-9 bg-[#E9E0D2] hidden sm:block" />}
                       <div>
-                        <p className="font-serif text-xl sm:text-2xl text-[#183D2B] font-light">{st.value}</p>
-                        <p className="text-[10px] text-[#8B5E35] uppercase tracking-wider mt-0.5">{st.label}</p>
+                        <p className="font-serif text-2xl sm:text-[1.75rem] text-[#183D2B] font-light">{st.value}</p>
+                        <p className="text-[11px] text-[#8B5E35] uppercase tracking-wider mt-0.5">{st.label}</p>
                       </div>
                     </React.Fragment>
                   ))}
                 </div>
 
-                <div className="pt-1 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                <div className="pt-1 flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5">
                   <Link
                     prefetch={true}
                     href="/about#story"
-                    className="btn-kinetic group inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#183D2B] text-[#FFFCF5] text-xs uppercase tracking-widest font-semibold cursor-pointer"
+                    className="btn-kinetic group inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-[#183D2B] text-[#FFFCF5] text-xs uppercase tracking-widest font-semibold cursor-pointer"
                   >
                     <span>Read Our Full Story</span>
                     <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                   </Link>
                   <Link
                     href="/plan-your-journey"
-                    className="inline-flex items-center justify-center gap-1.5 px-5 py-3 rounded-full border border-[#183D2B]/25 text-[#183D2B] text-xs uppercase tracking-widest font-semibold hover:bg-[#183D2B]/5 transition-colors"
+                    className="inline-flex items-center justify-center gap-1.5 px-6 py-3.5 rounded-full border border-[#183D2B]/25 text-[#183D2B] text-xs uppercase tracking-widest font-semibold hover:bg-[#183D2B]/5 transition-colors"
                   >
                     <span>Plan Your Journey</span>
                   </Link>
@@ -259,75 +300,74 @@ export default function AboutUs() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -12 }}
               transition={{ duration: 0.3 }}
-              className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center"
+              className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-center"
             >
               <div className="lg:col-span-5 group">
-                <div className="relative max-w-[420px] mx-auto lg:mx-0">
-                  <div
-                    aria-hidden="true"
-                    className="hidden sm:block pointer-events-none absolute -inset-3 -bottom-2 rounded-t-full rounded-b-none border border-dashed border-[#8B5E35]/25 transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.015]"
-                  />
-                  <div className="relative p-2 sm:p-2.5 rounded-t-full rounded-b-none border border-[#8B5E35]/35 bg-[#FFFCF5] shadow-[0_18px_45px_rgba(24,61,43,0.09)] transition-colors duration-500 group-hover:border-[#183D2B]/60">
-                    <PhotoReveal className="relative h-[370px] sm:h-[440px] rounded-t-full rounded-b-none overflow-hidden bg-[#E9E0D2]/40 [transform:translateZ(0)]">
+                <div className="relative max-w-[490px] mx-auto lg:mx-0">
+                  <div className="relative p-2.5 sm:p-3 rounded-t-full rounded-b-none border border-[#8B5E35]/35 bg-[#FFFCF5] shadow-[0_18px_45px_rgba(24,61,43,0.09)] transition-colors duration-500 group-hover:border-[#183D2B]/60">
+                    <PhotoReveal className="relative h-[390px] sm:h-[470px] lg:h-[490px] rounded-t-full rounded-b-none overflow-hidden bg-[#E9E0D2]/40 [transform:translateZ(0)]">
                       <ParallaxPhoto className="w-full h-full relative">
                         <Image
                           src={about.jibuImage || "/images/generated/fort-kochi-heritage.webp"}
                           alt="Jibu Thomas - Founder of Journeys by Jibu Thomas"
                           fill
-                          sizes="(max-width: 1024px) 100vw, 40vw"
+                          sizes="(max-width: 1024px) 100vw, 45vw"
                           className="object-cover object-top media-film-hover"
                         />
                       </ParallaxPhoto>
                     </PhotoReveal>
                   </div>
                 </div>
-                <div className="mt-4 max-w-[420px] mx-auto lg:mx-0 flex items-center justify-between text-xs">
+                <div className="mt-4 max-w-[490px] mx-auto lg:mx-0 flex items-center justify-between text-xs">
                   <span className="text-[10px] uppercase tracking-[0.2em] text-[#8B5E35] font-medium">
                     {about.jibuBadge || "Founder · Lead Travel Planner"}
                   </span>
-                  <span className="font-serif italic text-base text-[#183D2B]">Jibu Thomas</span>
+                  <span className="font-serif italic text-base sm:text-lg text-[#183D2B]">Jibu Thomas</span>
                 </div>
               </div>
 
-              <div className="lg:col-span-7 space-y-5">
-                <span className="text-[11px] uppercase tracking-[0.2em] text-[#8B5E35] font-medium block">
-                  Meet Jibu Thomas
-                </span>
-                <h3 className="text-2xl sm:text-4xl font-serif text-[#183D2B] font-normal leading-snug">
+              <div className="lg:col-span-7 space-y-6">
+                <div className="inline-flex items-center gap-2.5">
+                  <span className="h-[1px] w-6 bg-[#8B5E35]/60" />
+                  <span className="text-[11px] sm:text-xs uppercase tracking-[0.2em] text-[#8B5E35] font-medium">
+                    Meet Jibu Thomas
+                  </span>
+                </div>
+                <h3 className="text-2xl sm:text-4xl lg:text-[2.65rem] font-serif text-[#183D2B] font-normal leading-[1.18]">
                   {about.jibuTitle && !/two decades/i.test(about.jibuTitle)
                     ? about.jibuTitle
                     : "Personal oversight from first conversation to departure."}
                 </h3>
-                <p className="text-sm sm:text-base text-[#242424]/80 font-light leading-relaxed max-w-2xl">
+                <p className="text-base sm:text-[17px] lg:text-lg text-[#242424]/80 font-light leading-relaxed max-w-2xl">
                   {about.jibuDescription && !/24\/7|two decades|inspects every/i.test(about.jibuDescription)
                     ? about.jibuDescription
                     : "Jibu personally reviews your interests, curates a tailored route across stays he trusts, and pairs your journey with an experienced private chauffeur. Throughout your trip, direct personal support from Jibu keeps logistics calm and effortless."}
                 </p>
 
-                <div className="flex flex-wrap items-center gap-6 sm:gap-8 py-4 border-y border-[#E9E0D2]">
+                <div className="flex flex-wrap items-center gap-6 sm:gap-10 py-5 border-y border-[#E9E0D2]/90">
                   {displayStats.map((st: any, sIdx: number) => (
                     <React.Fragment key={sIdx}>
-                      {sIdx > 0 && <div className="w-[1px] h-8 bg-[#E9E0D2] hidden sm:block" />}
+                      {sIdx > 0 && <div className="w-[1px] h-9 bg-[#E9E0D2] hidden sm:block" />}
                       <div>
-                        <p className="font-serif text-xl sm:text-2xl text-[#183D2B] font-light">{st.value}</p>
-                        <p className="text-[10px] text-[#8B5E35] uppercase tracking-wider mt-0.5">{st.label}</p>
+                        <p className="font-serif text-2xl sm:text-[1.75rem] text-[#183D2B] font-light">{st.value}</p>
+                        <p className="text-[11px] text-[#8B5E35] uppercase tracking-wider mt-0.5">{st.label}</p>
                       </div>
                     </React.Fragment>
                   ))}
                 </div>
 
-                <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                <div className="pt-1 flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5">
                   <Link
                     prefetch={true}
                     href="/about#jibu"
-                    className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#183D2B] hover:bg-[#8B5E35] text-[#FFFCF5] text-xs uppercase tracking-widest font-semibold transition-colors cursor-pointer"
+                    className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-[#183D2B] hover:bg-[#8B5E35] text-[#FFFCF5] text-xs uppercase tracking-widest font-semibold transition-colors cursor-pointer"
                   >
                     <span>Meet Jibu Thomas</span>
                     <ArrowUpRight className="w-3.5 h-3.5" />
                   </Link>
                   <Link
                     href="/plan-your-journey"
-                    className="inline-flex items-center justify-center gap-1.5 px-5 py-3 rounded-full border border-[#183D2B]/25 text-[#183D2B] text-xs uppercase tracking-widest font-semibold hover:bg-[#183D2B]/5 transition-colors"
+                    className="inline-flex items-center justify-center gap-1.5 px-6 py-3.5 rounded-full border border-[#183D2B]/25 text-[#183D2B] text-xs uppercase tracking-widest font-semibold hover:bg-[#183D2B]/5 transition-colors"
                   >
                     <span>Start a Conversation</span>
                   </Link>

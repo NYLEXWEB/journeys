@@ -69,7 +69,7 @@ export default function Destinations() {
     const padRow = (arr: DestinationItem[]) => {
       if (arr.length === 0) return [];
       let repeated = [...arr];
-      while (repeated.length < 8) {
+      while (repeated.length < 5) {
         repeated = [...repeated, ...arr];
       }
       return [...repeated, ...repeated];
@@ -114,6 +114,7 @@ export default function Destinations() {
         src={dest.image}
         alt={`${dest.name}, ${dest.state} - ${dest.shortVibe}`}
         fill
+        quality={70}
         sizes="(max-width: 640px) 270px, (max-width: 1024px) 330px, 370px"
         className="object-cover media-film-hover"
       />
@@ -162,7 +163,7 @@ export default function Destinations() {
             </>
           }
           subtitle={
-            <p className="text-xs sm:text-sm font-light text-[#242424]/70">{activeCountLabel}</p>
+            <p className="text-xs sm:text-sm font-light text-[#242424]/80">{activeCountLabel}</p>
           }
           className="mb-0"
         />
@@ -183,7 +184,7 @@ export default function Destinations() {
                     className={`relative shrink-0 px-4 sm:px-5 py-2 rounded-full text-xs uppercase tracking-wider font-medium transition-colors inline-flex items-center gap-2 whitespace-nowrap cursor-pointer select-none border ${
                       isActive
                         ? "text-[#FFFCF5] border-[#183D2B]"
-                        : "bg-transparent text-[#183D2B]/80 hover:text-[#183D2B] hover:bg-[#E9E0D2]/40 border-[#E9E0D2]"
+                        : "bg-transparent text-[#183D2B] hover:bg-[#E9E0D2]/40 border-[#E9E0D2]"
                     }`}
                   >
                     {isActive && (

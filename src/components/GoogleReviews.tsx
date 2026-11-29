@@ -98,11 +98,11 @@ export default function GoogleReviews() {
                     <div>
                       <p className="font-sans font-medium text-[#183D2B]">{rev.author}</p>
                       {rev.location && (
-                        <p className="text-[11px] text-[#242424]/55 font-light">{rev.location}</p>
+                        <p className="text-[11px] text-[#242424]/75 font-light">{rev.location}</p>
                       )}
                     </div>
                     {rev.relativeTime && (
-                      <span className="text-[11px] text-[#242424]/50 font-light">{rev.relativeTime}</span>
+                      <span className="text-[11px] text-[#242424]/75 font-light">{rev.relativeTime}</span>
                     )}
                   </div>
                 </div>

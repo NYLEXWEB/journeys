@@ -289,8 +289,8 @@ export default function Hero() {
             <h1 className="text-3xl min-[400px]:text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-serif font-light text-[#FFFCF5] tracking-[-0.02em] leading-[1.1] drop-shadow-[0_4px_24px_rgba(0,0,0,0.65)] max-w-4xl">
               <span className="block overflow-hidden">
                 <motion.span
-                  initial={shouldReduceMotion ? false : { y: "75%", opacity: 0.01, skewY: 2 }}
-                  animate={{ y: "0%", opacity: 1, skewY: 0 }}
+                  initial={shouldReduceMotion ? false : { y: "75%", skewY: 2 }}
+                  animate={{ y: "0%", skewY: 0 }}
                   transition={{ duration: 0.85, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
                   className="block origin-bottom-left"
                 >
@@ -299,8 +299,8 @@ export default function Hero() {
               </span>
               <span className="block overflow-hidden">
                 <motion.span
-                  initial={shouldReduceMotion ? false : { y: "75%", opacity: 0.01, skewY: 2 }}
-                  animate={{ y: "0%", opacity: 1, skewY: 0 }}
+                  initial={shouldReduceMotion ? false : { y: "75%", skewY: 2 }}
+                  animate={{ y: "0%", skewY: 0 }}
                   transition={{ duration: 0.92, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}
                   className="block italic font-normal text-[#E9E0D2] origin-bottom-left"
                 >
@@ -311,10 +311,10 @@ export default function Hero() {
 
             {/* Required Supporting Copy */}
             <motion.p
-              initial={shouldReduceMotion ? false : { opacity: 0.01, y: 12 }}
+              initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.72, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
-              className="text-sm sm:text-base md:text-lg text-white/90 font-light leading-relaxed max-w-2xl drop-shadow-[0_2px_12px_rgba(0,0,0,0.75)]"
+              className="text-sm sm:text-base md:text-lg text-white/95 font-light leading-relaxed max-w-2xl drop-shadow-[0_2px_12px_rgba(0,0,0,0.75)]"
             >
               Private, personalised journeys. Handpicked stays. Authentic local experiences. Personally curated by Jibu Thomas.
             </motion.p>

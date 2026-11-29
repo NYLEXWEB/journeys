@@ -246,7 +246,7 @@ export default function TravelJournal() {
                   {coverStory.readTime && (
                     <>
                       <span className="text-[#E9E0D2]">&mdash;</span>
-                      <span className="inline-flex items-center gap-1 text-[#242424]/60">
+                      <span className="inline-flex items-center gap-1 text-[#242424]/80">
                         <Clock className="w-3 h-3 text-[#8B5E35]" />
                         {coverStory.readTime}
                       </span>
@@ -258,7 +258,7 @@ export default function TravelJournal() {
                   {coverStory.title}
                 </h3>
 
-                <p className="text-sm sm:text-[15px] text-[#242424]/75 font-light leading-relaxed max-w-2xl line-clamp-2">
+                <p className="text-sm sm:text-[15px] text-[#242424]/80 font-light leading-relaxed max-w-2xl line-clamp-2">
                   {coverStory.summary}
                 </p>
               </TextReveal>
@@ -372,7 +372,7 @@ export default function TravelJournal() {
                           {article.readTime && (
                             <>
                               <span className="text-[#242424]/30">&middot;</span>
-                              <span className="text-[#242424]/55 shrink-0">{article.readTime}</span>
+                              <span className="text-[#242424]/80 shrink-0">{article.readTime}</span>
                             </>
                           )}
                         </div>
@@ -381,7 +381,7 @@ export default function TravelJournal() {
                           {article.title}
                         </h3>
 
-                        <p className="text-xs sm:text-sm text-[#242424]/70 font-light leading-relaxed line-clamp-2">
+                        <p className="text-xs sm:text-sm text-[#242424]/80 font-light leading-relaxed line-clamp-2">
                           {article.summary}
                         </p>
                       </div>
@@ -392,7 +392,7 @@ export default function TravelJournal() {
                         <span>Read Story</span>
                         <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                       </span>
-                      <span className="font-serif italic text-xs text-[#8B5E35]/75">
+                      <span className="font-serif italic text-xs text-[#8B5E35]">
                         0{idx + 3}
                       </span>
                     </div>

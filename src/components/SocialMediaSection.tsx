@@ -178,7 +178,7 @@ export default function SocialMediaSection() {
                         </p>
                       </div>
 
-                      <p className="text-xs text-[#242424]/70 font-light leading-relaxed">
+                      <p className="text-xs text-[#242424]/80 font-light leading-relaxed">
                         {item.caption}
                       </p>
                     </div>
@@ -187,7 +187,7 @@ export default function SocialMediaSection() {
                       <span className="text-[11px] uppercase tracking-[0.18em] font-medium text-[#183D2B] group-hover:text-[#8B5E35] transition-colors">
                         {item.cta}
                       </span>
-                      <span className="text-[10px] font-serif italic text-[#8B5E35]/70">
+                      <span className="text-[10px] font-serif italic text-[#8B5E35]">
                         0{idx + 1}
                       </span>
                     </div>

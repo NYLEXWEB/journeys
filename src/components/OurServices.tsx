@@ -202,7 +202,7 @@ export default function OurServices() {
                       {currentService.title}
                     </h3>
 
-                    <p className="text-sm text-[#242424]/75 font-light leading-relaxed shrink-0">
+                    <p className="text-sm text-[#242424]/85 font-light leading-relaxed shrink-0">
                       {currentService.description}
                     </p>
 
@@ -217,7 +217,7 @@ export default function OurServices() {
                             delay: 0.05 + pIdx * 0.05,
                             ease: [0.22, 1, 0.36, 1],
                           }}
-                          className="flex items-start gap-2.5 text-xs sm:text-sm text-[#242424]/80 font-light leading-relaxed"
+                          className="flex items-start gap-2.5 text-xs sm:text-sm text-[#242424]/85 font-light leading-relaxed"
                         >
                           <span className="text-[#8B5E35] shrink-0 select-none">&mdash;</span>
                           <span>{pt}</span>
@@ -304,7 +304,7 @@ export default function OurServices() {
                         className={`font-serif italic text-sm pt-0.5 shrink-0 transition-colors ${
                           isSelected
                             ? "text-[#E9E0D2]"
-                            : "text-[#8B5E35]/75 group-hover:text-[#8B5E35]"
+                            : "text-[#8B5E35]"
                         }`}
                       >
                         {item.number}
@@ -322,7 +322,7 @@ export default function OurServices() {
                         </h3>
                         <p
                           className={`text-[11px] font-light leading-relaxed line-clamp-1 transition-colors ${
-                            isSelected ? "text-[#E9E0D2]/85" : "text-[#242424]/60"
+                            isSelected ? "text-[#E9E0D2]/90" : "text-[#242424]/80"
                           }`}
                         >
                           {item.shortVibe}

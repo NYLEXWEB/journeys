@@ -207,6 +207,7 @@ export default async function RootLayout({
       className={`${inter.variable} ${plusJakarta.variable} ${newsreader.variable} antialiased`}
     >
       <head>
+        <link rel="preconnect" href="https://5qf3311jjg.ufs.sh" crossOrigin="anonymous" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}

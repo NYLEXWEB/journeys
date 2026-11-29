@@ -43,7 +43,77 @@ export default function AboutUs() {
 
   return (
     <section id="about" className="pt-12 sm:pt-16 md:pt-20 pb-20 sm:pb-24 md:pb-28 bg-[#FFFCF5] relative overflow-hidden">
-      <div className="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      {/* Subtle Minimalist Editorial Canvas Decorations (Zero clutter, matches South India route atelier theme) */}
+      <div aria-hidden="true" className="pointer-events-none select-none absolute inset-0 overflow-hidden z-0">
+        {/* Soft Left Topographic / Compass Arcs */}
+        <svg
+          viewBox="0 0 420 420"
+          fill="none"
+          className="hidden md:block absolute -left-28 top-10 w-[340px] lg:w-[440px] h-auto text-[#8B5E35]/[0.12]"
+        >
+          <circle cx="210" cy="210" r="195" stroke="currentColor" strokeWidth="0.9" strokeDasharray="4 6" />
+          <circle cx="210" cy="210" r="145" stroke="#183D2B" strokeOpacity="0.09" strokeWidth="0.8" />
+          <circle cx="210" cy="210" r="95" stroke="currentColor" strokeWidth="0.7" />
+          <path d="M210 5 L210 35 M210 385 L210 415 M5 210 L35 210 M385 210 L415 210" stroke="currentColor" strokeWidth="0.9" />
+        </svg>
+
+        {/* Soft Right Botanical Frond & Backwater Ripple Contour */}
+        <svg
+          viewBox="0 0 460 460"
+          fill="none"
+          className="hidden md:block absolute -right-24 top-16 lg:top-20 w-[340px] lg:w-[460px] h-auto text-[#183D2B]/[0.07]"
+        >
+          <path
+            d="M390 40 C310 110 260 205 235 340"
+            stroke="currentColor"
+            strokeWidth="1.1"
+            strokeLinecap="round"
+          />
+          <path
+            d="M338 98 C292 92 252 108 220 135 M316 138 C264 132 218 152 184 185 M294 182 C238 178 192 200 160 236 M274 230 C218 228 176 250 148 286"
+            stroke="currentColor"
+            strokeWidth="0.9"
+            strokeLinecap="round"
+          />
+          <path
+            d="M352 115 C382 142 396 176 394 214 M328 162 C360 190 374 224 370 264 M304 212 C336 240 348 274 342 312"
+            stroke="#8B5E35"
+            strokeOpacity="0.14"
+            strokeWidth="0.9"
+            strokeLinecap="round"
+          />
+          <circle cx="235" cy="340" r="3" fill="#8B5E35" fillOpacity="0.22" />
+        </svg>
+
+        {/* Subtle Bottom-Right Horizon Contour Wave */}
+        <svg
+          viewBox="0 0 600 120"
+          fill="none"
+          className="hidden lg:block absolute right-8 bottom-6 w-[440px] h-auto text-[#8B5E35]/[0.14]"
+        >
+          <path d="M20 75 C140 35 260 105 380 65 C470 35 535 55 585 45" stroke="currentColor" strokeWidth="0.9" strokeDasharray="3 5" />
+          <path d="M80 95 C190 60 300 118 420 82 C500 58 550 72 590 66" stroke="#183D2B" strokeOpacity="0.08" strokeWidth="0.8" />
+        </svg>
+
+        {/* Quiet Editorial Side Stamps on Wide Screens */}
+        <div className="hidden xl:flex flex-col items-center gap-3 absolute left-6 top-1/2 -translate-y-1/2">
+          <span className="w-[1px] h-12 bg-gradient-to-b from-transparent via-[#8B5E35]/30 to-[#8B5E35]/30" />
+          <span className="text-[9px] uppercase tracking-[0.28em] text-[#8B5E35]/55 font-medium [writing-mode:vertical-rl] rotate-180">
+            Kerala &middot; South India
+          </span>
+          <span className="w-[1px] h-12 bg-gradient-to-b from-[#8B5E35]/30 via-[#8B5E35]/30 to-transparent" />
+        </div>
+
+        <div className="hidden xl:flex flex-col items-center gap-3 absolute right-6 top-1/2 -translate-y-1/2">
+          <span className="w-[1px] h-12 bg-gradient-to-b from-transparent via-[#8B5E35]/30 to-[#8B5E35]/30" />
+          <span className="text-[9px] uppercase tracking-[0.28em] text-[#8B5E35]/55 font-medium [writing-mode:vertical-rl]">
+            Unhurried &middot; Private
+          </span>
+          <span className="w-[1px] h-12 bg-gradient-to-b from-[#8B5E35]/30 via-[#8B5E35]/30 to-transparent" />
+        </div>
+      </div>
+
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 relative z-10">
         {/* Section Header */}
         <SectionHeader
           eyebrow="Our Approach"
@@ -72,7 +142,7 @@ export default function AboutUs() {
                   className={`relative flex items-center gap-2 px-3 sm:px-4 py-3 text-xs sm:text-sm font-sans tracking-wide transition-colors whitespace-nowrap cursor-pointer ${
                     isActive
                       ? "text-[#183D2B] font-medium"
-                      : "text-[#242424]/60 hover:text-[#183D2B]"
+                      : "text-[#242424]/80 hover:text-[#183D2B]"
                   }`}
                 >
                   <span>{tab.label}</span>
@@ -90,6 +160,7 @@ export default function AboutUs() {
         </TextReveal>
 
         {/* Interactive Tab Panels */}
+        <div className="max-w-6xl mx-auto">
         <AnimatePresence mode="wait">
           {/* TAB 1: OUR STORY */}
           {activeTab === "story" && (
@@ -102,33 +173,43 @@ export default function AboutUs() {
               className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center"
             >
               <div className="lg:col-span-5 group">
-                <div className="max-w-[440px] mx-auto lg:mx-0 p-2 sm:p-2.5 rounded-t-full rounded-b-none border border-[#8B5E35]/35 bg-[#FFFCF5] shadow-[0_18px_45px_rgba(24,61,43,0.09)] transition-colors duration-500 group-hover:border-[#183D2B]/60">
-                  <PhotoReveal className="relative h-[360px] sm:h-[430px] rounded-t-full rounded-b-none overflow-hidden bg-[#E9E0D2]/40 [transform:translateZ(0)]">
-                    <ParallaxPhoto className="w-full h-full relative">
-                      <Image
-                        src={about.storyImage || "/images/generated/tea-plantation-approach.webp"}
-                        alt="Munnar tea highlands and hill bungalow landscape"
-                        fill
-                        sizes="(max-width: 1024px) 100vw, 45vw"
-                        className="object-cover media-film-hover"
-                      />
-                    </ParallaxPhoto>
-                  </PhotoReveal>
+                <div className="relative max-w-[420px] mx-auto lg:mx-0">
+                  {/* Offset architectural secondary arch halo */}
+                  <div
+                    aria-hidden="true"
+                    className="hidden sm:block pointer-events-none absolute -inset-3 -bottom-2 rounded-t-full rounded-b-none border border-dashed border-[#8B5E35]/25 transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.015]"
+                  />
+                  <div className="relative p-2 sm:p-2.5 rounded-t-full rounded-b-none border border-[#8B5E35]/35 bg-[#FFFCF5] shadow-[0_18px_45px_rgba(24,61,43,0.09)] transition-colors duration-500 group-hover:border-[#183D2B]/60">
+                    <PhotoReveal className="relative h-[360px] sm:h-[430px] rounded-t-full rounded-b-none overflow-hidden bg-[#E9E0D2]/40 [transform:translateZ(0)]">
+                      <ParallaxPhoto className="w-full h-full relative">
+                        <Image
+                          src={about.storyImage || "/images/generated/tea-plantation-approach.webp"}
+                          alt="Munnar tea highlands and hill bungalow landscape"
+                          fill
+                          sizes="(max-width: 1024px) 100vw, 45vw"
+                          className="object-cover media-film-hover"
+                        />
+                      </ParallaxPhoto>
+                    </PhotoReveal>
+                  </div>
                 </div>
-                <div className="mt-3.5 max-w-[440px] mx-auto lg:mx-0 flex items-center justify-between text-xs text-[#242424]/70">
-                  <span className="uppercase tracking-[0.2em] text-[10px] text-[#8B5E35] font-medium">
+                <div className="mt-4 max-w-[420px] mx-auto lg:mx-0 flex items-center justify-between gap-4 text-xs text-[#242424]/70">
+                  <span className="uppercase tracking-[0.2em] text-[10px] text-[#8B5E35] font-medium shrink-0">
                     Western Ghats &middot; Kerala
                   </span>
-                  <p className="font-serif italic text-sm text-[#183D2B]">
+                  <p className="font-serif italic text-sm text-[#183D2B] text-right">
                     {about.storyQuote || "South India, experienced at a thoughtful pace."}
                   </p>
                 </div>
               </div>
 
               <div className="lg:col-span-7 space-y-5">
-                <span className="text-[11px] uppercase tracking-[0.2em] text-[#8B5E35] font-medium block">
-                  {about.storyBadge || "Our Story"}
-                </span>
+                <div className="inline-flex items-center gap-2.5">
+                  <span className="h-[1px] w-5 bg-[#8B5E35]/60" />
+                  <span className="text-[11px] uppercase tracking-[0.2em] text-[#8B5E35] font-medium">
+                    {about.storyBadge || "Our Story"}
+                  </span>
+                </div>
                 <h3 className="text-2xl sm:text-4xl font-serif text-[#183D2B] font-normal leading-snug">
                   {about.storyTitle || "Thoughtful journeys away from rushed tour circuits."}
                 </h3>
@@ -137,7 +218,20 @@ export default function AboutUs() {
                     "Journeys by Jibu Thomas was founded to share Kerala and South India at a human pace. Raised along these waterways and highland roads, Jibu crafts private itineraries shaped around unhurried stays, welcoming local hosts, and genuine encounters."}
                 </p>
 
-                <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                {/* Minimal Factual Editorial Pillars Strip */}
+                <div className="flex flex-wrap items-center gap-6 sm:gap-8 py-4 border-y border-[#E9E0D2]/90">
+                  {displayStats.map((st: any, sIdx: number) => (
+                    <React.Fragment key={sIdx}>
+                      {sIdx > 0 && <div className="w-[1px] h-8 bg-[#E9E0D2] hidden sm:block" />}
+                      <div>
+                        <p className="font-serif text-xl sm:text-2xl text-[#183D2B] font-light">{st.value}</p>
+                        <p className="text-[10px] text-[#8B5E35] uppercase tracking-wider mt-0.5">{st.label}</p>
+                      </div>
+                    </React.Fragment>
+                  ))}
+                </div>
+
+                <div className="pt-1 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
                   <Link
                     prefetch={true}
                     href="/about#story"
@@ -168,20 +262,26 @@ export default function AboutUs() {
               className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center"
             >
               <div className="lg:col-span-5 group">
-                <div className="max-w-[440px] mx-auto lg:mx-0 p-2 sm:p-2.5 rounded-t-full rounded-b-none border border-[#8B5E35]/35 bg-[#FFFCF5] shadow-[0_18px_45px_rgba(24,61,43,0.09)] transition-colors duration-500 group-hover:border-[#183D2B]/60">
-                  <PhotoReveal className="relative h-[370px] sm:h-[440px] rounded-t-full rounded-b-none overflow-hidden bg-[#E9E0D2]/40 [transform:translateZ(0)]">
-                    <ParallaxPhoto className="w-full h-full relative">
-                      <Image
-                        src={about.jibuImage || "/images/generated/fort-kochi-heritage.webp"}
-                        alt="Jibu Thomas - Founder of Journeys by Jibu Thomas"
-                        fill
-                        sizes="(max-width: 1024px) 100vw, 40vw"
-                        className="object-cover object-top media-film-hover"
-                      />
-                    </ParallaxPhoto>
-                  </PhotoReveal>
+                <div className="relative max-w-[420px] mx-auto lg:mx-0">
+                  <div
+                    aria-hidden="true"
+                    className="hidden sm:block pointer-events-none absolute -inset-3 -bottom-2 rounded-t-full rounded-b-none border border-dashed border-[#8B5E35]/25 transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.015]"
+                  />
+                  <div className="relative p-2 sm:p-2.5 rounded-t-full rounded-b-none border border-[#8B5E35]/35 bg-[#FFFCF5] shadow-[0_18px_45px_rgba(24,61,43,0.09)] transition-colors duration-500 group-hover:border-[#183D2B]/60">
+                    <PhotoReveal className="relative h-[370px] sm:h-[440px] rounded-t-full rounded-b-none overflow-hidden bg-[#E9E0D2]/40 [transform:translateZ(0)]">
+                      <ParallaxPhoto className="w-full h-full relative">
+                        <Image
+                          src={about.jibuImage || "/images/generated/fort-kochi-heritage.webp"}
+                          alt="Jibu Thomas - Founder of Journeys by Jibu Thomas"
+                          fill
+                          sizes="(max-width: 1024px) 100vw, 40vw"
+                          className="object-cover object-top media-film-hover"
+                        />
+                      </ParallaxPhoto>
+                    </PhotoReveal>
+                  </div>
                 </div>
-                <div className="mt-3.5 max-w-[440px] mx-auto lg:mx-0 flex items-center justify-between text-xs">
+                <div className="mt-4 max-w-[420px] mx-auto lg:mx-0 flex items-center justify-between text-xs">
                   <span className="text-[10px] uppercase tracking-[0.2em] text-[#8B5E35] font-medium">
                     {about.jibuBadge || "Founder · Lead Travel Planner"}
                   </span>
@@ -347,6 +447,7 @@ export default function AboutUs() {
             </motion.div>
           )}
         </AnimatePresence>
+        </div>
       </div>
     </section>
   );

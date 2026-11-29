@@ -22,60 +22,67 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
       return;
     }
 
-    // Add lenis classes to html element for desktop
-    document.documentElement.classList.add("lenis", "lenis-smooth");
+    // Defer smooth scroll engine initialization until browser is idle after first paint
+    let lenis: Lenis | null = null;
+    let rafId = 0;
+    let handleAnchorClick: ((e: MouseEvent) => void) | null = null;
 
-    const lenis = new Lenis({
-      duration: 0.85,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      orientation: "vertical",
-      gestureOrientation: "vertical",
-      smoothWheel: true,
-      wheelMultiplier: 1.05,
-      touchMultiplier: 0, // Never hijack touch gestures
-      infinite: false,
-    });
+    const initLenis = () => {
+      document.documentElement.classList.add("lenis", "lenis-smooth");
 
-    (window as any).__lenis = lenis;
+      lenis = new Lenis({
+        duration: 0.85,
+        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        orientation: "vertical",
+        gestureOrientation: "vertical",
+        smoothWheel: true,
+        wheelMultiplier: 1.05,
+        touchMultiplier: 0, // Never hijack touch gestures
+        infinite: false,
+      });
 
-    function raf(time: number) {
-      lenis.raf(time);
-      requestAnimationFrame(raf);
-    }
+      (window as any).__lenis = lenis;
 
-    const rafId = requestAnimationFrame(raf);
+      function raf(time: number) {
+        lenis?.raf(time);
+        rafId = requestAnimationFrame(raf);
+      }
 
-    // Smooth scroll on anchor link clicks (only when on the same page)
-    const handleAnchorClick = (e: MouseEvent) => {
-      const target = (e.target as HTMLElement).closest("a");
-      if (
-        target &&
-        target.hash &&
-        target.hash.startsWith("#") &&
-        target.origin === window.location.origin &&
-        (target.pathname === window.location.pathname || target.pathname === "")
-      ) {
-        const elem = document.querySelector(target.hash);
-        if (elem) {
-          e.preventDefault();
-          lenis.scrollTo(elem as HTMLElement, { offset: -20, duration: 1.2 });
+      rafId = requestAnimationFrame(raf);
+
+      // Smooth scroll on anchor link clicks (only when on the same page)
+      handleAnchorClick = (e: MouseEvent) => {
+        const target = (e.target as HTMLElement).closest("a");
+        if (
+          target &&
+          target.hash &&
+          target.hash.startsWith("#") &&
+          target.origin === window.location.origin &&
+          (target.pathname === window.location.pathname || target.pathname === "")
+        ) {
+          const elem = document.querySelector(target.hash);
+          if (elem && lenis) {
+            e.preventDefault();
+            lenis.scrollTo(elem as HTMLElement, { offset: -20, duration: 1.2 });
+          }
         }
+      };
+
+      document.addEventListener("click", handleAnchorClick);
+
+      if (window.location.hash) {
+        setTimeout(() => {
+          try {
+            const initialTarget = document.querySelector(window.location.hash);
+            if (initialTarget && lenis) {
+              lenis.scrollTo(initialTarget as HTMLElement, { offset: -20, duration: 1.0 });
+            }
+          } catch {}
+        }, 250);
       }
     };
 
-    document.addEventListener("click", handleAnchorClick);
-
-    // If page arrived with a hash (e.g. from another page linking to /#destinations), scroll to it smoothly
-    if (window.location.hash) {
-      setTimeout(() => {
-        try {
-          const initialTarget = document.querySelector(window.location.hash);
-          if (initialTarget) {
-            lenis.scrollTo(initialTarget as HTMLElement, { offset: -20, duration: 1.0 });
-          }
-        } catch { }
-      }, 300);
-    }
+    const idleTimer = setTimeout(initLenis, 180);
 
     // Handle BFCache (Back-Forward Cache) restoration smoothly
     const handlePageShow = (e: PageTransitionEvent) => {

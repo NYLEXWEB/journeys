@@ -124,7 +124,7 @@ export default function ContactUs() {
               <h3 className="font-serif text-xl sm:text-2xl text-[#183D2B] font-normal leading-snug">
                 Have clearer dates, interests, or group preferences?
               </h3>
-              <p className="text-xs sm:text-sm text-[#242424]/75 font-light leading-relaxed">
+              <p className="text-xs sm:text-sm text-[#242424]/85 font-light leading-relaxed">
                 Walk through our four-step planner to share preferred regions, pace, stays, budget, and dietary or mobility requirements.
               </p>
               <div className="pt-1">

@@ -278,7 +278,7 @@ export default function Navbar() {
       }
     };
 
-    updatePosition();
+    const initRaf = window.requestAnimationFrame(() => updatePosition());
 
     let ticking = false;
     const onScrollOrResize = () => {
@@ -295,6 +295,7 @@ export default function Navbar() {
     window.addEventListener("resize", onScrollOrResize, { passive: true });
 
     return () => {
+      window.cancelAnimationFrame(initRaf);
       window.removeEventListener("scroll", onScrollOrResize);
       window.removeEventListener("resize", onScrollOrResize);
     };

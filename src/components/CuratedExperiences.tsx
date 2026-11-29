@@ -217,11 +217,11 @@ export default function CuratedExperiences() {
         className={`${
           shouldReduceMotion
             ? ""
-            : "sticky top-0 h-[100dvh] flex flex-col justify-center overflow-hidden pt-16 sm:pt-20 pb-8 sm:pb-12"
+            : "sticky top-0 h-[100dvh] flex flex-col justify-start [@media(min-height:880px)]:justify-center overflow-hidden pt-[88px] sm:pt-[96px] pb-6 sm:pb-10"
         }`}
       >
         {/* Section Header */}
-        <div className="max-w-[1680px] w-full mx-auto px-4 sm:px-6 lg:px-8 relative z-10 mb-6 sm:mb-10 shrink-0">
+        <div className="max-w-[1680px] w-full mx-auto px-4 sm:px-6 lg:px-8 relative z-10 mb-5 sm:mb-7 shrink-0">
           <SectionHeader
             eyebrow="Curated Experiences"
             heading={
@@ -252,7 +252,7 @@ export default function CuratedExperiences() {
 
           {/* Horizontal Scroll Progress Indicator */}
           {!shouldReduceMotion && (
-            <div className="w-full h-[1.5px] bg-[#E9E0D2]/60 overflow-hidden">
+            <div className="w-32 sm:w-44 md:w-52 mx-auto mt-3 h-[1.5px] bg-[#E9E0D2]/60 overflow-hidden rounded-full">
               <motion.div
                 style={{ scaleX: smoothProgress, transformOrigin: "left" }}
                 className="h-full bg-[#8B5E35]"
@@ -281,7 +281,7 @@ export default function CuratedExperiences() {
                 <InteractiveFrame className="rounded-xl h-full">
                   <Link
                     href={`/experiences/${exp.id}`}
-                    className="group relative h-[340px] sm:h-[400px] lg:h-[440px] rounded-xl overflow-hidden cursor-pointer select-none bg-[#183D2B] block shadow-[0_12px_32px_rgba(24,61,43,0.10)] hover:shadow-[0_24px_55px_rgba(24,61,43,0.22)] transition-shadow duration-500"
+                    className="group relative h-[300px] sm:h-[38dvh] lg:h-[41dvh] min-h-[290px] max-h-[440px] rounded-xl overflow-hidden cursor-pointer select-none bg-[#183D2B] block shadow-[0_12px_32px_rgba(24,61,43,0.10)] hover:shadow-[0_24px_55px_rgba(24,61,43,0.22)] transition-shadow duration-500"
                   >
                     <Image
                       src={exp.image}

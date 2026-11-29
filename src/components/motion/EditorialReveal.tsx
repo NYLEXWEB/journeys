@@ -60,23 +60,104 @@ export function HeadingReveal({
   }
 
   return (
-    <div ref={containerRef} className={`overflow-hidden ${className}`}>
+    <div ref={containerRef} className={`overflow-hidden py-1.5 -my-1.5 px-1 -mx-1 ${className}`}>
       <motion.div
-        initial={{ y: "85%", skewY: 2 }}
+        initial={{ y: "92%", skewY: 1.6 }}
         animate={
           isVisible
             ? { y: "0%", skewY: 0 }
-            : { y: "85%", skewY: 2 }
+            : { y: "92%", skewY: 1.6 }
         }
         transition={{
-          duration: 0.85,
+          duration: 0.92,
           delay,
           ease: EDITORIAL_EASE,
         }}
-        style={{ transformOrigin: "left bottom", willChange: "transform" }}
+        style={{ transformOrigin: "center bottom", willChange: "transform" }}
+        className="transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
       >
         {children}
       </motion.div>
+    </div>
+  );
+}
+
+interface SectionHeaderProps {
+  eyebrow: string;
+  heading: React.ReactNode;
+  subtitle?: React.ReactNode;
+  rightSlot?: React.ReactNode;
+  className?: string;
+}
+
+/**
+ * Unified Centered Luxury Editorial Section Header:
+ * Dual-color metallic gradient heading, symmetric bronze eyebrow bars,
+ * compact centered hairline accent, and optional centered controls/links.
+ */
+export function SectionHeader({
+  eyebrow,
+  heading,
+  subtitle,
+  rightSlot,
+  className = "mb-8 sm:mb-12",
+}: SectionHeaderProps) {
+  const headerRef = useRef<HTMLDivElement>(null);
+  const isVisible = useReliableReveal(headerRef);
+  const shouldReduceMotion = useReducedMotion();
+
+  return (
+    <div ref={headerRef} className={`group/header ${className}`}>
+      <div className="relative flex flex-col items-center text-center gap-4 sm:gap-5 pb-2">
+        <div className="space-y-3 max-w-4xl mx-auto flex flex-col items-center">
+          <TextReveal>
+            <div className="inline-flex items-center justify-center gap-3">
+              <span
+                aria-hidden="true"
+                className="h-[1.5px] w-6 sm:w-8 group-hover/header:w-12 rounded-full bg-gradient-to-r from-transparent via-[#8B5E35] to-[#D6A868] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+              />
+              <span className="editorial-eyebrow">{eyebrow}</span>
+              <span
+                aria-hidden="true"
+                className="h-[1.5px] w-6 sm:w-8 group-hover/header:w-12 rounded-full bg-gradient-to-l from-transparent via-[#8B5E35] to-[#D6A868] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+              />
+            </div>
+          </TextReveal>
+
+          <HeadingReveal delay={0.08}>
+            <h2 className="editorial-heading text-2xl min-[400px]:text-3xl sm:text-4xl lg:text-[2.85rem] xl:text-[3.15rem]">
+              {heading}
+            </h2>
+          </HeadingReveal>
+
+          {subtitle && <TextReveal delay={0.14}>{subtitle}</TextReveal>}
+        </div>
+
+        {/* Short Centered Architectural Hairline + Animated Accent Rule */}
+        <div className="relative w-32 sm:w-44 md:w-52 mx-auto h-[1px] bg-gradient-to-r from-transparent via-[#E9E0D2] to-transparent">
+          {shouldReduceMotion ? (
+            <span
+              aria-hidden="true"
+              className="absolute -top-[0.5px] left-1/2 -translate-x-1/2 h-[2px] w-14 sm:w-16 bg-gradient-to-r from-transparent via-[#8B5E35] to-transparent"
+            />
+          ) : (
+            <motion.span
+              aria-hidden="true"
+              initial={{ scaleX: 0 }}
+              animate={isVisible ? { scaleX: 1 } : { scaleX: 0 }}
+              transition={{ duration: 0.95, delay: 0.18, ease: EDITORIAL_EASE }}
+              style={{ transformOrigin: "center center" }}
+              className="absolute -top-[0.5px] left-1/2 -translate-x-1/2 h-[2px] w-14 sm:w-16 group-hover/header:w-28 sm:group-hover/header:w-36 bg-gradient-to-r from-transparent via-[#8B5E35] to-transparent transition-[width] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
+            />
+          )}
+        </div>
+
+        {rightSlot && (
+          <TextReveal delay={0.14} className="flex justify-center shrink-0 pt-1">
+            {rightSlot}
+          </TextReveal>
+        )}
+      </div>
     </div>
   );
 }

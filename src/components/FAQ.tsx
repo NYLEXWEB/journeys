@@ -116,13 +116,13 @@ export default function FAQ() {
         <TextReveal delay={0.12}>
           <div className="mt-10 sm:mt-12 p-6 sm:p-8 rounded-xl bg-[#F4EDE2]/75 border border-[#E9E0D2] flex flex-col md:flex-row items-center justify-between gap-6">
             <div className="space-y-1.5 text-center md:text-left">
-              <span className="text-[11px] uppercase tracking-[0.2em] text-[#8B5E35] font-medium block">
+              <span className="text-[11px] uppercase tracking-[0.2em] text-[#7A5029] font-medium block">
                 Have a specific question?
               </span>
               <h4 className="font-serif text-xl sm:text-2xl font-normal text-[#183D2B]">
                 Speak directly with Jibu Thomas
               </h4>
-              <p className="text-xs sm:text-sm text-[#242424]/75 font-light max-w-xl">
+              <p className="text-xs sm:text-sm text-[#242424]/85 font-light max-w-xl">
                 Personal answers matched to your travel window, group needs, and South India route.
               </p>
             </div>

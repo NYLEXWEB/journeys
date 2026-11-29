@@ -7,6 +7,7 @@ import TravelWithJibu from "@/components/TravelWithJibu";
 import OurServices from "@/components/OurServices";
 import TravelJournal from "@/components/TravelJournal";
 import GoogleReviews from "@/components/GoogleReviews";
+import SocialMediaSection from "@/components/SocialMediaSection";
 import FAQ from "@/components/FAQ";
 import ContactUs from "@/components/ContactUs";
 import Footer from "@/components/Footer";
@@ -101,16 +102,21 @@ export default function Home() {
             </StackingSection>
 
             {/* 7. Guest Stories (Renders only genuine published reviews when present in CMS) */}
-            <StackingSection zIndex={22} disableScale={true}>
+            <StackingSection zIndex={21} disableScale={true}>
               <GoogleReviews />
             </StackingSection>
 
-            {/* 8. Frequently Asked Questions */}
+            {/* 8. Social Media Community Channels */}
+            <StackingSection zIndex={22} disableOverlap={true}>
+              <SocialMediaSection />
+            </StackingSection>
+
+            {/* 9. Frequently Asked Questions */}
             <StackingSection zIndex={23} disableOverlap={true}>
               <FAQ />
             </StackingSection>
 
-            {/* 9. Quick Consultation / Plan Your Journey */}
+            {/* 10. Quick Consultation / Plan Your Journey */}
             <StackingSection zIndex={24} disableOverlap={true}>
               <ContactUs />
             </StackingSection>

@@ -3,7 +3,7 @@ import { connectToDatabase } from "@/lib/db";
 import { verifyAuthRequest } from "@/lib/auth";
 import { JourneyModel } from "@/models/Journey";
 import { INITIAL_JOURNEYS } from "@/lib/seedData";
-import { invalidateContentCache } from "@/lib/contentService";
+import { invalidateContentCache, applyNumberedSectionImages } from "@/lib/contentService";
 
 export async function GET() {
   try {
@@ -13,7 +13,10 @@ export async function GET() {
     }
     const journeys = await JourneyModel.find().sort({ order: 1 }).lean();
     return NextResponse.json({
-      journeys: journeys.length ? journeys : INITIAL_JOURNEYS,
+      journeys: applyNumberedSectionImages(
+        journeys.length ? journeys : INITIAL_JOURNEYS,
+        INITIAL_JOURNEYS
+      ),
       isLiveDb: true,
     });
   } catch (err: any) {

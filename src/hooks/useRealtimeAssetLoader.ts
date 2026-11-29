@@ -61,7 +61,7 @@ export const DEFAULT_CRITICAL_ASSETS: AssetConfig[] = [
   },
   {
     id: "chauffeur-service",
-    src: "/images/services/private-chauffeur.webp",
+    src: "/images/WAYS TO TRAVEL & STAYS/29.jpg",
     type: "image",
     weight: 1,
   },

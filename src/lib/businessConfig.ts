@@ -101,7 +101,22 @@ export function resolveFooterContent(cmsFooter?: any): ResolvedFooterContent {
     if (!s?.active || !s?.url) return false;
     try {
       const u = new URL(s.url);
-      if (["instagram.com", "www.instagram.com", "facebook.com", "www.facebook.com", "youtube.com", "www.youtube.com"].includes(u.hostname)) {
+      if (
+        [
+          "instagram.com",
+          "www.instagram.com",
+          "facebook.com",
+          "www.facebook.com",
+          "youtube.com",
+          "www.youtube.com",
+          "x.com",
+          "www.x.com",
+          "twitter.com",
+          "www.twitter.com",
+          "threads.net",
+          "www.threads.net",
+        ].includes(u.hostname)
+      ) {
         return u.pathname.length > 1;
       }
       return true;

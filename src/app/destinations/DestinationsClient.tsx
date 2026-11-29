@@ -287,7 +287,7 @@ export default function DestinationsClient() {
                 >
                   <div className="relative h-52 bg-[#183D2B]">
                     <Image
-                      src={stay.image || "/images/services/handpicked-stays.webp"}
+                      src={stay.image || "/images/WAYS TO TRAVEL & STAYS/30.jpg"}
                       alt={stay.name}
                       fill
                       sizes="(max-width: 768px) 100vw, 33vw"

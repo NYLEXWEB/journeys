@@ -3,7 +3,7 @@ import { connectToDatabase } from "@/lib/db";
 import { verifyAuthRequest } from "@/lib/auth";
 import { ExperienceModel } from "@/models/Experience";
 import { INITIAL_EXPERIENCES } from "@/lib/seedData";
-import { invalidateContentCache } from "@/lib/contentService";
+import { invalidateContentCache, applyNumberedSectionImages } from "@/lib/contentService";
 
 export async function GET() {
   try {
@@ -13,7 +13,10 @@ export async function GET() {
     }
     const experiences = await ExperienceModel.find().sort({ order: 1 }).lean();
     return NextResponse.json({
-      experiences: experiences.length ? experiences : INITIAL_EXPERIENCES,
+      experiences: applyNumberedSectionImages(
+        experiences.length ? experiences : INITIAL_EXPERIENCES,
+        INITIAL_EXPERIENCES
+      ),
       isLiveDb: true,
     });
   } catch (err: any) {

@@ -111,18 +111,20 @@ export default function AboutUs() {
               className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center"
             >
               <div className="lg:col-span-5 group">
-                <PhotoReveal className="relative h-72 sm:h-96 rounded-xl overflow-hidden bg-[#E9E0D2]/40">
-                  <ParallaxPhoto className="w-full h-full relative">
-                    <Image
-                      src={about.storyImage || "/images/generated/tea-plantation-approach.webp"}
-                      alt="Munnar tea highlands and hill bungalow landscape"
-                      fill
-                      sizes="(max-width: 1024px) 100vw, 45vw"
-                      className="object-cover media-film-hover"
-                    />
-                  </ParallaxPhoto>
-                </PhotoReveal>
-                <div className="mt-3 flex items-center justify-between text-xs text-[#242424]/70">
+                <div className="max-w-[440px] mx-auto lg:mx-0 p-2 sm:p-2.5 rounded-t-full rounded-b-none border border-[#8B5E35]/35 bg-[#FFFCF5] shadow-[0_18px_45px_rgba(24,61,43,0.09)] transition-colors duration-500 group-hover:border-[#183D2B]/60">
+                  <PhotoReveal className="relative h-[360px] sm:h-[430px] rounded-t-full rounded-b-none overflow-hidden bg-[#E9E0D2]/40 [transform:translateZ(0)]">
+                    <ParallaxPhoto className="w-full h-full relative">
+                      <Image
+                        src={about.storyImage || "/images/generated/tea-plantation-approach.webp"}
+                        alt="Munnar tea highlands and hill bungalow landscape"
+                        fill
+                        sizes="(max-width: 1024px) 100vw, 45vw"
+                        className="object-cover media-film-hover"
+                      />
+                    </ParallaxPhoto>
+                  </PhotoReveal>
+                </div>
+                <div className="mt-3.5 max-w-[440px] mx-auto lg:mx-0 flex items-center justify-between text-xs text-[#242424]/70">
                   <span className="uppercase tracking-[0.2em] text-[10px] text-[#8B5E35] font-medium">
                     Western Ghats &middot; Kerala
                   </span>
@@ -175,18 +177,20 @@ export default function AboutUs() {
               className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center"
             >
               <div className="lg:col-span-5 group">
-                <PhotoReveal className="relative h-80 sm:h-[420px] rounded-xl overflow-hidden bg-[#E9E0D2]/40">
-                  <ParallaxPhoto className="w-full h-full relative">
-                    <Image
-                      src={about.jibuImage || "/images/generated/fort-kochi-heritage.webp"}
-                      alt="Jibu Thomas - Founder of Journeys by Jibu Thomas"
-                      fill
-                      sizes="(max-width: 1024px) 100vw, 40vw"
-                      className="object-cover object-top media-film-hover"
-                    />
-                  </ParallaxPhoto>
-                </PhotoReveal>
-                <div className="mt-3 flex items-center justify-between text-xs">
+                <div className="max-w-[440px] mx-auto lg:mx-0 p-2 sm:p-2.5 rounded-t-full rounded-b-none border border-[#8B5E35]/35 bg-[#FFFCF5] shadow-[0_18px_45px_rgba(24,61,43,0.09)] transition-colors duration-500 group-hover:border-[#183D2B]/60">
+                  <PhotoReveal className="relative h-[370px] sm:h-[440px] rounded-t-full rounded-b-none overflow-hidden bg-[#E9E0D2]/40 [transform:translateZ(0)]">
+                    <ParallaxPhoto className="w-full h-full relative">
+                      <Image
+                        src={about.jibuImage || "/images/generated/fort-kochi-heritage.webp"}
+                        alt="Jibu Thomas - Founder of Journeys by Jibu Thomas"
+                        fill
+                        sizes="(max-width: 1024px) 100vw, 40vw"
+                        className="object-cover object-top media-film-hover"
+                      />
+                    </ParallaxPhoto>
+                  </PhotoReveal>
+                </div>
+                <div className="mt-3.5 max-w-[440px] mx-auto lg:mx-0 flex items-center justify-between text-xs">
                   <span className="text-[10px] uppercase tracking-[0.2em] text-[#8B5E35] font-medium">
                     {about.jibuBadge || "Founder · Lead Travel Planner"}
                   </span>

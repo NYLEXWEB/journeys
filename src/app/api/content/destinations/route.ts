@@ -3,7 +3,7 @@ import { connectToDatabase } from "@/lib/db";
 import { verifyAuthRequest } from "@/lib/auth";
 import { DestinationModel } from "@/models/Destination";
 import { INITIAL_DESTINATIONS } from "@/lib/seedData";
-import { invalidateContentCache } from "@/lib/contentService";
+import { invalidateContentCache, applyNumberedSectionImages } from "@/lib/contentService";
 
 export async function GET() {
   try {
@@ -13,7 +13,10 @@ export async function GET() {
     }
     const destinations = await DestinationModel.find().sort({ order: 1 }).lean();
     return NextResponse.json({
-      destinations: destinations.length ? destinations : INITIAL_DESTINATIONS,
+      destinations: applyNumberedSectionImages(
+        destinations.length ? destinations : INITIAL_DESTINATIONS,
+        INITIAL_DESTINATIONS
+      ),
       isLiveDb: true,
     });
   } catch (err: any) {

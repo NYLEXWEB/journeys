@@ -88,6 +88,40 @@ export function invalidateContentCache() {
   }
 }
 
+// Remap legacy generated/service default paths on DB records to the curated numbered section photos
+// while preserving any custom admin-uploaded cloud URLs (e.g., utfs.io / ufs.sh).
+const LEGACY_IMAGE_PREFIXES = ["/images/generated/", "/images/services/"];
+
+export function applyNumberedSectionImages(
+  items: any[],
+  defaults: Array<{ id: string; image: string }>
+): any[] {
+  const defaultById = new Map(defaults.map((d) => [d.id, d.image]));
+  const aliasIds: Record<string, string> = {
+    "nature-wildlife-circuit": "nature-wildlife",
+    "coastal-escapes": "beaches-coastal",
+    "culinary-tours": "culinary-food",
+    "village-encounters": "village-community",
+    "family-senior": "family-senior-friendly",
+  };
+
+  return items.map((item, idx) => {
+    if (!item) return item;
+    const img = String(item.image || "");
+    const isLegacyOrEmpty =
+      !img || LEGACY_IMAGE_PREFIXES.some((prefix) => img.startsWith(prefix));
+    if (!isLegacyOrEmpty) return item;
+
+    const canonicalId = aliasIds[item.id] || item.id;
+    const mappedImage =
+      defaultById.get(item.id) ||
+      defaultById.get(canonicalId) ||
+      defaults[idx]?.image;
+
+    return mappedImage ? { ...item, image: mappedImage } : item;
+  });
+}
+
 export async function getLiveWebsiteContent(): Promise<WebsiteContentData> {
   const now = Date.now();
   const cached = globalForCache.__jbjtCachedContent;
@@ -140,14 +174,26 @@ export async function getLiveWebsiteContent(): Promise<WebsiteContentData> {
     const result: WebsiteContentData = {
       isLiveDb: true,
       heroSlides: heroSlides.length ? heroSlides : INITIAL_HERO_SLIDES,
-      destinations: destinations.length ? destinations : INITIAL_DESTINATIONS,
-      experiences: experiences.length ? experiences : INITIAL_EXPERIENCES,
-      journeys: journeys.length ? journeys : INITIAL_JOURNEYS,
+      destinations: applyNumberedSectionImages(
+        destinations.length ? destinations : INITIAL_DESTINATIONS,
+        INITIAL_DESTINATIONS
+      ),
+      experiences: applyNumberedSectionImages(
+        experiences.length ? experiences : INITIAL_EXPERIENCES,
+        INITIAL_EXPERIENCES
+      ),
+      journeys: applyNumberedSectionImages(
+        journeys.length ? journeys : INITIAL_JOURNEYS,
+        INITIAL_JOURNEYS
+      ),
       stays: stays || [],
       reviews: reviews || [],
       contactInfo: contactInfoDoc || INITIAL_CONTACT_INFO,
       footerContent: footerContentDoc || INITIAL_FOOTER_CONTENT,
-      services: services.length ? services : INITIAL_SERVICES,
+      services: applyNumberedSectionImages(
+        services.length ? services : INITIAL_SERVICES,
+        INITIAL_SERVICES
+      ),
       journal: journal.length ? journal : INITIAL_JOURNAL,
       about: aboutDoc || INITIAL_ABOUT,
       faqs: faqs.length ? faqs : INITIAL_FAQS,

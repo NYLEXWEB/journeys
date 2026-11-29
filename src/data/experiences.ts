@@ -14,7 +14,7 @@ export const EXPERIENCES_DATA: StaticExperienceItem[] = [
     id: "backwaters",
     number: "01",
     title: "Backwater & Houseboat Experiences",
-    image: "/images/generated/houseboat-backwaters.webp",
+    image: "/images/CURATED EXPERIENCES/17.jpg",
     idealDuration: "1 to 3 Nights",
     locations: "Alleppey · Kumarakom · Vembanad Lake",
     description:
@@ -30,7 +30,7 @@ export const EXPERIENCES_DATA: StaticExperienceItem[] = [
     id: "hill-stations",
     number: "02",
     title: "Hill Stations & Plantation Trails",
-    image: "/images/generated/tea-plantation-approach.webp",
+    image: "/images/CURATED EXPERIENCES/18.jpg",
     idealDuration: "3 to 5 Days",
     locations: "Munnar · Wayanad · Ooty · Coorg",
     description:
@@ -46,7 +46,7 @@ export const EXPERIENCES_DATA: StaticExperienceItem[] = [
     id: "nature-wildlife",
     number: "03",
     title: "Nature & Wildlife Experiences",
-    image: "/images/generated/hero-kerala.webp",
+    image: "/images/CURATED EXPERIENCES/19.jpg",
     idealDuration: "2 to 4 Days",
     locations: "Thekkady · Wayanad · Periyar · Nagarhole",
     description:
@@ -62,7 +62,7 @@ export const EXPERIENCES_DATA: StaticExperienceItem[] = [
     id: "culture-heritage",
     number: "04",
     title: "Culture & Heritage Journeys",
-    image: "/images/generated/fort-kochi-heritage.webp",
+    image: "/images/CURATED EXPERIENCES/20.jpg",
     idealDuration: "3 to 6 Days",
     locations: "Fort Kochi · Kannur · Madurai · Mysore · Hampi",
     description:
@@ -78,7 +78,7 @@ export const EXPERIENCES_DATA: StaticExperienceItem[] = [
     id: "beaches-coastal",
     number: "05",
     title: "Beaches & Coastal Escapes",
-    image: "/images/generated/coastal-varkala.webp",
+    image: "/images/CURATED EXPERIENCES/21.jpg",
     idealDuration: "3 to 5 Days",
     locations: "Varkala · Marari · Kovalam · Bekal",
     description:
@@ -94,7 +94,7 @@ export const EXPERIENCES_DATA: StaticExperienceItem[] = [
     id: "culinary-food",
     number: "06",
     title: "Culinary & Local Food Experiences",
-    image: "/images/generated/traditional-cuisine.webp",
+    image: "/images/CURATED EXPERIENCES/22.jpg",
     idealDuration: "Custom Integrated",
     locations: "Central Kerala · Fort Kochi · Kozhikode · Chettinad",
     description:
@@ -110,7 +110,7 @@ export const EXPERIENCES_DATA: StaticExperienceItem[] = [
     id: "village-community",
     number: "07",
     title: "Village & Community Experiences",
-    image: "/images/generated/spice-gardens.webp",
+    image: "/images/CURATED EXPERIENCES/23.jpg",
     idealDuration: "Full / Half Day",
     locations: "Kumbalangi · Aymanam · Wayanad · Alleppey Countryside",
     description:

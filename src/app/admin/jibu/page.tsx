@@ -2049,7 +2049,7 @@ export default function AdminPage() {
                       >
                         <div className="relative h-44 w-full bg-neutral-100 overflow-hidden">
                           <img
-                            src={srv.image || "/images/services/private-chauffeur.webp"}
+                            src={srv.image || "/images/WAYS TO TRAVEL & STAYS/29.jpg"}
                             alt={srv.title}
                             className="w-full h-full object-cover"
                           />
@@ -2170,7 +2170,7 @@ export default function AdminPage() {
                         >
                           <div className="relative h-44 w-full bg-neutral-100 overflow-hidden">
                             <img
-                              src={stay.image || "/images/services/handpicked-stays.webp"}
+                              src={stay.image || "/images/WAYS TO TRAVEL & STAYS/30.jpg"}
                               alt={stay.name}
                               className="w-full h-full object-cover"
                             />
@@ -2852,6 +2852,16 @@ export default function AdminPage() {
                           url: formData.get("social_youtube") as string,
                           active: formData.get("social_youtube_active") === "on",
                         },
+                        {
+                          platform: "X",
+                          url: formData.get("social_x") as string,
+                          active: formData.get("social_x_active") === "on",
+                        },
+                        {
+                          platform: "Threads",
+                          url: formData.get("social_threads") as string,
+                          active: formData.get("social_threads_active") === "on",
+                        },
                       ];
 
                       handleSaveFooter({
@@ -2918,9 +2928,11 @@ export default function AdminPage() {
 
                       {[
                         { platform: "WhatsApp", field: "social_whatsapp", defaultUrl: "https://wa.me/919847030110" },
-                        { platform: "Instagram", field: "social_instagram", defaultUrl: "https://instagram.com" },
-                        { platform: "Facebook", field: "social_facebook", defaultUrl: "https://facebook.com" },
-                        { platform: "YouTube", field: "social_youtube", defaultUrl: "https://youtube.com" },
+                        { platform: "Instagram", field: "social_instagram", defaultUrl: "https://instagram.com/journeysbyjibu" },
+                        { platform: "Facebook", field: "social_facebook", defaultUrl: "https://facebook.com/journeysbyjibu" },
+                        { platform: "YouTube", field: "social_youtube", defaultUrl: "https://youtube.com/@journeysbyjibu" },
+                        { platform: "X", field: "social_x", defaultUrl: "https://x.com/journeysbyjibu" },
+                        { platform: "Threads", field: "social_threads", defaultUrl: "https://www.threads.net/@journeysbyjibu" },
                       ].map((item) => {
                         const existingLink = content?.footerContent?.socialLinks?.find(
                           (s: any) => s.platform.toLowerCase() === item.platform.toLowerCase()

@@ -3,7 +3,7 @@ import { connectDB } from "@/lib/db";
 import { ServiceModel } from "@/models/Service";
 import { getAdminSession } from "@/lib/auth";
 import { INITIAL_SERVICES } from "@/lib/seedData";
-import { invalidateContentCache } from "@/lib/contentService";
+import { invalidateContentCache, applyNumberedSectionImages } from "@/lib/contentService";
 
 export async function GET() {
   try {
@@ -17,7 +17,10 @@ export async function GET() {
       return NextResponse.json({ success: true, services: INITIAL_SERVICES });
     }
 
-    return NextResponse.json({ success: true, services });
+    return NextResponse.json({
+      success: true,
+      services: applyNumberedSectionImages(services, INITIAL_SERVICES),
+    });
   } catch (error: any) {
     console.error("[Services GET Error]:", error);
     return NextResponse.json({ success: true, services: INITIAL_SERVICES });
@@ -54,7 +57,7 @@ export async function POST(req: NextRequest) {
       shortVibe: shortVibe || "",
       description: description.trim(),
       points: Array.isArray(points) ? points : [],
-      image: image || "/images/services/private-chauffeur.webp",
+      image: image || "/images/WAYS TO TRAVEL & STAYS/29.jpg",
       order: Number(order) || 0,
     });
 

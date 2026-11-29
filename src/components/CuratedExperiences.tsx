@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useMemo } from "react";
+import React, { useMemo, useRef, useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { motion, useScroll, useTransform, useSpring, useReducedMotion } from "framer-motion";
 import {
   Waves,
   Mountain,
@@ -12,10 +13,11 @@ import {
   UtensilsCrossed,
   Users2,
   ArrowUpRight,
+  ArrowLeft,
 } from "lucide-react";
 import { useWebsiteContent } from "@/hooks/useWebsiteContent";
 import { isPubliclyPublished } from "@/lib/businessConfig";
-import { HeadingReveal, TextReveal, StaggerItem, InteractiveFrame } from "./motion/EditorialReveal";
+import { HeadingReveal, TextReveal, InteractiveFrame } from "./motion/EditorialReveal";
 
 export interface ExperienceItem {
   id: string;
@@ -34,7 +36,7 @@ export const EXPERIENCES_DATA: ExperienceItem[] = [
     id: "backwaters",
     number: "01",
     title: "Backwater & Houseboat Experiences",
-    image: "/images/generated/houseboat-backwaters.webp",
+    image: "/images/CURATED EXPERIENCES/17.jpg",
     icon: Waves,
     idealDuration: "1 to 3 Nights",
     locations: "Alleppey · Kumarakom · Vembanad Lake",
@@ -51,7 +53,7 @@ export const EXPERIENCES_DATA: ExperienceItem[] = [
     id: "hill-stations",
     number: "02",
     title: "Hill Stations & Plantation Trails",
-    image: "/images/generated/tea-plantation-approach.webp",
+    image: "/images/CURATED EXPERIENCES/18.jpg",
     icon: Mountain,
     idealDuration: "3 to 5 Days",
     locations: "Munnar · Wayanad · Ooty · Coorg",
@@ -68,7 +70,7 @@ export const EXPERIENCES_DATA: ExperienceItem[] = [
     id: "nature-wildlife",
     number: "03",
     title: "Nature & Wildlife Experiences",
-    image: "/images/generated/hero-kerala.webp",
+    image: "/images/CURATED EXPERIENCES/19.jpg",
     icon: Trees,
     idealDuration: "2 to 4 Days",
     locations: "Thekkady · Wayanad · Periyar · Nagarhole",
@@ -85,7 +87,7 @@ export const EXPERIENCES_DATA: ExperienceItem[] = [
     id: "culture-heritage",
     number: "04",
     title: "Culture & Heritage Journeys",
-    image: "/images/generated/fort-kochi-heritage.webp",
+    image: "/images/CURATED EXPERIENCES/20.jpg",
     icon: Landmark,
     idealDuration: "3 to 6 Days",
     locations: "Fort Kochi · Kannur · Madurai · Mysore · Hampi",
@@ -102,7 +104,7 @@ export const EXPERIENCES_DATA: ExperienceItem[] = [
     id: "beaches-coastal",
     number: "05",
     title: "Beaches & Coastal Escapes",
-    image: "/images/generated/coastal-varkala.webp",
+    image: "/images/CURATED EXPERIENCES/21.jpg",
     icon: Sun,
     idealDuration: "3 to 5 Days",
     locations: "Varkala · Marari · Kovalam · Bekal",
@@ -119,7 +121,7 @@ export const EXPERIENCES_DATA: ExperienceItem[] = [
     id: "culinary-food",
     number: "06",
     title: "Culinary & Local Food Experiences",
-    image: "/images/generated/traditional-cuisine.webp",
+    image: "/images/CURATED EXPERIENCES/22.jpg",
     icon: UtensilsCrossed,
     idealDuration: "Custom Integrated",
     locations: "Central Kerala · Fort Kochi · Kozhikode · Chettinad",
@@ -136,7 +138,7 @@ export const EXPERIENCES_DATA: ExperienceItem[] = [
     id: "village-community",
     number: "07",
     title: "Village & Community Experiences",
-    image: "/images/generated/spice-gardens.webp",
+    image: "/images/CURATED EXPERIENCES/23.jpg",
     icon: Users2,
     idealDuration: "Full / Half Day",
     locations: "Kumbalangi · Aymanam · Wayanad · Alleppey Countryside",
@@ -151,19 +153,9 @@ export const EXPERIENCES_DATA: ExperienceItem[] = [
   },
 ];
 
-// Alternating editorial column spans on lg/xl grids so cards never feel like uniform boxed clones
-const EDITORIAL_SPAN_PATTERN = [
-  "lg:col-span-7",
-  "lg:col-span-5",
-  "lg:col-span-4",
-  "lg:col-span-4",
-  "lg:col-span-4",
-  "lg:col-span-6",
-  "lg:col-span-6",
-];
-
 export default function CuratedExperiences() {
   const content = useWebsiteContent();
+  const shouldReduceMotion = useReducedMotion();
 
   const experiencesData: ExperienceItem[] = useMemo(() => {
     const raw =
@@ -173,13 +165,65 @@ export default function CuratedExperiences() {
     return raw.filter((e: any) => isPubliclyPublished(e));
   }, [content.experiences]);
 
+  const sectionRef = useRef<HTMLElement>(null);
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const [maxScroll, setMaxScroll] = useState(1400);
+
+  useEffect(() => {
+    const updateBounds = () => {
+      if (!viewportRef.current || !trackRef.current) return;
+      const trackWidth = trackRef.current.scrollWidth;
+      const viewportWidth = viewportRef.current.clientWidth;
+      const overflow = Math.max(0, trackWidth - viewportWidth + 32);
+      setMaxScroll(overflow);
+    };
+
+    updateBounds();
+    const ro = new ResizeObserver(updateBounds);
+    if (viewportRef.current) ro.observe(viewportRef.current);
+    if (trackRef.current) ro.observe(trackRef.current);
+    window.addEventListener("resize", updateBounds, { passive: true });
+
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", updateBounds);
+    };
+  }, [experiencesData.length]);
+
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start start", "end end"],
+  });
+
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 110,
+    damping: 24,
+    restDelta: 0.001,
+  });
+
+  // Starts slightly offset on the right (+48px) and glides leftwards (-maxScroll) as user scrolls down
+  const x = useTransform(smoothProgress, [0, 1], [48, -maxScroll]);
+
   return (
-    <section id="experiences" className="pt-12 sm:pt-16 md:pt-20 pb-20 sm:pb-24 md:pb-28 bg-[#FFFCF5] relative overflow-visible">
-      <div className="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+    <section
+      ref={sectionRef}
+      id="experiences"
+      className={`relative bg-[#FFFCF5] ${
+        shouldReduceMotion ? "py-16 sm:py-24" : "h-[240vh] sm:h-[260vh]"
+      }`}
+    >
+      <div
+        className={`${
+          shouldReduceMotion
+            ? ""
+            : "sticky top-0 h-[100dvh] flex flex-col justify-center overflow-hidden pt-16 sm:pt-20 pb-8 sm:pb-12"
+        }`}
+      >
         {/* Section Header */}
-        <div className="mb-8 sm:mb-12">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-5 sm:pb-6 border-b border-[#E9E0D2]">
-            <div className="space-y-2.5">
+        <div className="max-w-[1680px] w-full mx-auto px-4 sm:px-6 lg:px-8 relative z-10 mb-6 sm:mb-10 shrink-0">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 sm:pb-6 border-b border-[#E9E0D2]">
+            <div className="space-y-2">
               <TextReveal>
                 <span className="text-[11px] font-sans tracking-[0.22em] uppercase text-[#8B5E35] font-medium block">
                   Curated Experiences
@@ -192,7 +236,13 @@ export default function CuratedExperiences() {
               </HeadingReveal>
             </div>
 
-            <TextReveal delay={0.14} className="self-start md:self-end">
+            <div className="flex items-center justify-between md:justify-end gap-5 self-stretch md:self-end">
+              {!shouldReduceMotion && (
+                <div className="hidden sm:flex items-center gap-2 text-[10px] uppercase tracking-[0.2em] text-[#8B5E35] font-medium">
+                  <ArrowLeft className="w-3.5 h-3.5 animate-pulse" />
+                  <span>Scroll to glide</span>
+                </div>
+              )}
               <Link
                 prefetch={true}
                 href="/experiences"
@@ -201,34 +251,51 @@ export default function CuratedExperiences() {
                 <span>All Experiences ({experiencesData.length})</span>
                 <ArrowUpRight className="w-3.5 h-3.5" />
               </Link>
-            </TextReveal>
+            </div>
           </div>
+
+          {/* Horizontal Scroll Progress Indicator */}
+          {!shouldReduceMotion && (
+            <div className="w-full h-[1.5px] bg-[#E9E0D2]/60 overflow-hidden">
+              <motion.div
+                style={{ scaleX: smoothProgress, transformOrigin: "left" }}
+                className="h-full bg-[#8B5E35]"
+              />
+            </div>
+          )}
         </div>
 
-        {/* Asymmetric Editorial Bento Grid on Desktop + Clean Responsive Grid on Mobile */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-5 sm:gap-6">
-          {experiencesData.map((exp, idx) => {
-            const colSpanClass = EDITORIAL_SPAN_PATTERN[idx % EDITORIAL_SPAN_PATTERN.length];
-            const isFeaturedWide = idx === 0 || idx === 5 || idx === 6;
-
-            return (
-              <StaggerItem key={exp.id} index={idx} className={colSpanClass}>
-                <InteractiveFrame className="rounded-xl">
+        {/* Single-Line Horizontal Track: Glides Right-to-Left on Scroll */}
+        <div
+          ref={viewportRef}
+          className={`max-w-[1680px] w-full mx-auto px-4 sm:px-6 lg:px-8 relative z-10 ${
+            shouldReduceMotion ? "overflow-x-auto no-scrollbar" : "overflow-visible"
+          }`}
+        >
+          <motion.div
+            ref={trackRef}
+            style={shouldReduceMotion ? undefined : { x, willChange: "transform" }}
+            className="flex flex-nowrap items-stretch gap-5 sm:gap-6 lg:gap-7 w-max"
+          >
+            {experiencesData.map((exp) => (
+              <div
+                key={exp.id}
+                className="w-[78vw] sm:w-[370px] lg:w-[430px] xl:w-[460px] shrink-0"
+              >
+                <InteractiveFrame className="rounded-xl h-full">
                   <Link
                     href={`/experiences/${exp.id}`}
-                    className={`group relative ${
-                      isFeaturedWide ? "h-[340px] sm:h-[390px] lg:h-[430px]" : "h-[330px] sm:h-[370px] lg:h-[400px]"
-                    } rounded-xl overflow-hidden cursor-pointer select-none bg-[#183D2B] block shadow-[0_10px_30px_rgba(24,61,43,0.08)] hover:shadow-[0_24px_55px_rgba(24,61,43,0.22)] transition-shadow duration-500`}
+                    className="group relative h-[340px] sm:h-[400px] lg:h-[440px] rounded-xl overflow-hidden cursor-pointer select-none bg-[#183D2B] block shadow-[0_12px_32px_rgba(24,61,43,0.10)] hover:shadow-[0_24px_55px_rgba(24,61,43,0.22)] transition-shadow duration-500"
                   >
                     <Image
                       src={exp.image}
                       alt={`${exp.title} - South India bespoke travel experience`}
                       fill
-                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 45vw"
+                      sizes="(max-width: 640px) 80vw, (max-width: 1024px) 380px, 460px"
                       className="object-cover media-film-hover"
                     />
 
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/82 via-black/20 to-transparent" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
 
                     {/* Pointer-tracked golden-hour light sheen */}
                     <div className="spotlight-sheen absolute inset-0 z-10" />
@@ -245,14 +312,13 @@ export default function CuratedExperiences() {
                             <span>{exp.idealDuration}</span>
                           </>
                         )}
-                        {exp.locations && (
-                          <>
-                            <span className="text-white/40 hidden sm:inline">&middot;</span>
-                            <span className="hidden sm:inline truncate opacity-85">{exp.locations}</span>
-                          </>
-                        )}
                       </div>
-                      <h3 className="font-serif text-xl sm:text-2xl lg:text-3xl text-white font-normal leading-snug group-hover:text-[#E9E0D2] transition-colors">
+                      {exp.locations && (
+                        <p className="text-[11px] text-white/75 font-light truncate">
+                          {exp.locations}
+                        </p>
+                      )}
+                      <h3 className="font-serif text-xl sm:text-2xl lg:text-[26px] text-white font-normal leading-snug group-hover:text-[#E9E0D2] transition-colors">
                         {exp.title}
                       </h3>
                       <div className="pt-0.5 overflow-hidden">
@@ -264,9 +330,9 @@ export default function CuratedExperiences() {
                     </div>
                   </Link>
                 </InteractiveFrame>
-              </StaggerItem>
-            );
-          })}
+              </div>
+            ))}
+          </motion.div>
         </div>
       </div>
     </section>

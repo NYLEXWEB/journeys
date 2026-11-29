@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { useWebsiteContent } from "@/hooks/useWebsiteContent";
 import { buildWhatsAppUrl, isPubliclyPublished, resolveContactInfo } from "@/lib/businessConfig";
 import { HeadingReveal, TextReveal, StaggerItem, InteractiveFrame } from "./motion/EditorialReveal";
@@ -26,7 +26,7 @@ export const SERVICES_DATA: ServiceItem[] = [
     number: "01",
     title: "Private Chauffeur-Driven Journeys",
     shortVibe: "Comfortable air-conditioned vehicles with experienced local drivers.",
-    image: "/images/services/private-chauffeur.webp",
+    image: "/images/WAYS TO TRAVEL & STAYS/29.jpg",
     description:
       "Travel across South India in a dedicated air-conditioned vehicle matched to your group size. Experienced chauffeurs familiar with mountain ghats and rural roads handle navigation so you can pause freely for scenic views or tea stops.",
     points: [
@@ -41,7 +41,7 @@ export const SERVICES_DATA: ServiceItem[] = [
     number: "02",
     title: "Handpicked Character Stays",
     shortVibe: "Heritage planters' bungalows, private houseboats & boutique retreats.",
-    image: "/images/services/handpicked-stays.webp",
+    image: "/images/WAYS TO TRAVEL & STAYS/30.jpg",
     description:
       "We prioritise stays with a genuine sense of place over anonymous high-rise hotels: hillside plantation bungalows, backwater retreats, heritage homes in historic towns, and calm coastal properties.",
     points: [
@@ -56,7 +56,7 @@ export const SERVICES_DATA: ServiceItem[] = [
     number: "03",
     title: "Family & Senior-Friendly Pacing",
     shortVibe: "Balanced driving times, comfortable rooms & thoughtful pacing.",
-    image: "/images/services/family-senior-friendly.webp",
+    image: "/images/WAYS TO TRAVEL & STAYS/31.jpg",
     description:
       "Multi-generational holidays require realistic road distances and breathing room. We pace itineraries gently, factor in step-free or ground-floor room requests, and coordinate culinary preferences early.",
     points: [
@@ -71,7 +71,7 @@ export const SERVICES_DATA: ServiceItem[] = [
     number: "04",
     title: "Special Interest Exploration",
     shortVibe: "Birdwatching, culinary trails, heritage architecture & Ayurveda.",
-    image: "/images/services/special-interest.webp",
+    image: "/images/WAYS TO TRAVEL & STAYS/32.jpg",
     description:
       "Shape your itinerary around deeper interests—from early-morning birdwatching in lowland forests and Dravidian heritage architecture to home kitchens, textile weavers, and traditional wellness retreats.",
     points: [
@@ -86,7 +86,7 @@ export const SERVICES_DATA: ServiceItem[] = [
     number: "05",
     title: "Personal Ground Coordination",
     shortVibe: "Seamless arrivals, local support & direct guidance from Jibu.",
-    image: "/images/services/end-to-end.webp",
+    image: "/images/WAYS TO TRAVEL & STAYS/33.jpg",
     description:
       "From airport pickup in Kochi, Thiruvananthapuram, Madurai, or Bengaluru through to departures, our logistics team coordinates drivers, stays, and local experiences while Jibu stays accessible for direct guidance.",
     points: [
@@ -165,135 +165,230 @@ export default function OurServices() {
           </div>
         </div>
 
-        {/* Clean Architectural Selector + Asymmetric Editorial Panel */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-          {/* Left Rail: Minimal Editorial Chapters with sliding indicator */}
-          <div className="lg:col-span-5 divide-y divide-[#E9E0D2] border-y border-[#E9E0D2]">
-            {rawServices.map((item, idx) => {
-              const isSelected = idx === activeIndex;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  suppressHydrationWarning
-                  onClick={() => setActiveIndex(idx)}
-                  className={`relative group w-full text-left py-4 sm:py-5 px-3.5 sm:px-5 transition-colors cursor-pointer flex items-baseline gap-4 ${
-                    isSelected
-                      ? "bg-[#F5EFE4]/60 text-[#183D2B]"
-                      : "text-[#242424] hover:bg-[#F5EFE4]/30"
-                  }`}
-                >
-                  {isSelected && (
-                    <motion.span
-                      layoutId="service-active-bar"
-                      transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                      className="absolute left-0 top-0 bottom-0 w-[2.5px] bg-[#183D2B]"
-                    />
-                  )}
-                  <span
-                    className={`font-serif italic text-sm shrink-0 transition-colors ${
-                      isSelected ? "text-[#8B5E35]" : "text-[#8B5E35]/70 group-hover:text-[#8B5E35]"
-                    }`}
-                  >
-                    {item.number}
-                  </span>
-                  <div className="min-w-0 flex-1 space-y-1 transition-transform duration-300 group-hover:translate-x-1">
-                    <h3
-                      className={`font-serif text-lg sm:text-xl leading-snug transition-colors ${
-                        isSelected ? "text-[#183D2B] font-normal" : "text-[#183D2B]/80 font-light group-hover:text-[#183D2B]"
-                      }`}
-                    >
-                      {item.title}
-                    </h3>
-                    <p className="text-xs font-light leading-relaxed text-[#242424]/65">
-                      {item.shortVibe}
-                    </p>
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Right Stage: Selected Detail with smooth transition */}
-          <div className="lg:col-span-7">
+        {/* 3-Column Fixed-Height Editorial Stage: Content (Left) · Zoom-Active List (Center) · Photography (Right) */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-8 xl:gap-10 items-stretch lg:h-[560px] xl:h-[580px]">
+          {/* LEFT COLUMN: Selected Service Content (Fixed height so section never jumps) */}
+          <div className="lg:col-span-4 order-2 lg:order-1 lg:h-full min-h-[380px] sm:min-h-[400px] flex flex-col justify-between">
             <AnimatePresence mode="wait">
               {currentService && (
                 <motion.div
                   key={currentService.id}
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -10 }}
-                  transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
-                  className="grid grid-cols-1 md:grid-cols-12 gap-7 items-stretch"
+                  initial={{ opacity: 0, y: 14, scale: 0.985 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: -12, scale: 0.985 }}
+                  transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
+                  className="flex flex-col justify-between h-full py-2"
                 >
-                  <InteractiveFrame enableTilt={false} className="md:col-span-6 group rounded-xl">
+                  <div className="flex-1 min-h-0 flex flex-col justify-center overflow-y-auto no-scrollbar pr-1 space-y-4">
+                    <div className="flex items-center gap-2.5 shrink-0">
+                      <span className="font-serif italic text-base text-[#8B5E35]">
+                        {currentService.number}
+                      </span>
+                      <span className="h-[1px] w-6 bg-[#8B5E35]/40" />
+                      <span className="text-[11px] font-sans uppercase tracking-[0.2em] text-[#8B5E35] font-medium">
+                        {REGION_MAP[currentService.id] || "Kerala & South India"}
+                      </span>
+                    </div>
+
+                    <h3 className="text-2xl sm:text-3xl font-serif text-[#183D2B] font-normal leading-tight shrink-0">
+                      {currentService.title}
+                    </h3>
+
+                    <p className="text-sm text-[#242424]/75 font-light leading-relaxed shrink-0">
+                      {currentService.description}
+                    </p>
+
+                    <ul className="space-y-2.5 pt-4 border-t border-[#E9E0D2] shrink-0">
+                      {currentService.points.map((pt, pIdx) => (
+                        <motion.li
+                          key={pIdx}
+                          initial={{ opacity: 0, x: -10 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          transition={{
+                            duration: 0.35,
+                            delay: 0.05 + pIdx * 0.05,
+                            ease: [0.22, 1, 0.36, 1],
+                          }}
+                          className="flex items-start gap-2.5 text-xs sm:text-sm text-[#242424]/80 font-light leading-relaxed"
+                        >
+                          <span className="text-[#8B5E35] shrink-0 select-none">&mdash;</span>
+                          <span>{pt}</span>
+                        </motion.li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div className="shrink-0 pt-5 mt-4 border-t border-[#E9E0D2] flex flex-wrap items-center gap-3">
+                    <Link
+                      href="/plan-your-journey"
+                      className="btn-kinetic group inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#183D2B] text-[#FFFCF5] text-xs uppercase tracking-[0.18em] font-semibold"
+                    >
+                      <span>Plan Around This</span>
+                      <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                    </Link>
+                    <a
+                      href={whatsAppHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full border border-[#183D2B]/20 text-[#183D2B] hover:bg-[#183D2B]/5 text-xs uppercase tracking-[0.18em] font-medium transition-all duration-300 hover:-translate-y-0.5"
+                    >
+                      <WhatsAppIcon className="w-3.5 h-3.5 fill-current" />
+                      <span>Ask Jibu</span>
+                    </a>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+
+          {/* CENTER COLUMN: Interactive Selector List with Animated Zoom-In on Selected Item */}
+          <div className="lg:col-span-4 order-1 lg:order-2 lg:h-full flex flex-col justify-center">
+            <div className="p-3 sm:p-4 rounded-2xl bg-[#F5EFE4]/75 border border-[#E9E0D2] shadow-[0_12px_35px_rgba(24,61,43,0.05)] space-y-2.5 overflow-visible">
+              {rawServices.map((item, idx) => {
+                const isSelected = idx === activeIndex;
+                return (
+                  <motion.button
+                    key={item.id}
+                    type="button"
+                    suppressHydrationWarning
+                    onClick={() => setActiveIndex(idx)}
+                    animate={{
+                      scale: isSelected ? 1.055 : 0.96,
+                      opacity: isSelected ? 1 : 0.8,
+                    }}
+                    whileHover={{
+                      scale: isSelected ? 1.06 : 0.99,
+                      opacity: 1,
+                    }}
+                    whileTap={{ scale: 0.98 }}
+                    transition={{
+                      type: "spring",
+                      stiffness: 340,
+                      damping: 24,
+                    }}
+                    style={{ zIndex: isSelected ? 20 : 1 }}
+                    className={`relative group w-full text-left py-4 px-4 sm:px-5 rounded-xl cursor-pointer flex items-center justify-between gap-3 origin-center ${
+                      isSelected
+                        ? "text-[#FFFCF5]"
+                        : "text-[#242424] bg-[#FFFCF5]/60 hover:bg-[#FFFCF5] border border-[#E9E0D2]/70"
+                    }`}
+                  >
+                    {isSelected && (
+                      <motion.span
+                        layoutId="service-active-card"
+                        transition={{ type: "spring", stiffness: 320, damping: 28 }}
+                        className="absolute inset-0 rounded-xl bg-gradient-to-r from-[#183D2B] via-[#1C4732] to-[#133223] shadow-[0_16px_38px_rgba(24,61,43,0.32)] ring-1 ring-[#C49A58]/40 -z-0"
+                      />
+                    )}
+
+                    {/* Left Gold Accent Bar on Selected */}
+                    {isSelected && (
+                      <motion.span
+                        initial={{ scaleY: 0 }}
+                        animate={{ scaleY: 1 }}
+                        transition={{ duration: 0.3 }}
+                        className="absolute left-0 top-3 bottom-3 w-[3.5px] rounded-r-full bg-[#C49A58] z-10"
+                      />
+                    )}
+
+                    <div className="relative z-10 flex items-start gap-3.5 min-w-0 flex-1">
+                      <span
+                        className={`font-serif italic text-sm pt-0.5 shrink-0 transition-colors ${
+                          isSelected
+                            ? "text-[#E9E0D2]"
+                            : "text-[#8B5E35]/75 group-hover:text-[#8B5E35]"
+                        }`}
+                      >
+                        {item.number}
+                      </span>
+
+                      <div className="min-w-0 flex-1 space-y-0.5">
+                        <h3
+                          className={`font-serif text-base sm:text-lg leading-snug transition-colors ${
+                            isSelected
+                              ? "text-[#FFFCF5] font-medium"
+                              : "text-[#183D2B] font-normal group-hover:text-[#8B5E35]"
+                          }`}
+                        >
+                          {item.title}
+                        </h3>
+                        <p
+                          className={`text-[11px] font-light leading-relaxed line-clamp-1 transition-colors ${
+                            isSelected ? "text-[#E9E0D2]/85" : "text-[#242424]/60"
+                          }`}
+                        >
+                          {item.shortVibe}
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Premium Animated Arrow Indicator */}
+                    <motion.div
+                      animate={
+                        isSelected
+                          ? { scale: 1.12, x: [0, 3, 0] }
+                          : { scale: 1, x: 0 }
+                      }
+                      transition={{
+                        scale: { type: "spring", stiffness: 360, damping: 20 },
+                        x: { duration: 0.45, ease: "easeOut" },
+                      }}
+                      className={`relative z-10 w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition-colors duration-300 ${
+                        isSelected
+                          ? "bg-[#8B5E35] text-[#FFFCF5] shadow-md ring-2 ring-[#E9E0D2]/40"
+                          : "bg-[#E9E0D2]/50 text-[#183D2B]/40 group-hover:bg-[#183D2B]/10 group-hover:text-[#183D2B]"
+                      }`}
+                    >
+                      <ArrowRight className="w-4 h-4" />
+                    </motion.div>
+                  </motion.button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* RIGHT COLUMN: Selected Service Photography (Locked to fixed stage height) */}
+          <div className="lg:col-span-4 order-3 lg:order-3 lg:h-full">
+            <AnimatePresence mode="wait">
+              {currentService && (
+                <motion.div
+                  key={currentService.id}
+                  initial={{ opacity: 0, x: 16, scale: 0.97 }}
+                  animate={{ opacity: 1, x: 0, scale: 1 }}
+                  exit={{ opacity: 0, x: -12, scale: 0.98 }}
+                  transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+                  className="h-full"
+                >
+                  <InteractiveFrame enableTilt={false} className="group rounded-2xl h-full">
                     <motion.div
                       initial={{ scale: 1.07, clipPath: "inset(8% 0% 0% 0%)" }}
                       animate={{ scale: 1, clipPath: "inset(0% 0% 0% 0%)" }}
-                      transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
-                      className="relative h-64 sm:h-80 md:h-full min-h-[300px] rounded-xl overflow-hidden bg-[#E9E0D2]/40"
+                      transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+                      className="relative h-72 sm:h-96 lg:h-full rounded-2xl overflow-hidden bg-[#E9E0D2]/40 border border-[#E9E0D2] shadow-[0_18px_45px_rgba(24,61,43,0.1)]"
                     >
                       <Image
-                        src={currentService.image || "/images/services/private-chauffeur.webp"}
+                        src={currentService.image || "/images/WAYS TO TRAVEL & STAYS/29.jpg"}
                         alt={currentService.title}
                         fill
-                        sizes="(max-width: 768px) 100vw, 40vw"
+                        sizes="(max-width: 1024px) 100vw, 33vw"
                         className="object-cover media-film-hover"
                       />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
                       <div className="spotlight-sheen absolute inset-0 z-10" />
+
+                      {/* Subtle Editorial Caption Overlay */}
+                      <div className="absolute inset-x-0 bottom-0 z-20 p-5 flex items-end justify-between gap-3">
+                        <div>
+                          <span className="text-[10px] uppercase tracking-[0.2em] text-[#E9E0D2] font-medium block">
+                            Chapter {currentService.number}
+                          </span>
+                          <p className="font-serif text-lg text-white leading-snug mt-0.5">
+                            {currentService.title}
+                          </p>
+                        </div>
+                      </div>
                     </motion.div>
                   </InteractiveFrame>
-
-                  <div className="md:col-span-6 flex flex-col justify-between space-y-5 py-1">
-                    <div className="space-y-4">
-                      <span className="text-[11px] font-sans uppercase tracking-[0.2em] text-[#8B5E35] font-medium block">
-                        {REGION_MAP[currentService.id] || "Kerala & South India"}
-                      </span>
-                      <h3 className="text-2xl sm:text-3xl font-serif text-[#183D2B] font-normal leading-tight">
-                        {currentService.title}
-                      </h3>
-                      <p className="text-sm text-[#242424]/75 font-light leading-relaxed">
-                        {currentService.description}
-                      </p>
-                      <ul className="space-y-2.5 pt-3 border-t border-[#E9E0D2]">
-                        {currentService.points.map((pt, pIdx) => (
-                          <motion.li
-                            key={pIdx}
-                            initial={{ opacity: 0, x: -8 }}
-                            animate={{ opacity: 1, x: 0 }}
-                            transition={{
-                              duration: 0.45,
-                              delay: 0.08 + pIdx * 0.06,
-                              ease: [0.22, 1, 0.36, 1],
-                            }}
-                            className="flex items-start gap-2.5 text-xs sm:text-sm text-[#242424]/80 font-light leading-relaxed"
-                          >
-                            <span className="text-[#8B5E35] shrink-0 select-none">&mdash;</span>
-                            <span>{pt}</span>
-                          </motion.li>
-                        ))}
-                      </ul>
-                    </div>
-
-                    <div className="pt-4 border-t border-[#E9E0D2] flex flex-wrap items-center gap-3">
-                      <Link
-                        href="/plan-your-journey"
-                        className="btn-kinetic group inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#183D2B] text-[#FFFCF5] text-xs uppercase tracking-[0.18em] font-semibold"
-                      >
-                        <span>Plan Around This</span>
-                        <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                      </Link>
-                      <a
-                        href={whatsAppHref}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full border border-[#183D2B]/20 text-[#183D2B] hover:bg-[#183D2B]/5 text-xs uppercase tracking-[0.18em] font-medium transition-all duration-300 hover:-translate-y-0.5"
-                      >
-                        <WhatsAppIcon className="w-3.5 h-3.5 fill-current" />
-                        <span>Ask Jibu</span>
-                      </a>
-                    </div>
-                  </div>
                 </motion.div>
               )}
             </AnimatePresence>
@@ -326,7 +421,7 @@ export default function OurServices() {
                   <div className="group flex flex-col space-y-3">
                     <div className="relative h-52 rounded-xl overflow-hidden bg-[#E9E0D2]/40">
                       <Image
-                        src={stay.image || "/images/services/handpicked-stays.webp"}
+                        src={stay.image || "/images/WAYS TO TRAVEL & STAYS/30.jpg"}
                         alt={stay.name}
                         fill
                         sizes="(max-width: 640px) 100vw, 33vw"

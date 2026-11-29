@@ -233,41 +233,43 @@ export default function Destinations() {
         </div>
 
         {/* Category Filters */}
-        <TextReveal delay={0.16} className="pt-4 sm:pt-5 flex items-center gap-2 sm:gap-3 overflow-x-auto no-scrollbar">
-          {categories
-            .filter((cat) => cat.id === "all" || cat.count > 0)
-            .map((cat) => {
-              const isActive = selectedCategory === cat.id;
-              return (
-                <button
-                  key={cat.id}
-                  type="button"
-                  suppressHydrationWarning
-                  onClick={() => setSelectedCategory(cat.id)}
-                  className={`relative px-4 sm:px-5 py-2 rounded-full text-xs uppercase tracking-wider font-medium transition-colors flex items-center gap-2 whitespace-nowrap cursor-pointer select-none border ${
-                    isActive
-                      ? "text-[#FFFCF5] border-[#183D2B]"
-                      : "bg-transparent text-[#183D2B]/80 hover:text-[#183D2B] hover:bg-[#E9E0D2]/40 border-[#E9E0D2]"
-                  }`}
-                >
-                  {isActive && (
-                    <motion.span
-                      layoutId="dest-category-pill"
-                      transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                      className="absolute inset-0 rounded-full bg-[#183D2B] -z-10"
-                    />
-                  )}
-                  <span>{cat.label}</span>
-                  <span
-                    className={`text-[10px] font-sans ${
-                      isActive ? "text-[#E9E0D2]" : "text-[#8B5E35]"
+        <TextReveal delay={0.16} className="pt-4 sm:pt-5">
+          <div className="flex items-center gap-2 sm:gap-3 overflow-x-auto no-scrollbar pb-1">
+            {categories
+              .filter((cat) => cat.id === "all" || cat.count > 0)
+              .map((cat) => {
+                const isActive = selectedCategory === cat.id;
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    suppressHydrationWarning
+                    onClick={() => setSelectedCategory(cat.id)}
+                    className={`relative shrink-0 px-4 sm:px-5 py-2 rounded-full text-xs uppercase tracking-wider font-medium transition-colors inline-flex items-center gap-2 whitespace-nowrap cursor-pointer select-none border ${
+                      isActive
+                        ? "text-[#FFFCF5] border-[#183D2B]"
+                        : "bg-transparent text-[#183D2B]/80 hover:text-[#183D2B] hover:bg-[#E9E0D2]/40 border-[#E9E0D2]"
                     }`}
                   >
-                    {cat.count}
-                  </span>
-                </button>
-              );
-            })}
+                    {isActive && (
+                      <motion.span
+                        layoutId="dest-category-pill"
+                        transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                        className="absolute inset-0 rounded-full bg-[#183D2B] -z-10"
+                      />
+                    )}
+                    <span>{cat.label}</span>
+                    <span
+                      className={`text-[10px] font-sans ${
+                        isActive ? "text-[#E9E0D2]" : "text-[#8B5E35]"
+                      }`}
+                    >
+                      {cat.count}
+                    </span>
+                  </button>
+                );
+              })}
+          </div>
         </TextReveal>
       </div>
 

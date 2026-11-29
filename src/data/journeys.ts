@@ -26,7 +26,7 @@ export const SIGNATURE_JOURNEYS: JourneyItem[] = [
       "Beachfront Cottage Retreat",
       "Private Chauffeur Throughout",
     ],
-    image: "/images/generated/houseboat-backwaters.webp",
+    image: "/images/TRAVEL WITH JIBU/24.jpg",
   },
   {
     id: "romantic-escapes",
@@ -43,7 +43,7 @@ export const SIGNATURE_JOURNEYS: JourneyItem[] = [
       "Couples Ayurvedic Therapies",
       "Secluded Cliffside Hideaways",
     ],
-    image: "/images/generated/coastal-varkala.webp",
+    image: "/images/TRAVEL WITH JIBU/25.jpg",
   },
   {
     id: "family-holidays",
@@ -60,7 +60,7 @@ export const SIGNATURE_JOURNEYS: JourneyItem[] = [
       "Spacious Family Chauffeur Van",
       "Special Dietary Coordination",
     ],
-    image: "/images/services/family-senior-friendly.webp",
+    image: "/images/TRAVEL WITH JIBU/26.jpg",
   },
   {
     id: "nature-wildlife",
@@ -77,7 +77,7 @@ export const SIGNATURE_JOURNEYS: JourneyItem[] = [
       "Eco-Conscious Treehouse Stays",
       "Endemic Birdwatching Expeditions",
     ],
-    image: "/images/generated/hero-kerala.webp",
+    image: "/images/TRAVEL WITH JIBU/27.jpg",
   },
   {
     id: "south-india-heritage",
@@ -94,6 +94,6 @@ export const SIGNATURE_JOURNEYS: JourneyItem[] = [
       "UNESCO Hampi Sunset Walks",
       "Private Architectural Historian",
     ],
-    image: "/images/generated/fort-kochi-heritage.webp",
+    image: "/images/TRAVEL WITH JIBU/28.jpg",
   },
 ];

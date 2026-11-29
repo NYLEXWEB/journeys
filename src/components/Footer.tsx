@@ -5,6 +5,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { Mail, Phone, MapPin, ArrowUpRight, Globe } from "lucide-react";
 import { WhatsAppIcon } from "./WhatsAppIcon";
+import {
+  InstagramIcon,
+  FacebookIcon,
+  YouTubeIcon,
+  XIcon,
+  ThreadsIcon,
+} from "./SocialIcons";
 import { useWebsiteContent } from "@/hooks/useWebsiteContent";
 import {
   resolveContactInfo,
@@ -98,18 +105,30 @@ export default function Footer() {
                   Connect
                 </span>
                 <div className="flex flex-wrap gap-2">
-                  {activeSocials.map((soc) => (
-                    <a
-                      key={soc.platform}
-                      href={soc.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 text-[#E9E0D2] hover:text-white text-[11px] font-sans transition-colors inline-flex items-center gap-1"
-                    >
-                      <Globe className="w-3 h-3 text-[#8B5E35]" />
-                      <span>{soc.platform}</span>
-                    </a>
-                  ))}
+                  {activeSocials.map((soc) => {
+                    const p = soc.platform.toLowerCase();
+                    const renderIcon = () => {
+                      if (p.includes("whatsapp")) return <WhatsAppIcon className="w-3.5 h-3.5 fill-[#25D366]" />;
+                      if (p.includes("instagram")) return <InstagramIcon className="w-3.5 h-3.5" />;
+                      if (p.includes("facebook")) return <FacebookIcon className="w-3.5 h-3.5" />;
+                      if (p.includes("youtube")) return <YouTubeIcon className="w-3.5 h-3.5" />;
+                      if (p === "x" || p.includes("twitter")) return <XIcon className="w-3 h-3 text-white" />;
+                      if (p.includes("threads")) return <ThreadsIcon className="w-3.5 h-3.5 text-white" />;
+                      return <Globe className="w-3 h-3 text-[#8B5E35]" />;
+                    };
+                    return (
+                      <a
+                        key={soc.platform}
+                        href={soc.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-[#E9E0D2] hover:text-white text-[11px] font-sans transition-colors inline-flex items-center gap-1.5"
+                      >
+                        {renderIcon()}
+                        <span>{soc.platform}</span>
+                      </a>
+                    );
+                  })}
                 </div>
               </div>
             )}

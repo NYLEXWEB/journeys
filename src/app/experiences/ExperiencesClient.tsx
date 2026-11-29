@@ -30,7 +30,7 @@ export const ALL_EXPERIENCES = [
     location: "Alleppey · Kumarakom · Vembanad Lake",
     duration: "1 to 3 Nights",
     timing: "Year-Round (Peak Oct–Mar)",
-    image: "/images/generated/houseboat-backwaters.webp",
+    image: "/images/CURATED EXPERIENCES/17.jpg",
     leadQuote: "“Gliding across quiet waters flanked by paddy fields and coconut palms.”",
     description:
       "Spend tranquil days aboard a private traditional kettuvallam along Alleppey or Kumarakom. Handbuilt using jackwood planks bound with coir, your boat includes a private captain and onboard chef preparing fresh local meals.",
@@ -52,7 +52,7 @@ export const ALL_EXPERIENCES = [
     location: "Munnar · Wayanad · Ooty · Coorg",
     duration: "3 to 5 Days",
     timing: "Oct–May (Crisp Mornings)",
-    image: "/images/generated/tea-plantation-approach.webp",
+    image: "/images/CURATED EXPERIENCES/18.jpg",
     leadQuote: "“Cool mountain air, emerald tea terraces, and quiet bungalow verandas.”",
     description:
       "Retreat to cool highland altitudes across Munnar, Wayanad, Ooty, and Coorg. Stay in heritage planters' bungalows, walk through tea and coffee gardens, and take in broad views across the Western Ghats.",
@@ -74,7 +74,7 @@ export const ALL_EXPERIENCES = [
     location: "Thekkady · Periyar · Wayanad · Nagarhole",
     duration: "2 to 4 Days",
     timing: "Sep–May",
-    image: "/images/generated/hero-kerala.webp",
+    image: "/images/CURATED EXPERIENCES/19.jpg",
     leadQuote: "“Walking calmly with local naturalists beneath ancient forest canopies.”",
     description:
       "Experience the rich biodiversity of South India's biosphere reserves through early-morning nature walks, boat rides on Periyar Lake, bamboo rafting, and quiet birdwatching.",
@@ -96,7 +96,7 @@ export const ALL_EXPERIENCES = [
     location: "Fort Kochi · Kannur · Madurai · Mysore · Hampi",
     duration: "3 to 6 Days",
     timing: "Theyyam Season (Nov–Apr)",
-    image: "/images/generated/fort-kochi-heritage.webp",
+    image: "/images/CURATED EXPERIENCES/20.jpg",
     leadQuote: "“Stories written in temple courtyards, ancient ports, and living performing arts.”",
     description:
       "Discover centuries of maritime and royal history across Fort Kochi, Madurai, Mysore, and Hampi, or witness seasonal Theyyam traditions in North Kerala alongside Kathakali performances.",
@@ -118,7 +118,7 @@ export const ALL_EXPERIENCES = [
     location: "Varkala · Marari · Kovalam · Bekal",
     duration: "3 to 5 Days",
     timing: "Oct–Apr",
-    image: "/images/generated/coastal-varkala.webp",
+    image: "/images/CURATED EXPERIENCES/21.jpg",
     leadQuote: "“Restful days where waves meet palm-lined sands and red laterite cliffs.”",
     description:
       "End your journey along Kerala's calmer shorelines—staying in coastal cottages at Marari, quiet cliff-top retreats in Varkala, or spacious northern beaches around Bekal.",
@@ -140,7 +140,7 @@ export const ALL_EXPERIENCES = [
     location: "Central Kerala · Fort Kochi · Kozhikode · Chettinad",
     duration: "Custom Integrated",
     timing: "Year-Round",
-    image: "/images/generated/traditional-cuisine.webp",
+    image: "/images/CURATED EXPERIENCES/22.jpg",
     leadQuote: "“Warm spices, freshly pressed coconut, and generous hospitality around a family table.”",
     description:
       "Taste the diversity of South Indian cooking—from Malabar classics in Kozhikode and vegetarian Sadhya feasts on banana leaves to relaxed home-hosted cooking demonstrations.",
@@ -161,7 +161,7 @@ export const ALL_EXPERIENCES = [
     location: "Established Ayurvedic Retreats · Kerala",
     duration: "3 to 14 Days",
     timing: "Physician Consultations & Daily Therapies",
-    image: "/images/generated/luxury-resort-stay.webp",
+    image: "/images/CURATED EXPERIENCES/23.jpg",
     leadQuote: "“Unhurried rest guided by traditional Ayurvedic practitioners.”",
     description:
       "Stay at established Ayurvedic retreats in Kerala where resident physicians consult personally and arrange gentle herbal therapies and nourishing meals suited to your comfort.",
@@ -183,7 +183,7 @@ export const ALL_EXPERIENCES = [
     location: "Kerala & South India · Gentle Pacing",
     duration: "7 to 12 Days",
     timing: "Customised Daily Departures",
-    image: "/images/services/family-senior-friendly.webp",
+    image: "/images/WAYS TO TRAVEL & STAYS/31.jpg",
     leadQuote: "“Unhurried drives, comfortable rooms, and space for every generation.”",
     description:
       "Travelling together across age groups works best with shorter driving segments, multi-night stays, advance requests for ground-floor rooms, and relaxed activities everyone enjoys.",

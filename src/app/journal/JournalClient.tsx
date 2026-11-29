@@ -23,9 +23,16 @@ export default function JournalClient() {
     const raw =
       content.journal && content.journal.length > 0
         ? (content.journal as JournalArticle[])
-        : JOURNAL_ARTICLES;
-    const published = raw.filter((item) => isPubliclyPublished(item));
-    return published.length > 0 ? published : JOURNAL_ARTICLES;
+        : [];
+    const publishedCms = raw.filter((item) => isPubliclyPublished(item));
+
+    if (publishedCms.length >= 5) {
+      return publishedCms;
+    }
+
+    const existingIds = new Set(publishedCms.map((a) => a.id));
+    const supplements = JOURNAL_ARTICLES.filter((a) => !existingIds.has(a.id));
+    return [...publishedCms, ...supplements];
   }, [content.journal]);
 
   const faqs = useMemo(() => {

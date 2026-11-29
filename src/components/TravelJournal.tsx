@@ -3,10 +3,17 @@
 import React, { useMemo } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Clock } from "lucide-react";
 import { useWebsiteContent } from "@/hooks/useWebsiteContent";
 import { isPubliclyPublished } from "@/lib/businessConfig";
-import { HeadingReveal, TextReveal, PhotoReveal, ParallaxPhoto, InteractiveFrame, StaggerItem } from "./motion/EditorialReveal";
+import {
+  HeadingReveal,
+  TextReveal,
+  PhotoReveal,
+  ParallaxPhoto,
+  InteractiveFrame,
+  StaggerItem,
+} from "./motion/EditorialReveal";
 
 export interface JournalArticle {
   id: string;
@@ -59,11 +66,11 @@ export const JOURNAL_ARTICLES: JournalArticle[] = [
     issueNumber: "Dispatch 02",
     category: "Travel Tips & Planning",
     categoryKey: "tips",
-    title: "Planning Your Kerala Holiday: Timing, Pacing & Slow Travel",
-    subtitle: "Why fewer stops and thoughtful pacing create far more meaningful memories.",
-    readTime: "6 min read",
-    date: "Travel Tips · Practical Advice",
-    image: "/images/generated/spice-gardens.webp",
+    title: "How to Plan an Authentic, Crowd-Free Kerala Itinerary",
+    subtitle: "Why fewer stops, private chauffeurs, and thoughtful pacing create lasting memories.",
+    readTime: "4 min read",
+    date: "Travel Tips · Pacing & Seasonality",
+    image: "/images/generated/houseboat-backwaters.webp",
     summary:
       "South India's roads wind through scenic mountain passes and village corridors. Understanding realistic travel times is the secret to a genuinely restorative holiday.",
     fullContent: [
@@ -83,12 +90,12 @@ export const JOURNAL_ARTICLES: JournalArticle[] = [
     category: "Culture & Local Stories",
     categoryKey: "culture",
     title: "Behind the Kettuvallam: Wooden Boat Crafting on Vembanad Lake",
-    subtitle: "Meeting the boat builders who stitch jackwood hulls with coir rope.",
+    subtitle: "Meeting the boat builders who stitch jackwood hulls with hand-spun coir rope.",
     readTime: "4 min read",
     date: "Culture · Living Traditions",
-    image: "/images/generated/houseboat-backwaters.webp",
+    image: "/images/generated/spice-gardens.webp",
     summary:
-      "Long before carrying holiday guests, kettuvallams transported rice and spices across Kerala's lagoons. Discover how traditional craftsmen still build them without iron nails.",
+      "Long before carrying holiday guests, kettuvallams transported rice and spices across Kerala's lagoons. Discover how traditional craftsmen still build them without a single iron nail.",
     fullContent: [
       "The word 'Kettuvallam' literally means 'boat with knots'. Traditional boatwrights join planks of wild jackwood using hand-spun coir rope coated in cashew-shell resin.",
       "Bamboo and woven palm roofs provide natural shade and airflow while drifting across quiet stretches of Lake Vembanad.",
@@ -108,7 +115,7 @@ export const JOURNAL_ARTICLES: JournalArticle[] = [
     title: "The Magic of Monsoon: Rejuvenation, Waterways & Dramatic Skies",
     subtitle: "Why June through August appeals to wellness seekers and contemplative travellers.",
     readTime: "5 min read",
-    date: "Seasonality · Ayurveda",
+    date: "Seasonality · Ayurveda & Green Season",
     image: "/images/generated/coastal-varkala.webp",
     summary:
       "During the Southwest monsoon, Kerala turns deeply green, waterfalls swell along the Western Ghats, and established Ayurveda retreats welcome guests seeking traditional therapies.",
@@ -123,27 +130,62 @@ export const JOURNAL_ARTICLES: JournalArticle[] = [
       "Best paired with sheltered resorts and flexible local pacing",
     ],
   },
+  {
+    id: "fort-kochi-heritage-walk",
+    issueNumber: "Dispatch 05",
+    category: "Culture & Local Stories",
+    categoryKey: "culture",
+    title: "Fort Kochi at Dawn: Spice Lanes, Chinese Nets & Maritime Echoes",
+    subtitle: "Walking five centuries of Malabar coastal history before the morning heat rises.",
+    readTime: "5 min read",
+    date: "Heritage · Coastal Malabar",
+    image: "/images/generated/fort-kochi-heritage.webp",
+    summary:
+      "From centuries-old pepper warehouses in Mattancherry to quiet colonial courtyards, Fort Kochi reveals its deepest charm when explored slowly on foot with local storytellers.",
+    fullContent: [
+      "Long before modern ports, Fort Kochi sat at the heart of the global spice trade, welcoming Arab mariners, Chinese merchants, Portuguese explorers, and Dutch spice factors.",
+      "At sunrise along Vasco da Gama Square, fishermen still balance the cantilevered teak beams of the iconic Chinese fishing nets as cool Arabian Sea breezes drift past.",
+      "Wandering down Jew Town and Princess Street reveals fragrance-filled cardamom warehouses, quiet heritage churches, and courtyard cafés tucked inside restored spice mansions.",
+    ],
+    takeaways: [
+      "Begin heritage walks around 7:00 AM for cool light and quiet lanes",
+      "Pair Mattancherry Palace and Jew Town with a home-hosted lunch",
+      "Reserve two unhurried nights to absorb Kochi's art galleries and evening Kathakali",
+    ],
+  },
 ];
 
 export default function TravelJournal() {
   const content = useWebsiteContent();
 
+  // Merge published CMS articles with our curated 5-story baseline so all 5 dispatches appear seamlessly
   const articles: JournalArticle[] = useMemo(() => {
     const raw =
       content.journal && content.journal.length > 0
         ? (content.journal as JournalArticle[])
-        : JOURNAL_ARTICLES;
-    const published = raw.filter((item) => isPubliclyPublished(item));
-    return published.length > 0 ? published : JOURNAL_ARTICLES;
+        : [];
+    const publishedCms = raw.filter((item) => isPubliclyPublished(item));
+
+    if (publishedCms.length >= 5) {
+      return publishedCms.slice(0, 5);
+    }
+
+    const existingIds = new Set(publishedCms.map((a) => a.id));
+    const supplements = JOURNAL_ARTICLES.filter((a) => !existingIds.has(a.id));
+    return [...publishedCms, ...supplements].slice(0, 5);
   }, [content.journal]);
 
-  const leadArticle = articles[0];
-  const sideArticles = articles.slice(1, 4);
+  const coverStory = articles[0];
+  const featureDarkStory = articles[1];
+  const bottomDispatches = articles.slice(2, 5);
 
-  if (!leadArticle) return null;
+  if (!coverStory) return null;
 
   return (
-    <section id="blog" className="pt-12 sm:pt-16 md:pt-20 pb-20 sm:pb-24 md:pb-28 bg-[#FFFCF5] relative overflow-hidden">
+    <section
+      id="blog"
+      className="pt-14 sm:pt-18 md:pt-24 pb-20 sm:pb-24 md:pb-28 bg-[#FFFCF5] relative overflow-hidden"
+    >
       <div className="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Section Header */}
         <div className="mb-10 sm:mb-12">
@@ -151,12 +193,13 @@ export default function TravelJournal() {
             <div className="space-y-2.5">
               <TextReveal>
                 <span className="text-[11px] font-sans tracking-[0.22em] uppercase text-[#8B5E35] font-medium block">
-                  Travel Journal
+                  Travel Journal &middot; {articles.length} Dispatches
                 </span>
               </TextReveal>
               <HeadingReveal delay={0.08}>
                 <h2 className="editorial-heading text-2xl min-[400px]:text-3xl sm:text-4xl lg:text-5xl">
-                  Reflections from South India, <span className="editorial-accent">Written with Care</span>
+                  Reflections from South India,{" "}
+                  <span className="editorial-accent">Written with Care</span>
                 </h2>
               </HeadingReveal>
             </div>
@@ -167,117 +210,215 @@ export default function TravelJournal() {
                 href="/journal"
                 className="editorial-link text-xs uppercase tracking-[0.18em] font-medium text-[#183D2B] hover:text-[#8B5E35] transition-colors pb-1"
               >
-                <span>All Stories</span>
+                <span>All Stories ({articles.length})</span>
                 <ArrowUpRight className="w-3.5 h-3.5" />
               </Link>
             </TextReveal>
           </div>
         </div>
 
-        {/* Quiet Editorial Split Layout (No boxed cards, no floating image badges) */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-          {/* Featured Lead Story with Analog Exposure + Counter-Parallax + Pointer Light */}
+        {/* ROW 1: Luxury Editorial Magazine Spread (Story 1 Light Feature + Story 2 Forest Green Feature) */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
+          {/* DISPATCH 01: Wide Cover Story */}
           <Link
-            href={`/blog/${leadArticle.id}`}
-            className="lg:col-span-7 group block cursor-pointer"
+            href={`/blog/${coverStory.id}`}
+            className="lg:col-span-7 group flex flex-col justify-between cursor-pointer"
           >
-            <InteractiveFrame enableTilt={false} className="rounded-xl overflow-hidden">
-              <PhotoReveal className="relative aspect-[16/10] w-full rounded-xl overflow-hidden bg-[#E9E0D2]/40">
-                <ParallaxPhoto className="w-full h-full relative">
-                  <Image
-                    src={leadArticle.image}
-                    alt={`${leadArticle.title} - Kerala travel story`}
-                    fill
-                    sizes="(max-width: 1024px) 100vw, 58vw"
-                    className="object-cover media-film-hover"
-                  />
-                </ParallaxPhoto>
-                <div className="spotlight-sheen absolute inset-0 z-10" />
-              </PhotoReveal>
-            </InteractiveFrame>
-
-            <TextReveal delay={0.12} className="pt-5 sm:pt-6 space-y-3">
-              <div className="flex items-center gap-2.5 text-[11px] uppercase tracking-[0.18em] text-[#8B5E35] font-medium">
-                <span>{leadArticle.category}</span>
-                {leadArticle.readTime && (
-                  <>
-                    <span className="text-[#E9E0D2]">&mdash;</span>
-                    <span className="text-[#242424]/55">{leadArticle.readTime}</span>
-                  </>
-                )}
-              </div>
-
-              <h3 className="text-2xl sm:text-3xl lg:text-[2rem] font-serif text-[#183D2B] font-normal leading-[1.2] tracking-[-0.015em] group-hover:text-[#8B5E35] transition-colors duration-300">
-                {leadArticle.title}
-              </h3>
-
-              <p className="text-sm sm:text-[15px] text-[#242424]/70 font-light leading-relaxed max-w-2xl line-clamp-2">
-                {leadArticle.summary}
-              </p>
-
-              <div className="pt-1">
-                <span className="editorial-link text-xs uppercase tracking-[0.18em] text-[#183D2B] font-medium group-hover:text-[#8B5E35] transition-colors">
-                  <span>Read Story</span>
-                  <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                </span>
-              </div>
-            </TextReveal>
-          </Link>
-
-          {/* Companion Stories with vertical bronze margin draw */}
-          <div className="lg:col-span-5 flex flex-col divide-y divide-[#E9E0D2] border-t lg:border-t-0 border-b border-[#E9E0D2]">
-            {sideArticles.map((article, idx) => (
-              <StaggerItem key={article.id} index={idx}>
-                <Link
-                  href={`/blog/${article.id}`}
-                  className={`group relative flex flex-row gap-4 sm:gap-5 items-center cursor-pointer pl-0 hover:pl-3.5 transition-[padding] duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                    idx === 0 ? "py-5 lg:pt-0 lg:pb-6" : "py-5 sm:py-6"
-                  }`}
-                >
-                  <span className="absolute left-0 top-3 bottom-3 w-[2px] bg-[#8B5E35] scale-y-0 group-hover:scale-y-100 origin-top transition-transform duration-400 ease-[cubic-bezier(0.22,1,0.36,1)]" />
-
-                  <div className="relative w-24 sm:w-32 aspect-[4/3] shrink-0 rounded-lg overflow-hidden bg-[#E9E0D2]/40">
+            <div>
+              <InteractiveFrame enableTilt={false} className="rounded-2xl overflow-hidden">
+                <PhotoReveal className="relative aspect-[16/10] w-full rounded-2xl overflow-hidden bg-[#E9E0D2]/40 border border-[#E9E0D2] shadow-[0_18px_45px_rgba(24,61,43,0.10)]">
+                  <ParallaxPhoto className="w-full h-full relative">
                     <Image
-                      src={article.image}
-                      alt={`${article.title} - Kerala travel guide`}
+                      src={coverStory.image}
+                      alt={`${coverStory.title} - Kerala travel story`}
                       fill
-                      sizes="(max-width: 640px) 96px, 128px"
+                      sizes="(max-width: 1024px) 100vw, 58vw"
                       className="object-cover media-film-hover"
                     />
+                  </ParallaxPhoto>
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent pointer-events-none" />
+                  <div className="spotlight-sheen absolute inset-0 z-10" />
+
+                  {/* Subtle Top-Left Issue Pill */}
+                  <div className="absolute top-4 left-4 z-20 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#FFFCF5]/92 backdrop-blur-sm border border-[#E9E0D2] text-[10px] uppercase tracking-[0.18em] text-[#183D2B] font-semibold shadow-sm">
+                    <span className="text-[#8B5E35]">{coverStory.issueNumber || "Dispatch 01"}</span>
+                    <span className="text-[#242424]/30">&middot;</span>
+                    <span>Cover Story</span>
+                  </div>
+                </PhotoReveal>
+              </InteractiveFrame>
+
+              <TextReveal delay={0.12} className="pt-6 space-y-3">
+                <div className="flex flex-wrap items-center gap-2.5 text-[11px] uppercase tracking-[0.18em] text-[#8B5E35] font-medium">
+                  <span>{coverStory.category}</span>
+                  {coverStory.readTime && (
+                    <>
+                      <span className="text-[#E9E0D2]">&mdash;</span>
+                      <span className="inline-flex items-center gap-1 text-[#242424]/60">
+                        <Clock className="w-3 h-3 text-[#8B5E35]" />
+                        {coverStory.readTime}
+                      </span>
+                    </>
+                  )}
+                </div>
+
+                <h3 className="text-2xl sm:text-3xl lg:text-[2.1rem] font-serif text-[#183D2B] font-normal leading-[1.18] tracking-[-0.015em] group-hover:text-[#8B5E35] transition-colors duration-300">
+                  {coverStory.title}
+                </h3>
+
+                <p className="text-sm sm:text-[15px] text-[#242424]/75 font-light leading-relaxed max-w-2xl line-clamp-2">
+                  {coverStory.summary}
+                </p>
+              </TextReveal>
+            </div>
+
+            <div className="pt-4">
+              <span className="editorial-link text-xs uppercase tracking-[0.18em] text-[#183D2B] font-semibold group-hover:text-[#8B5E35] transition-colors">
+                <span>Read Cover Story</span>
+                <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </span>
+            </div>
+          </Link>
+
+          {/* DISPATCH 02: Contrasting Deep Forest Green Editorial Card */}
+          {featureDarkStory && (
+            <div className="lg:col-span-5">
+              <InteractiveFrame enableTilt={false} className="h-full rounded-2xl">
+                <Link
+                  href={`/blog/${featureDarkStory.id}`}
+                  className="group relative flex flex-col justify-between h-full rounded-2xl overflow-hidden bg-[#183D2B] text-[#FFFCF5] border border-[#8B5E35]/30 shadow-[0_22px_55px_rgba(24,61,43,0.18)] transition-all duration-500 hover:-translate-y-1 hover:shadow-[0_28px_65px_rgba(24,61,43,0.26)]"
+                >
+                  <div className="spotlight-sheen absolute inset-0 z-20 pointer-events-none" />
+
+                  {/* Top Clean Rectangular Photo with Gradient Fade into Forest Green */}
+                  <div className="relative h-60 sm:h-72 w-full overflow-hidden shrink-0">
+                    <Image
+                      src={featureDarkStory.image}
+                      alt={`${featureDarkStory.title} - Kerala travel story`}
+                      fill
+                      sizes="(max-width: 1024px) 100vw, 42vw"
+                      className="object-cover media-film-hover"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#183D2B] via-[#183D2B]/25 to-transparent" />
+
+                    <div className="absolute top-4 left-4 z-10 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#183D2B]/85 backdrop-blur-sm border border-[#E9E0D2]/25 text-[10px] uppercase tracking-[0.18em] text-[#E9E0D2] font-medium">
+                      <span>{featureDarkStory.issueNumber || "Dispatch 02"}</span>
+                    </div>
                   </div>
 
-                  <div className="space-y-1.5 flex-1 min-w-0">
-                    <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.16em] text-[#8B5E35] font-medium">
-                      <span className="truncate">{article.category}</span>
-                      {article.readTime && (
-                        <>
-                          <span className="text-[#242424]/30">&middot;</span>
-                          <span className="text-[#242424]/55 shrink-0">{article.readTime}</span>
-                        </>
-                      )}
+                  {/* Bottom Forest Editorial Body */}
+                  <div className="p-6 sm:p-8 pt-2 flex-1 flex flex-col justify-between space-y-6 relative z-10">
+                    <div className="space-y-3">
+                      <div className="flex items-center gap-2.5 text-[10px] uppercase tracking-[0.18em] text-[#E9E0D2]/85 font-medium">
+                        <span>{featureDarkStory.category}</span>
+                        {featureDarkStory.readTime && (
+                          <>
+                            <span className="text-white/25">&middot;</span>
+                            <span>{featureDarkStory.readTime}</span>
+                          </>
+                        )}
+                      </div>
+
+                      <h3 className="text-2xl sm:text-[1.65rem] font-serif text-[#FFFCF5] font-normal leading-snug group-hover:text-[#E9E0D2] transition-colors">
+                        {featureDarkStory.title}
+                      </h3>
+
+                      <p className="text-xs sm:text-sm text-[#FFFCF5]/75 font-light leading-relaxed line-clamp-3">
+                        {featureDarkStory.summary}
+                      </p>
                     </div>
 
-                    <h4 className="text-base sm:text-lg font-serif text-[#183D2B] font-normal leading-snug group-hover:text-[#8B5E35] transition-colors line-clamp-2">
-                      {article.title}
-                    </h4>
-
-                    <p className="text-xs text-[#242424]/65 font-light line-clamp-1 leading-relaxed">
-                      {article.subtitle}
-                    </p>
+                    <div className="pt-4 border-t border-white/15 flex items-center justify-between">
+                      <span className="editorial-link text-xs uppercase tracking-[0.18em] font-medium text-[#E9E0D2] group-hover:text-white transition-colors">
+                        <span>Read Dispatch</span>
+                        <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                      </span>
+                      <span className="font-serif italic text-sm text-[#C49A58]">02</span>
+                    </div>
                   </div>
                 </Link>
+              </InteractiveFrame>
+            </div>
+          )}
+        </div>
+
+        {/* ROW 2: 3-Column Editorial Dispatch Strip (Stories 3, 4 & 5) */}
+        {bottomDispatches.length > 0 && (
+          <div className="mt-12 sm:mt-14 pt-10 sm:pt-12 border-t border-[#E9E0D2] grid grid-cols-1 md:grid-cols-3 gap-7 lg:gap-8">
+            {bottomDispatches.map((article, idx) => (
+              <StaggerItem key={article.id} index={idx}>
+                <InteractiveFrame enableTilt={false} className="h-full rounded-xl">
+                  <Link
+                    href={`/blog/${article.id}`}
+                    className="group flex flex-col justify-between h-full cursor-pointer"
+                  >
+                    <div className="space-y-4">
+                      {/* Clean Rectangular Landscape Photo (No Circle) */}
+                      <div className="relative aspect-[16/10] w-full rounded-xl overflow-hidden bg-[#E9E0D2]/40 border border-[#E9E0D2] shadow-[0_10px_28px_rgba(24,61,43,0.06)] group-hover:shadow-[0_18px_40px_rgba(24,61,43,0.14)] transition-shadow duration-500">
+                        <Image
+                          src={article.image}
+                          alt={`${article.title} - Kerala travel guide`}
+                          fill
+                          sizes="(max-width: 768px) 100vw, 33vw"
+                          className="object-cover media-film-hover"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-70 group-hover:opacity-90 transition-opacity" />
+                        <div className="spotlight-sheen absolute inset-0 z-10" />
+
+                        {/* Bottom bronze hairline sweep on hover */}
+                        <div className="absolute inset-x-0 bottom-0 h-[3px] bg-[#8B5E35] scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] z-20" />
+
+                        {/* Discreet Issue Number Pill */}
+                        <span className="absolute top-3.5 left-3.5 z-20 px-2.5 py-1 rounded-full bg-[#FFFCF5]/92 backdrop-blur-sm border border-[#E9E0D2] text-[10px] uppercase tracking-[0.16em] text-[#183D2B] font-semibold">
+                          {article.issueNumber || `Dispatch 0${idx + 3}`}
+                        </span>
+                      </div>
+
+                      <div className="space-y-2">
+                        <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.16em] text-[#8B5E35] font-medium">
+                          <span className="truncate">{article.category}</span>
+                          {article.readTime && (
+                            <>
+                              <span className="text-[#242424]/30">&middot;</span>
+                              <span className="text-[#242424]/55 shrink-0">{article.readTime}</span>
+                            </>
+                          )}
+                        </div>
+
+                        <h3 className="text-xl sm:text-[22px] font-serif text-[#183D2B] font-normal leading-snug group-hover:text-[#8B5E35] transition-colors">
+                          {article.title}
+                        </h3>
+
+                        <p className="text-xs sm:text-sm text-[#242424]/70 font-light leading-relaxed line-clamp-2">
+                          {article.summary}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="pt-4 mt-4 border-t border-[#E9E0D2]/70 flex items-center justify-between">
+                      <span className="editorial-link text-[11px] uppercase tracking-[0.18em] text-[#183D2B] font-medium group-hover:text-[#8B5E35] transition-colors">
+                        <span>Read Story</span>
+                        <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                      </span>
+                      <span className="font-serif italic text-xs text-[#8B5E35]/75">
+                        0{idx + 3}
+                      </span>
+                    </div>
+                  </Link>
+                </InteractiveFrame>
               </StaggerItem>
             ))}
           </div>
-        </div>
+        )}
 
-        <div className="mt-8 sm:hidden">
+        {/* Mobile Full Directory CTA */}
+        <div className="mt-10 sm:hidden">
           <Link
             prefetch={true}
             href="/journal"
             className="inline-flex items-center justify-center gap-2 w-full py-3 rounded-full border border-[#183D2B]/25 text-[#183D2B] text-xs font-medium uppercase tracking-[0.18em] hover:bg-[#183D2B] hover:text-white transition-colors"
           >
-            <span>Explore Travel Guide</span>
+            <span>Explore Travel Guide ({articles.length})</span>
             <ArrowUpRight className="w-3.5 h-3.5" />
           </Link>
         </div>

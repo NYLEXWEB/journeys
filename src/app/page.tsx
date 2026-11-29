@@ -93,16 +93,16 @@ export default function Home() {
               <OurServices />
             </StackingSection>
 
-            {/* Background Curtain Reveal 2 */}
-            <CurtainVideoReveal slot={2} videoSrc="/video/video-4.mp4" portalZIndex={2} />
-
             {/* 6. Travel Guide & Stories */}
-            <StackingSection zIndex={20} disableOverlap={true}>
+            <StackingSection zIndex={20}>
               <TravelJournal />
             </StackingSection>
 
+            {/* Background Curtain Reveal 2 */}
+            <CurtainVideoReveal slot={2} videoSrc="/video/video-4.mp4" portalZIndex={2} />
+
             {/* 7. Guest Stories (Renders only genuine published reviews when present in CMS) */}
-            <StackingSection zIndex={21} disableScale={true}>
+            <StackingSection zIndex={21} disableScale={true} disableOverlap={true}>
               <GoogleReviews />
             </StackingSection>
 

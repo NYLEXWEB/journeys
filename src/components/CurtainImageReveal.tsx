@@ -113,7 +113,7 @@ export default function CurtainImageReveal({
       {fixedImagePortal}
       <div
         ref={spacerRef}
-        className={`relative z-[21] w-full ${heightClass} pointer-events-none select-none overflow-x-clip`}
+        className={`relative z-[25] w-full ${heightClass} pointer-events-none select-none overflow-x-clip`}
         aria-hidden="true"
       >
         <CurtainWaveEdges />

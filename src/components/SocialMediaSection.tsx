@@ -124,7 +124,7 @@ export default function SocialMediaSection() {
   return (
     <section
       id="social"
-      className="pt-14 sm:pt-18 md:pt-22 pb-16 sm:pb-22 md:pb-24 bg-[#F7F1E7]/55 border-t border-[#E9E0D2] relative overflow-hidden"
+      className="pt-14 sm:pt-18 md:pt-22 pb-16 sm:pb-22 md:pb-24 bg-[#FFFCF5] relative overflow-hidden"
     >
       <div className="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Section Header */}

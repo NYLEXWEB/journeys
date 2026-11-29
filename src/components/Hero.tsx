@@ -322,41 +322,13 @@ export default function Hero() {
         >
           <div className="w-full max-w-[1600px] mx-auto flex flex-col md:flex-row items-center justify-between gap-3">
             {/* Left: Storytelling Slide Indicator Buttons with sliding highlight */}
-            <div className="hidden md:flex flex-1 items-center gap-1.5 pointer-events-auto">
-              {heroSlides.map((s, idx) => (
-                <button
-                  key={s.slideId || idx}
-                  type="button"
-                  onClick={() => setCurrentIndex(idx)}
-                  aria-label={`View ${s.word} slide`}
-                  className={`relative px-3.5 py-1.5 rounded-full text-[11px] uppercase tracking-[0.16em] transition-colors cursor-pointer ${
-                    idx === currentIndex
-                      ? "text-white font-medium"
-                      : "text-white/60 hover:text-white"
-                  }`}
-                >
-                  {idx === currentIndex && (
-                    <motion.span
-                      layoutId="hero-slide-pill"
-                      transition={{ type: "spring", stiffness: 360, damping: 32 }}
-                      className="absolute inset-0 rounded-full bg-white/20 border border-white/35 -z-10"
-                    />
-                  )}
-                  {s.word}
-                </button>
-              ))}
-            </div>
+           
 
             {/* Center: Navbar Dock Anchor */}
             <div
               id="hero-navbar-anchor"
               className="shrink-0 h-[48px] sm:h-[54px] w-full max-w-[360px] sm:max-w-[460px] lg:w-[520px] pointer-events-none"
             />
-
-            {/* Right: Slide Counter */}
-            <div className="hidden md:flex flex-1 items-center justify-end text-xs font-sans tracking-[0.22em] text-white/75 select-none">
-              {String(currentIndex + 1).padStart(2, "0")} / {String(heroSlides.length).padStart(2, "0")}
-            </div>
           </div>
         </div>
       </div>

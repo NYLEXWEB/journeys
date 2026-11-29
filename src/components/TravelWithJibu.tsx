@@ -174,8 +174,8 @@ function MobileDeckCard({
     isLast
       ? [0, 1]
       : index === 0
-      ? [0, exitEnd * 0.78, exitEnd]
-      : [0, activePoint, activePoint + (exitEnd - activePoint) * 0.78, exitEnd],
+      ? [0, exitEnd * 0.45, exitEnd * 0.92]
+      : [0, activePoint, activePoint + (exitEnd - activePoint) * 0.45, activePoint + (exitEnd - activePoint) * 0.92],
     isLast ? [1, 1] : index === 0 ? [1, 1, 0] : [1, 1, 1, 0]
   );
 
@@ -259,7 +259,7 @@ function MobileJourneyDeck({ journeys }: { journeys: JourneyItem[] }) {
 
   const { scrollYProgress } = useScroll({
     target: deckRef,
-    offset: ["start start", "end end"],
+    offset: ["start 22%", "end end"],
   });
 
   const smoothProgress = useSpring(scrollYProgress, {
@@ -311,11 +311,11 @@ function MobileJourneyDeck({ journeys }: { journeys: JourneyItem[] }) {
     <div
       ref={deckRef}
       className="sm:hidden relative -mx-4 px-4"
-      style={{ height: `${Math.max(journeys.length, 2) * 72}vh` }}
+      style={{ height: `${Math.max(journeys.length, 2) * 58}vh` }}
     >
-      <div className="sticky top-0 h-[100dvh] flex flex-col justify-center overflow-hidden pt-16 pb-8">
+      <div className="sticky top-[max(84px,calc(50dvh-235px))] py-2 overflow-visible">
         {/* Mini Live Deck Status Row */}
-        <div className="max-w-[380px] w-full mx-auto mb-3.5 flex items-center justify-between">
+        <div className="max-w-[380px] w-full mx-auto mb-3 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <span className="w-1.5 h-1.5 rounded-full bg-[#8B5E35]" />
             <span className="text-[10px] uppercase tracking-[0.2em] font-semibold text-[#8B5E35]">
@@ -399,7 +399,7 @@ export default function TravelWithJibu() {
   return (
     <section
       id="journeys"
-      className="pt-12 sm:pt-16 md:pt-20 pb-12 sm:pb-24 md:pb-28 bg-[#FFFCF5] relative overflow-x-clip"
+      className="pt-12 sm:pt-16 md:pt-20 pb-8 sm:pb-24 md:pb-28 bg-[#FFFCF5] relative overflow-x-clip"
     >
       <div className="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Section Header */}
@@ -452,7 +452,7 @@ export default function TravelWithJibu() {
               </button>
             </div>
           }
-          className="mb-8 sm:mb-10"
+          className="mb-4 sm:mb-10"
         />
 
         {/* Tab 1: SIGNATURE JOURNEYS */}

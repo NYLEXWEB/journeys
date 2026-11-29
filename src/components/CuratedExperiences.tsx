@@ -217,7 +217,7 @@ export default function CuratedExperiences() {
         className={`${
           shouldReduceMotion
             ? ""
-            : "sticky top-0 h-[100dvh] flex flex-col justify-start [@media(min-height:880px)]:justify-center overflow-hidden pt-[88px] sm:pt-[96px] pb-6 sm:pb-10"
+            : "sticky top-0 h-[100dvh] flex flex-col justify-center sm:justify-start [@media(min-height:880px)]:justify-center overflow-hidden pt-[84px] sm:pt-[96px] pb-6 sm:pb-10"
         }`}
       >
         {/* Unique Minimal Experience-Themed Travel Accents with Element-Logic Hover Animations */}
@@ -375,7 +375,7 @@ export default function CuratedExperiences() {
                 <InteractiveFrame className="rounded-xl h-full">
                   <Link
                     href={`/experiences/${exp.id}`}
-                    className="group relative h-[300px] sm:h-[38dvh] lg:h-[41dvh] min-h-[290px] max-h-[440px] rounded-xl overflow-hidden cursor-pointer select-none bg-[#183D2B] block shadow-[0_12px_32px_rgba(24,61,43,0.10)] hover:shadow-[0_24px_55px_rgba(24,61,43,0.22)] transition-shadow duration-500"
+                    className="group relative h-[48dvh] min-h-[340px] max-h-[470px] sm:h-[38dvh] lg:h-[41dvh] sm:min-h-[290px] sm:max-h-[440px] rounded-xl overflow-hidden cursor-pointer select-none bg-[#183D2B] block shadow-[0_12px_32px_rgba(24,61,43,0.10)] hover:shadow-[0_24px_55px_rgba(24,61,43,0.22)] transition-shadow duration-500"
                   >
                     <Image
                       src={exp.image}

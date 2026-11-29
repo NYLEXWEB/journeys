@@ -9,13 +9,13 @@ import React from "react";
 export function CurtainWaveEdges() {
   return (
     <>
-      {/* Top Wave Transition from Preceding #FFFCF5 Section */}
+      {/* Top Wave Transition from Preceding #FFFCF5 Section (-top-[3px] seals mobile subpixel seams) */}
       <svg
         viewBox="0 0 1440 64"
         preserveAspectRatio="none"
         shapeRendering="geometricPrecision"
         aria-hidden="true"
-        className="absolute top-0 left-0 w-full h-10 sm:h-14 md:h-20 pointer-events-none block"
+        className="absolute -top-[3px] left-0 w-full h-10 sm:h-14 md:h-20 pointer-events-none block"
       >
         <path
           d="M0,0 L1440,0 L1440,22 C1180,56 910,8 610,38 C350,62 155,16 0,34 Z"
@@ -30,13 +30,13 @@ export function CurtainWaveEdges() {
         />
       </svg>
 
-      {/* Bottom Wave Transition into Following #FFFCF5 Section */}
+      {/* Bottom Wave Transition into Following #FFFCF5 Section (-bottom-[3px] seals mobile subpixel seams) */}
       <svg
         viewBox="0 0 1440 64"
         preserveAspectRatio="none"
         shapeRendering="geometricPrecision"
         aria-hidden="true"
-        className="absolute bottom-0 left-0 w-full h-10 sm:h-14 md:h-20 pointer-events-none block"
+        className="absolute -bottom-[3px] left-0 w-full h-10 sm:h-14 md:h-20 pointer-events-none block"
       >
         <path
           d="M0,64 L1440,64 L1440,28 C1200,8 950,54 650,24 C370,-2 175,48 0,20 Z"

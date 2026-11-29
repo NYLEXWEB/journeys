@@ -160,7 +160,7 @@ export default function OurServices() {
   );
 
   return (
-    <section id="services" className="pt-14 sm:pt-20 pb-20 sm:pb-24 bg-[#FFFCF5] relative overflow-hidden">
+    <section id="services" className="pt-10 sm:pt-20 pb-16 sm:pb-24 bg-[#FFFCF5] relative overflow-hidden">
       <div className="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Section Header */}
         <SectionHeader

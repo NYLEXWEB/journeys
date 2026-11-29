@@ -20,7 +20,7 @@ import {
   trackWhatsAppClick,
   trackPhoneCallClick,
 } from "@/lib/analytics";
-import { HeadingReveal, TextReveal } from "./motion/EditorialReveal";
+import { SectionHeader, TextReveal } from "./motion/EditorialReveal";
 
 export default function ContactUs() {
   const content = useWebsiteContent();
@@ -103,27 +103,21 @@ export default function ContactUs() {
     <section id="contact" className="pt-12 sm:pt-16 md:pt-20 pb-20 sm:pb-24 md:pb-28 bg-[#FFFCF5] relative overflow-hidden">
       <div className="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Section Header */}
-        <div className="mb-8 sm:mb-10">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-5 sm:pb-6 border-b border-[#E9E0D2]">
-            <div className="space-y-2.5">
-              <TextReveal>
-                <span className="text-[11px] font-sans tracking-[0.22em] uppercase text-[#8B5E35] font-medium block">
-                  Private Consultation
-                </span>
-              </TextReveal>
-              <HeadingReveal delay={0.08}>
-                <h2 className="editorial-heading text-2xl min-[400px]:text-3xl sm:text-4xl lg:text-5xl">
-                  Tell Us How You Wish to <span className="editorial-accent">Experience South India</span>
-                </h2>
-              </HeadingReveal>
-            </div>
-            <TextReveal delay={0.14} className="self-start md:self-end">
-              <p className="text-xs sm:text-sm font-light text-[#242424]/75 max-w-sm leading-relaxed">
-                Direct personal planning with founder Jibu Thomas.
-              </p>
-            </TextReveal>
-          </div>
-        </div>
+        <SectionHeader
+          eyebrow="Private Consultation"
+          heading={
+            <>
+              Tell Us How You Wish to{" "}
+              <span className="editorial-accent">Experience South India</span>
+            </>
+          }
+          rightSlot={
+            <p className="text-xs sm:text-sm font-light text-[#242424]/75 max-w-sm leading-relaxed">
+              Direct personal planning with founder Jibu Thomas.
+            </p>
+          }
+          className="mb-8 sm:mb-10"
+        />
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
           {/* Left Column: Clean Editorial Planner Invitation & Direct Details */}

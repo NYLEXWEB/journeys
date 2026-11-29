@@ -1,13 +1,13 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useId, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { useWebsiteContent } from "@/hooks/useWebsiteContent";
 import { buildWhatsAppUrl, isPubliclyPublished, resolveContactInfo } from "@/lib/businessConfig";
-import { HeadingReveal, TextReveal, StaggerItem, InteractiveFrame } from "./motion/EditorialReveal";
+import { StaggerItem, InteractiveFrame, SectionHeader } from "./motion/EditorialReveal";
 import { WhatsAppIcon } from "./WhatsAppIcon";
 
 export interface ServiceItem {
@@ -106,6 +106,25 @@ const REGION_MAP: Record<string, string> = {
   "end-to-end": "Kochi, Trivandrum & Bengaluru Gateways",
 };
 
+const PHOTO_HEADING_MAP: Record<string, string> = {
+  "private-chauffeur": "PRIVATE DRIVES",
+  "handpicked-stays": "CHARACTER STAYS",
+  "family-senior-friendly": "FAMILY PACING",
+  "special-interest": "CURATED TRAILS",
+  "end-to-end": "GROUND CARE",
+};
+
+function getPhotoHeading(service: ServiceItem): string {
+  if (PHOTO_HEADING_MAP[service.id]) {
+    return PHOTO_HEADING_MAP[service.id];
+  }
+  return (service.title || "SOUTH INDIA")
+    .split(/\s+/)
+    .slice(0, 2)
+    .join(" ")
+    .toUpperCase();
+}
+
 function sanitizeService(item: ServiceItem): ServiceItem {
   const fallback = SERVICES_DATA.find((d) => d.id === item.id);
   const hasUnverifiedClaims =
@@ -123,6 +142,7 @@ function sanitizeService(item: ServiceItem): ServiceItem {
 }
 
 export default function OurServices() {
+  const waveClipId = `service-wave-${useId().replace(/:/g, "")}`;
   const content = useWebsiteContent();
   const rawServices: ServiceItem[] =
     content.services && content.services.length > 0
@@ -143,27 +163,20 @@ export default function OurServices() {
     <section id="services" className="pt-14 sm:pt-20 pb-20 sm:pb-24 bg-[#FFFCF5] relative overflow-hidden">
       <div className="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Section Header */}
-        <div className="mb-8 sm:mb-12">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-5 sm:pb-6 border-b border-[#E9E0D2]">
-            <div className="space-y-2.5">
-              <TextReveal>
-                <span className="text-[11px] font-sans tracking-[0.22em] uppercase text-[#8B5E35] font-medium block">
-                  Ways to Travel &amp; Stays
-                </span>
-              </TextReveal>
-              <HeadingReveal delay={0.08}>
-                <h2 className="editorial-heading text-2xl min-[400px]:text-3xl sm:text-4xl lg:text-5xl">
-                  Seamless Logistics, <span className="editorial-accent">Handpicked Stays</span>
-                </h2>
-              </HeadingReveal>
-            </div>
-            <TextReveal delay={0.14} className="self-start md:self-end">
-              <p className="text-xs sm:text-sm font-light text-[#242424]/75 max-w-md leading-relaxed">
-                Every aspect of moving across South India—from private drivers to character stays—is coordinated around comfort and unhurried time.
-              </p>
-            </TextReveal>
-          </div>
-        </div>
+        <SectionHeader
+          eyebrow="Ways to Travel & Stays"
+          heading={
+            <>
+              Seamless Logistics, <span className="editorial-accent">Handpicked Stays</span>
+            </>
+          }
+          rightSlot={
+            <p className="text-xs sm:text-sm font-light text-[#242424]/75 max-w-md leading-relaxed">
+              Every aspect of moving across South India—from private drivers to character stays—is coordinated around comfort and unhurried time.
+            </p>
+          }
+          className="mb-8 sm:mb-12"
+        />
 
         {/* 3-Column Fixed-Height Editorial Stage: Content (Left) · Zoom-Active List (Center) · Photography (Right) */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-8 xl:gap-10 items-stretch lg:h-[560px] xl:h-[580px]">
@@ -347,8 +360,16 @@ export default function OurServices() {
             </div>
           </div>
 
-          {/* RIGHT COLUMN: Selected Service Photography (Locked to fixed stage height) */}
+          {/* RIGHT COLUMN: Selected Service Photography with Organic Wave Edge & Editorial Overlay Title */}
           <div className="lg:col-span-4 order-3 lg:order-3 lg:h-full">
+            <svg width="0" height="0" className="absolute pointer-events-none" aria-hidden="true">
+              <defs>
+                <clipPath id={waveClipId} clipPathUnits="objectBoundingBox">
+                  <path d="M 0,0 L 1,0 L 1,0.955 C 0.86,0.935 0.74,0.918 0.58,0.938 C 0.39,0.962 0.24,0.992 0.08,0.978 C 0.035,0.974 0.012,0.966 0,0.958 Z" />
+                </clipPath>
+              </defs>
+            </svg>
+
             <AnimatePresence mode="wait">
               {currentService && (
                 <motion.div
@@ -359,12 +380,16 @@ export default function OurServices() {
                   transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
                   className="h-full"
                 >
-                  <InteractiveFrame enableTilt={false} className="group rounded-2xl h-full">
+                  <InteractiveFrame
+                    enableTilt={false}
+                    className="group h-full drop-shadow-[0_18px_28px_rgba(24,61,43,0.14)]"
+                  >
                     <motion.div
-                      initial={{ scale: 1.07, clipPath: "inset(8% 0% 0% 0%)" }}
-                      animate={{ scale: 1, clipPath: "inset(0% 0% 0% 0%)" }}
+                      initial={{ scale: 1.05 }}
+                      animate={{ scale: 1 }}
                       transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
-                      className="relative h-72 sm:h-96 lg:h-full rounded-2xl overflow-hidden bg-[#E9E0D2]/40 border border-[#E9E0D2] shadow-[0_18px_45px_rgba(24,61,43,0.1)]"
+                      style={{ clipPath: `url(#${waveClipId})` }}
+                      className="relative h-80 sm:h-[420px] lg:h-full rounded-t-2xl overflow-hidden bg-[#E9E0D2]/40"
                     >
                       <Image
                         src={currentService.image || "/images/WAYS TO TRAVEL & STAYS/29.jpg"}
@@ -373,19 +398,19 @@ export default function OurServices() {
                         sizes="(max-width: 1024px) 100vw, 33vw"
                         className="object-cover media-film-hover"
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent pointer-events-none" />
                       <div className="spotlight-sheen absolute inset-0 z-10" />
 
-                      {/* Subtle Editorial Caption Overlay */}
-                      <div className="absolute inset-x-0 bottom-0 z-20 p-5 flex items-end justify-between gap-3">
-                        <div>
-                          <span className="text-[10px] uppercase tracking-[0.2em] text-[#E9E0D2] font-medium block">
-                            Chapter {currentService.number}
-                          </span>
-                          <p className="font-serif text-lg text-white leading-snug mt-0.5">
-                            {currentService.title}
-                          </p>
-                        </div>
+                      {/* Centered Editorial Serif Heading Above Wave Cutout */}
+                      <div className="absolute inset-x-0 bottom-10 sm:bottom-12 z-20 px-6 flex flex-col items-center text-center pointer-events-none">
+                        <motion.h4
+                          initial={{ opacity: 0, y: 10 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ duration: 0.48, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+                          className="font-serif uppercase font-medium text-2xl sm:text-3xl xl:text-[2rem] tracking-[0.09em] text-[#FFFCF5] leading-none drop-shadow-[0_4px_18px_rgba(0,0,0,0.6)] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1"
+                        >
+                          {getPhotoHeading(currentService)}
+                        </motion.h4>
                       </div>
                     </motion.div>
                   </InteractiveFrame>

@@ -7,7 +7,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowUpRight, LayoutGrid, SlidersHorizontal } from "lucide-react";
-import { HeadingReveal, TextReveal, StaggerItem } from "./motion/EditorialReveal";
+import { TextReveal, StaggerItem, SectionHeader } from "./motion/EditorialReveal";
 import {
   DESTINATIONS_DATA,
   type DestinationItem,
@@ -167,24 +167,17 @@ export default function Destinations() {
   return (
     <section id="destinations" className="pt-12 sm:pt-16 md:pt-20 pb-20 sm:pb-24 md:pb-28 bg-[#FFFCF5] relative overflow-hidden">
       <div className="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10 mb-6 sm:mb-8">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 sm:gap-6 pb-5 border-b border-[#E9E0D2]">
-          <div className="space-y-2.5">
-            <TextReveal>
-              <span className="text-[11px] font-sans tracking-[0.22em] uppercase text-[#8B5E35] font-medium block">
-                Destinations
-              </span>
-            </TextReveal>
-            <HeadingReveal delay={0.08}>
-              <h2 className="editorial-heading text-2xl min-[400px]:text-3xl sm:text-4xl lg:text-5xl">
-                Explore <span className="editorial-accent">Kerala &amp; South India</span>
-              </h2>
-            </HeadingReveal>
-            <TextReveal delay={0.14}>
-              <p className="text-xs sm:text-sm font-light text-[#242424]/70">{activeCountLabel}</p>
-            </TextReveal>
-          </div>
-
-          <TextReveal delay={0.12} className="flex items-center gap-3 self-start md:self-end">
+        <SectionHeader
+          eyebrow="Destinations"
+          heading={
+            <>
+              Explore <span className="editorial-accent">Kerala &amp; South India</span>
+            </>
+          }
+          subtitle={
+            <p className="text-xs sm:text-sm font-light text-[#242424]/70">{activeCountLabel}</p>
+          }
+          rightSlot={
             <div className="flex items-center p-1 rounded-full bg-[#E9E0D2]/40 border border-[#E9E0D2]">
               <button
                 type="button"
@@ -229,8 +222,9 @@ export default function Destinations() {
                 <span className="hidden sm:inline">Grid</span>
               </button>
             </div>
-          </TextReveal>
-        </div>
+          }
+          className="mb-0"
+        />
 
         {/* Category Filters */}
         <TextReveal delay={0.16} className="pt-4 sm:pt-5">

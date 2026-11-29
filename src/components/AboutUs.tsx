@@ -8,7 +8,7 @@ import {
   ArrowUpRight,
 } from "lucide-react";
 import { useWebsiteContent } from "@/hooks/useWebsiteContent";
-import { HeadingReveal, TextReveal, PhotoReveal, ParallaxPhoto } from "./motion/EditorialReveal";
+import { TextReveal, PhotoReveal, ParallaxPhoto, SectionHeader } from "./motion/EditorialReveal";
 
 export default function AboutUs() {
   const content = useWebsiteContent();
@@ -45,27 +45,20 @@ export default function AboutUs() {
     <section id="about" className="pt-12 sm:pt-16 md:pt-20 pb-20 sm:pb-24 md:pb-28 bg-[#FFFCF5] relative overflow-hidden">
       <div className="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Section Header */}
-        <div className="mb-8 sm:mb-10">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-5 sm:pb-7 border-b border-[#E9E0D2]">
-            <div className="space-y-2.5">
-              <TextReveal>
-                <span className="text-[11px] font-sans tracking-[0.22em] uppercase text-[#8B5E35] font-medium block">
-                  Our Approach
-                </span>
-              </TextReveal>
-              <HeadingReveal delay={0.08}>
-                <h2 className="editorial-heading text-2xl min-[400px]:text-3xl sm:text-4xl lg:text-5xl">
-                  South India, experienced with <span className="editorial-accent">warmth &amp; clarity</span>
-                </h2>
-              </HeadingReveal>
-            </div>
-            <TextReveal delay={0.14} className="self-start md:self-end">
-              <p className="text-xs sm:text-sm font-light text-[#242424]/75 max-w-md leading-relaxed">
-                Personally planned routes across Kerala and South India&apos;s Western Ghats, tranquil backwaters, and historic coasts.
-              </p>
-            </TextReveal>
-          </div>
-        </div>
+        <SectionHeader
+          eyebrow="Our Approach"
+          heading={
+            <>
+              South India, experienced with <span className="editorial-accent">warmth &amp; clarity</span>
+            </>
+          }
+          rightSlot={
+            <p className="text-xs sm:text-sm font-light text-[#242424]/75 max-w-md leading-relaxed">
+              Personally planned routes across Kerala and South India&apos;s Western Ghats, tranquil backwaters, and historic coasts.
+            </p>
+          }
+          className="mb-8 sm:mb-10"
+        />
 
         {/* Tab Navigation Bar with fluid sliding underline */}
         <TextReveal delay={0.1} className="w-full overflow-x-auto no-scrollbar mb-8 sm:mb-10 pb-1">

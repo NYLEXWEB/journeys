@@ -56,25 +56,107 @@
   font-family: var(--apple-google-font) !important;
 }
 
-/* Harmonized dual-voice section & page heading pairing */
+/* Harmonized dual-voice section & page heading pairing with rich luxury dual-tone gradients */
+@keyframes editorial-gold-shimmer {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
 .editorial-heading {
   font-family: var(--apple-google-font);
   font-weight: 300;
-  letter-spacing: -0.016em;
+  letter-spacing: -0.022em;
   word-spacing: 0.02em;
-  line-height: 1.15;
-  color: #183D2B;
+  line-height: 1.13;
+  text-wrap: balance;
+  background-image: linear-gradient(
+    120deg,
+    #0A1C13 0%,
+    #183D2B 38%,
+    #2A6145 72%,
+    #122E20 100%
+  );
+  background-size: 200% auto;
+  background-position: 0% 50%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
   font-feature-settings: "kern" 1, "liga" 1;
+  transition:
+    background-position 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.editorial-heading:hover,
+.group\/header:hover .editorial-heading {
+  background-position: 100% 50%;
 }
 
 .editorial-accent {
+  position: relative;
+  display: inline;
   font-family: var(--font-serif), "Newsreader", "Georgia", serif !important;
   font-style: italic;
   font-weight: 400;
-  font-size: 1.07em;
-  letter-spacing: -0.008em;
-  color: #8B5E35;
+  font-size: 1.09em;
+  letter-spacing: -0.01em;
+  padding-inline: 0.04em 0.14em;
+  background-image: linear-gradient(
+    115deg,
+    #6B421D 0%,
+    #9C6B38 26%,
+    #D6A868 50%,
+    #9B6A37 74%,
+    #5C3716 100%
+  );
+  background-size: 230% auto;
+  background-position: 0% 50%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
   font-feature-settings: "kern" 1, "liga" 1;
+  animation: editorial-gold-shimmer 7.5s ease-in-out infinite;
+  transition:
+    background-position 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.editorial-heading:hover .editorial-accent,
+.group\/header:hover .editorial-accent {
+  background-position: 100% 50%;
+  filter: drop-shadow(0 6px 18px rgba(181, 134, 76, 0.28));
+}
+
+.editorial-eyebrow {
+  font-family: var(--apple-google-font);
+  font-size: 11px;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  font-weight: 600;
+  background-image: linear-gradient(90deg, #7A5029 0%, #B8874D 55%, #8B5E35 100%);
+  background-size: 180% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  transition: background-position 0.6s ease;
+}
+
+.group\/header:hover .editorial-eyebrow {
+  background-position: 100% 50%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .editorial-accent {
+    animation: none !important;
+  }
 }
 
 /* Tactile editorial underline hover sweep */

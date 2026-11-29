@@ -7,7 +7,7 @@ import { ChevronDown, ArrowUpRight } from "lucide-react";
 import { useWebsiteContent } from "@/hooks/useWebsiteContent";
 import { INITIAL_FAQS, FAQItem } from "@/lib/seedData";
 import { buildWhatsAppUrl, isPubliclyPublished, resolveContactInfo } from "@/lib/businessConfig";
-import { HeadingReveal, TextReveal, StaggerItem } from "./motion/EditorialReveal";
+import { SectionHeader, TextReveal, StaggerItem } from "./motion/EditorialReveal";
 import { WhatsAppIcon } from "./WhatsAppIcon";
 
 export default function FAQ() {
@@ -39,27 +39,21 @@ export default function FAQ() {
     >
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Section Header */}
-        <div className="mb-8 sm:mb-10">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-5 sm:pb-6 border-b border-[#E9E0D2]">
-            <div className="space-y-2.5">
-              <TextReveal>
-                <span className="text-[11px] font-sans tracking-[0.22em] uppercase text-[#8B5E35] font-medium block">
-                  Common Questions
-                </span>
-              </TextReveal>
-              <HeadingReveal delay={0.08}>
-                <h2 className="editorial-heading text-2xl min-[400px]:text-3xl sm:text-4xl lg:text-5xl">
-                  Common Questions Before <span className="editorial-accent">You Travel</span>
-                </h2>
-              </HeadingReveal>
-            </div>
-            <TextReveal delay={0.14} className="self-start md:self-end">
-              <p className="text-xs sm:text-sm font-light text-[#242424]/75 max-w-sm leading-relaxed">
-                Helpful clarity on pacing, private drivers, stays, and how journeys are arranged.
-              </p>
-            </TextReveal>
-          </div>
-        </div>
+        <SectionHeader
+          eyebrow="Common Questions"
+          heading={
+            <>
+              Common Questions Before{" "}
+              <span className="editorial-accent">You Travel</span>
+            </>
+          }
+          rightSlot={
+            <p className="text-xs sm:text-sm font-light text-[#242424]/75 max-w-sm leading-relaxed">
+              Helpful clarity on pacing, private drivers, stays, and how journeys are arranged.
+            </p>
+          }
+          className="mb-8 sm:mb-10"
+        />
 
         {/* Plain Editorial Accordion */}
         <div className="divide-y divide-[#E9E0D2] border-y border-[#E9E0D2]">

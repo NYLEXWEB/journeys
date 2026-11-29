@@ -7,7 +7,7 @@ import { ArrowUpRight, Clock } from "lucide-react";
 import { useWebsiteContent } from "@/hooks/useWebsiteContent";
 import { isPubliclyPublished } from "@/lib/businessConfig";
 import {
-  HeadingReveal,
+  SectionHeader,
   TextReveal,
   PhotoReveal,
   ParallaxPhoto,
@@ -188,34 +188,26 @@ export default function TravelJournal() {
     >
       <div className="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Section Header */}
-        <div className="mb-10 sm:mb-12">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-5 sm:pb-6 border-b border-[#E9E0D2]">
-            <div className="space-y-2.5">
-              <TextReveal>
-                <span className="text-[11px] font-sans tracking-[0.22em] uppercase text-[#8B5E35] font-medium block">
-                  Travel Journal &middot; {articles.length} Dispatches
-                </span>
-              </TextReveal>
-              <HeadingReveal delay={0.08}>
-                <h2 className="editorial-heading text-2xl min-[400px]:text-3xl sm:text-4xl lg:text-5xl">
-                  Reflections from South India,{" "}
-                  <span className="editorial-accent">Written with Care</span>
-                </h2>
-              </HeadingReveal>
-            </div>
-
-            <TextReveal delay={0.14} className="self-start md:self-end">
-              <Link
-                prefetch={true}
-                href="/journal"
-                className="editorial-link text-xs uppercase tracking-[0.18em] font-medium text-[#183D2B] hover:text-[#8B5E35] transition-colors pb-1"
-              >
-                <span>All Stories ({articles.length})</span>
-                <ArrowUpRight className="w-3.5 h-3.5" />
-              </Link>
-            </TextReveal>
-          </div>
-        </div>
+        <SectionHeader
+          eyebrow={`Travel Journal · ${articles.length} Dispatches`}
+          heading={
+            <>
+              Reflections from South India,{" "}
+              <span className="editorial-accent">Written with Care</span>
+            </>
+          }
+          rightSlot={
+            <Link
+              prefetch={true}
+              href="/journal"
+              className="editorial-link text-xs uppercase tracking-[0.18em] font-medium text-[#183D2B] hover:text-[#8B5E35] transition-colors pb-1"
+            >
+              <span>All Stories ({articles.length})</span>
+              <ArrowUpRight className="w-3.5 h-3.5" />
+            </Link>
+          }
+          className="mb-10 sm:mb-12"
+        />
 
         {/* ROW 1: Luxury Editorial Magazine Spread (Story 1 Light Feature + Story 2 Forest Green Feature) */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">

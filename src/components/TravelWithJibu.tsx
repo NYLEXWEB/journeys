@@ -21,7 +21,7 @@ import {
 } from "lucide-react";
 import { useWebsiteContent } from "@/hooks/useWebsiteContent";
 import { isPubliclyPublished } from "@/lib/businessConfig";
-import { HeadingReveal, TextReveal, StaggerItem } from "./motion/EditorialReveal";
+import { StaggerItem, SectionHeader } from "./motion/EditorialReveal";
 import { SIGNATURE_JOURNEYS, type JourneyItem } from "@/data/journeys";
 
 export { SIGNATURE_JOURNEYS, type JourneyItem };
@@ -403,66 +403,57 @@ export default function TravelWithJibu() {
     >
       <div className="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Section Header */}
-        <div className="mb-8 sm:mb-10">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-5 sm:pb-6 border-b border-[#E9E0D2]">
-            <div className="space-y-2.5">
-              <TextReveal>
-                <span className="text-[11px] font-sans tracking-[0.22em] uppercase text-[#8B5E35] font-medium block">
-                  Travel With Jibu
-                </span>
-              </TextReveal>
-              <HeadingReveal delay={0.08}>
-                <h2 className="editorial-heading text-2xl min-[400px]:text-3xl sm:text-4xl lg:text-5xl">
-                  Journeys, <span className="editorial-accent">never packages</span>
-                </h2>
-              </HeadingReveal>
+        <SectionHeader
+          eyebrow="Travel With Jibu"
+          heading={
+            <>
+              Journeys, <span className="editorial-accent">never packages</span>
+            </>
+          }
+          rightSlot={
+            <div className="flex items-center gap-1.5 p-1 rounded-full border border-[#E9E0D2] max-w-full overflow-x-auto no-scrollbar">
+              <button
+                type="button"
+                suppressHydrationWarning
+                onClick={() => setActiveTab("signature")}
+                className={`relative px-4 py-2 rounded-full text-xs font-sans transition-colors cursor-pointer whitespace-nowrap ${
+                  activeTab === "signature"
+                    ? "text-white font-medium"
+                    : "text-[#242424]/75 hover:text-[#183D2B]"
+                }`}
+              >
+                {activeTab === "signature" && (
+                  <motion.span
+                    layoutId="journeys-tab-pill"
+                    transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                    className="absolute inset-0 rounded-full bg-[#183D2B] -z-10"
+                  />
+                )}
+                Sample Journeys ({signatureJourneys.length})
+              </button>
+              <button
+                type="button"
+                suppressHydrationWarning
+                onClick={() => setActiveTab("bespoke")}
+                className={`relative px-4 py-2 rounded-full text-xs font-sans transition-colors cursor-pointer whitespace-nowrap ${
+                  activeTab === "bespoke"
+                    ? "text-white font-medium"
+                    : "text-[#242424]/75 hover:text-[#183D2B]"
+                }`}
+              >
+                {activeTab === "bespoke" && (
+                  <motion.span
+                    layoutId="journeys-tab-pill"
+                    transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                    className="absolute inset-0 rounded-full bg-[#183D2B] -z-10"
+                  />
+                )}
+                Bespoke Process ({BESPOKE_PILLARS.length})
+              </button>
             </div>
-
-            {/* Tab Selector with spring pill */}
-            <TextReveal delay={0.14} className="self-start md:self-end max-w-full overflow-x-auto no-scrollbar">
-              <div className="flex items-center gap-1.5 p-1 rounded-full border border-[#E9E0D2]">
-                <button
-                  type="button"
-                  suppressHydrationWarning
-                  onClick={() => setActiveTab("signature")}
-                  className={`relative px-4 py-2 rounded-full text-xs font-sans transition-colors cursor-pointer whitespace-nowrap ${
-                    activeTab === "signature"
-                      ? "text-white font-medium"
-                      : "text-[#242424]/75 hover:text-[#183D2B]"
-                  }`}
-                >
-                  {activeTab === "signature" && (
-                    <motion.span
-                      layoutId="journeys-tab-pill"
-                      transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                      className="absolute inset-0 rounded-full bg-[#183D2B] -z-10"
-                    />
-                  )}
-                  Sample Journeys ({signatureJourneys.length})
-                </button>
-                <button
-                  type="button"
-                  suppressHydrationWarning
-                  onClick={() => setActiveTab("bespoke")}
-                  className={`relative px-4 py-2 rounded-full text-xs font-sans transition-colors cursor-pointer whitespace-nowrap ${
-                    activeTab === "bespoke"
-                      ? "text-white font-medium"
-                      : "text-[#242424]/75 hover:text-[#183D2B]"
-                  }`}
-                >
-                  {activeTab === "bespoke" && (
-                    <motion.span
-                      layoutId="journeys-tab-pill"
-                      transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                      className="absolute inset-0 rounded-full bg-[#183D2B] -z-10"
-                    />
-                  )}
-                  Bespoke Process ({BESPOKE_PILLARS.length})
-                </button>
-              </div>
-            </TextReveal>
-          </div>
-        </div>
+          }
+          className="mb-8 sm:mb-10"
+        />
 
         {/* Tab 1: SIGNATURE JOURNEYS */}
         {activeTab === "signature" && (

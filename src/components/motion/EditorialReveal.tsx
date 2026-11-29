@@ -40,8 +40,9 @@ interface HeadingRevealProps {
 }
 
 /**
- * Editorial baseline clip-unfold with subtle kinetic skew settle:
- * letters glide cleanly out of an editorial mask with bespoke magazine poise.
+ * Editorial baseline clip-unfold with optical blur-to-sharp & kinetic settle:
+ * letters glide cleanly out of an editorial mask with generous headroom so italic
+ * descenders and metallic gradient shadows never clip.
  */
 export function HeadingReveal({
   children,
@@ -57,23 +58,98 @@ export function HeadingReveal({
   }
 
   return (
-    <div ref={containerRef} className={`overflow-hidden ${className}`}>
+    <div ref={containerRef} className={`overflow-hidden py-1.5 -my-1.5 px-1 -mx-1 ${className}`}>
       <motion.div
-        initial={{ y: "85%", opacity: 0.01, skewY: 2 }}
+        initial={{ y: "92%", opacity: 0.01, skewY: 1.6, filter: "blur(5px)" }}
         animate={
           isVisible
-            ? { y: "0%", opacity: 1, skewY: 0 }
-            : { y: "85%", opacity: 0.01, skewY: 2 }
+            ? { y: "0%", opacity: 1, skewY: 0, filter: "blur(0px)" }
+            : { y: "92%", opacity: 0.01, skewY: 1.6, filter: "blur(5px)" }
         }
         transition={{
-          duration: 0.85,
+          duration: 0.92,
           delay,
           ease: EDITORIAL_EASE,
         }}
         style={{ transformOrigin: "left bottom" }}
+        className="transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/header:translate-x-1"
       >
         {children}
       </motion.div>
+    </div>
+  );
+}
+
+interface SectionHeaderProps {
+  eyebrow: string;
+  heading: React.ReactNode;
+  subtitle?: React.ReactNode;
+  rightSlot?: React.ReactNode;
+  className?: string;
+}
+
+/**
+ * Unified Luxury Editorial Section Header:
+ * Dual-color metallic gradient heading, animated bronze eyebrow bar,
+ * clean responsive alignment, and scroll-revealed bottom gradient hairline.
+ */
+export function SectionHeader({
+  eyebrow,
+  heading,
+  subtitle,
+  rightSlot,
+  className = "mb-8 sm:mb-12",
+}: SectionHeaderProps) {
+  const headerRef = useRef<HTMLDivElement>(null);
+  const isVisible = useReliableReveal(headerRef);
+  const shouldReduceMotion = useReducedMotion();
+
+  return (
+    <div ref={headerRef} className={`group/header ${className}`}>
+      <div className="relative flex flex-col md:flex-row md:items-end justify-between gap-5 sm:gap-8 pb-6 sm:pb-7 border-b border-[#E9E0D2]">
+        <div className="space-y-3 max-w-3xl">
+          <TextReveal>
+            <div className="inline-flex items-center gap-3">
+              <span
+                aria-hidden="true"
+                className="h-[1.5px] w-7 group-hover/header:w-12 rounded-full bg-gradient-to-r from-[#8B5E35] to-[#D6A868] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+              />
+              <span className="editorial-eyebrow">{eyebrow}</span>
+            </div>
+          </TextReveal>
+
+          <HeadingReveal delay={0.08}>
+            <h2 className="editorial-heading text-2xl min-[400px]:text-3xl sm:text-4xl lg:text-[2.85rem] xl:text-[3.15rem]">
+              {heading}
+            </h2>
+          </HeadingReveal>
+
+          {subtitle && <TextReveal delay={0.14}>{subtitle}</TextReveal>}
+        </div>
+
+        {rightSlot && (
+          <TextReveal delay={0.14} className="self-start md:self-end shrink-0">
+            {rightSlot}
+          </TextReveal>
+        )}
+
+        {/* Animated Architectural Bottom Accent Rule */}
+        {shouldReduceMotion ? (
+          <span
+            aria-hidden="true"
+            className="absolute -bottom-[1px] left-0 h-[2px] w-24 bg-gradient-to-r from-[#183D2B] via-[#8B5E35] to-[#D6A868]"
+          />
+        ) : (
+          <motion.span
+            aria-hidden="true"
+            initial={{ scaleX: 0 }}
+            animate={isVisible ? { scaleX: 1 } : { scaleX: 0 }}
+            transition={{ duration: 0.95, delay: 0.18, ease: EDITORIAL_EASE }}
+            style={{ transformOrigin: "left center" }}
+            className="absolute -bottom-[1px] left-0 h-[2px] w-20 sm:w-28 group-hover/header:w-44 sm:group-hover/header:w-56 bg-gradient-to-r from-[#183D2B] via-[#8B5E35] to-[#D6A868] transition-[width] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
+          />
+        )}
+      </div>
     </div>
   );
 }

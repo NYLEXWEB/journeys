@@ -136,11 +136,6 @@ export default function SocialMediaSection() {
               <span className="editorial-accent">Across Every Channel</span>
             </>
           }
-          rightSlot={
-            <p className="text-xs sm:text-sm font-light text-[#242424]/75 max-w-md leading-relaxed">
-              Seasonal landscapes, unhurried backwater mornings, and stories from the road across South India.
-            </p>
-          }
           className="mb-10 sm:mb-12"
         />
 

@@ -67,7 +67,7 @@ export default function Home() {
             <CurtainVideoReveal slot={1} videoSrc="/video/video-1.mp4" portalZIndex={2} />
 
             {/* 2. Explore Kerala & South India (Destinations) */}
-            <StackingSection zIndex={12}>
+            <StackingSection zIndex={12} disableOverlap={true}>
               <Destinations />
             </StackingSection>
 
@@ -84,7 +84,7 @@ export default function Home() {
             />
 
             {/* 4. Journeys, Never Packages (Travel With Jibu) */}
-            <StackingSection zIndex={16}>
+            <StackingSection zIndex={16} disableOverlap={true}>
               <TravelWithJibu />
             </StackingSection>
 
@@ -97,7 +97,7 @@ export default function Home() {
             <CurtainVideoReveal slot={2} videoSrc="/video/video-4.mp4" portalZIndex={2} />
 
             {/* 6. Travel Guide & Stories */}
-            <StackingSection zIndex={20}>
+            <StackingSection zIndex={20} disableOverlap={true}>
               <TravelJournal />
             </StackingSection>
 

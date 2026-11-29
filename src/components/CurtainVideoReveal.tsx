@@ -22,6 +22,7 @@ export default function CurtainVideoReveal({
   isFullCover = false,
 }: CurtainVideoRevealProps) {
   const [mounted, setMounted] = useState(false);
+  const [shouldPreloadPortal, setShouldPreloadPortal] = useState(false);
   const [isActive, setIsActive] = useState(false);
   const spacerRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -32,27 +33,29 @@ export default function CurtainVideoReveal({
     offset: ["start end", "end start"],
   });
 
-  const videoScale = useTransform(scrollYProgress, [0, 0.5, 1], [1.12, 1.03, 1.0]);
+  const videoScale = useTransform(scrollYProgress, [0, 0.5, 1], [1.1, 1.03, 1.0]);
   const videoY = useTransform(scrollYProgress, [0, 1], ["-4%", "4%"]);
-  const irisClip = useTransform(
-    scrollYProgress,
-    [0, 0.35, 0.65, 1],
-    [
-      "inset(8% 5% 8% 5% round 24px)",
-      "inset(0% 0% 0% 0% round 0px)",
-      "inset(0% 0% 0% 0% round 0px)",
-      "inset(6% 4% 6% 4% round 20px)",
-    ]
-  );
 
   useEffect(() => {
     setMounted(true);
   }, []);
 
+  // Lazy-mount portal only when user scrolls within 500px so initial load fetches 0 video bytes
   useEffect(() => {
-    if (!spacerRef.current) return;
+    const el = spacerRef.current;
+    if (!el || !mounted) return;
 
-    const observer = new IntersectionObserver(
+    const nearObserver = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setShouldPreloadPortal(true);
+          nearObserver.disconnect();
+        }
+      },
+      { rootMargin: "500px 0px", threshold: 0 }
+    );
+
+    const activeObserver = new IntersectionObserver(
       ([entry]) => {
         const active = entry.isIntersecting;
         setIsActive(active);
@@ -64,14 +67,15 @@ export default function CurtainVideoReveal({
           }
         }
       },
-      {
-        rootMargin: "0px",
-        threshold: 0,
-      }
+      { rootMargin: "0px", threshold: 0 }
     );
 
-    observer.observe(spacerRef.current);
-    return () => observer.disconnect();
+    nearObserver.observe(el);
+    activeObserver.observe(el);
+    return () => {
+      nearObserver.disconnect();
+      activeObserver.disconnect();
+    };
   }, [mounted]);
 
   if (isFullCover) {
@@ -87,7 +91,8 @@ export default function CurtainVideoReveal({
           loop
           muted
           playsInline
-          preload="metadata"
+          aria-hidden="true"
+          preload="none"
           className="absolute inset-0 w-full h-full object-cover"
         />
         <div className="absolute inset-0 bg-gradient-to-b from-[#183D2B]/30 via-transparent to-[#183D2B]/40 pointer-events-none" />
@@ -96,7 +101,7 @@ export default function CurtainVideoReveal({
   }
 
   const fixedVideoPortal =
-    mounted && typeof document !== "undefined"
+    mounted && shouldPreloadPortal && typeof document !== "undefined"
       ? createPortal(
           <div
             className={`fixed inset-0 w-full h-[100dvh] pointer-events-none transition-opacity duration-300 ease-out overflow-hidden bg-[#183D2B] ${
@@ -110,22 +115,22 @@ export default function CurtainVideoReveal({
             aria-hidden="true"
           >
             <motion.div
-              style={shouldReduceMotion ? undefined : { clipPath: irisClip }}
-              className="w-full h-full overflow-hidden"
+              style={
+                shouldReduceMotion
+                  ? undefined
+                  : { scale: videoScale, y: videoY, willChange: "transform" }
+              }
+              className="w-full h-full"
             >
-              <motion.video
+              <video
                 ref={videoRef}
                 src={videoSrc}
                 autoPlay
                 loop
                 muted
                 playsInline
+                aria-hidden="true"
                 preload="metadata"
-                style={
-                  shouldReduceMotion
-                    ? undefined
-                    : { scale: videoScale, y: videoY, willChange: "transform" }
-                }
                 className="w-full h-full object-cover"
               />
             </motion.div>

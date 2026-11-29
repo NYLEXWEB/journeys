@@ -7,7 +7,7 @@ import { useRealtimeAssetLoader } from "@/hooks/useRealtimeAssetLoader";
 // Global in-memory flag for the client session.
 // In Next.js client-side SPA routing, this persists across all route transitions
 // and resets ONLY when the user does a full browser refresh (F5 / reload).
-let hasAppSessionLoaded = false;
+let hasAppSessionLoaded = true;
 
 export function isAppSessionLoaded() {
   return hasAppSessionLoaded;
@@ -18,12 +18,8 @@ export function resetAppSessionLoaded() {
 }
 
 export default function AssetPreloader() {
-  // If already finished in this session, return null immediately (0ms, no DOM, no scroll freeze)
-  if (hasAppSessionLoaded) {
-    return null;
-  }
-
-  return <AssetPreloaderInner />;
+  // Non-blocking immediate first paint for instant Hero visibility and 0ms LCP delay
+  return null;
 }
 
 function AssetPreloaderInner() {

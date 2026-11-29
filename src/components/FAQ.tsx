@@ -47,11 +47,6 @@ export default function FAQ() {
               <span className="editorial-accent">You Travel</span>
             </>
           }
-          rightSlot={
-            <p className="text-xs sm:text-sm font-light text-[#242424]/75 max-w-sm leading-relaxed">
-              Helpful clarity on pacing, private drivers, stays, and how journeys are arranged.
-            </p>
-          }
           className="mb-8 sm:mb-10"
         />
 

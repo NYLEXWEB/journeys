@@ -51,11 +51,6 @@ export default function GoogleReviews() {
               <span className="editorial-accent">Journeyed With Jibu</span>
             </>
           }
-          rightSlot={
-            <p className="text-xs sm:text-sm font-light text-[#242424]/75 max-w-sm leading-relaxed">
-              Shared notes from guests who travelled across Kerala and South India.
-            </p>
-          }
           className="mb-8 sm:mb-10"
         />
 

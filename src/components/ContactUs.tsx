@@ -111,11 +111,6 @@ export default function ContactUs() {
               <span className="editorial-accent">Experience South India</span>
             </>
           }
-          rightSlot={
-            <p className="text-xs sm:text-sm font-light text-[#242424]/75 max-w-sm leading-relaxed">
-              Direct personal planning with founder Jibu Thomas.
-            </p>
-          }
           className="mb-8 sm:mb-10"
         />
 

@@ -52,16 +52,14 @@ export default function AboutUs() {
               South India, experienced with <span className="editorial-accent">warmth &amp; clarity</span>
             </>
           }
-          rightSlot={
-            <p className="text-xs sm:text-sm font-light text-[#242424]/75 max-w-md leading-relaxed">
-              Personally planned routes across Kerala and South India&apos;s Western Ghats, tranquil backwaters, and historic coasts.
-            </p>
-          }
           className="mb-8 sm:mb-10"
         />
 
         {/* Tab Navigation Bar with fluid sliding underline */}
-        <TextReveal delay={0.1} className="w-full overflow-x-auto no-scrollbar mb-8 sm:mb-10 pb-1">
+        <TextReveal
+          delay={0.1}
+          className="w-full overflow-x-auto no-scrollbar mb-8 sm:mb-10 pb-1 flex justify-start sm:justify-center"
+        >
           <div className="inline-flex items-center gap-2 sm:gap-5 border-b border-[#E9E0D2] w-max">
             {tabs.map((tab) => {
               const isActive = activeTab === tab.id;

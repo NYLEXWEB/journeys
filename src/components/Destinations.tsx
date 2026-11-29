@@ -6,8 +6,8 @@ import { isPubliclyPublished } from "@/lib/businessConfig";
 import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { ArrowUpRight, LayoutGrid, SlidersHorizontal } from "lucide-react";
-import { TextReveal, StaggerItem, SectionHeader } from "./motion/EditorialReveal";
+import { ArrowUpRight } from "lucide-react";
+import { TextReveal, SectionHeader } from "./motion/EditorialReveal";
 import {
   DESTINATIONS_DATA,
   type DestinationItem,
@@ -34,7 +34,6 @@ export default function Destinations() {
   }, [content.destinations]);
 
   const [selectedCategory, setSelectedCategory] = useState<DestinationCategory>("all");
-  const [viewMode, setViewMode] = useState<"flow" | "grid">("flow");
 
   const categories: CategoryOption[] = useMemo(
     () => [
@@ -105,29 +104,17 @@ export default function Destinations() {
     return `${count} regions across Kerala, Tamil Nadu & Karnataka`;
   }, [selectedCategory, filteredDestinations.length]);
 
-  const renderDestinationCard = (
-    dest: DestinationItem,
-    indexKey: string,
-    isGrid: boolean = false
-  ) => (
+  const renderDestinationCard = (dest: DestinationItem, indexKey: string) => (
     <Link
       key={indexKey}
       href={`/destinations/${dest.id}`}
-      className={`group relative ${
-        isGrid
-          ? "w-full h-[360px] sm:h-[400px]"
-          : "w-[270px] sm:w-[330px] md:w-[370px] h-[330px] sm:h-[380px] shrink-0 mx-2 sm:mx-2.5"
-      } rounded-xl overflow-hidden cursor-pointer bg-[#183D2B] select-none block`}
+      className="group relative w-[270px] sm:w-[330px] md:w-[370px] h-[330px] sm:h-[380px] shrink-0 mx-2 sm:mx-2.5 rounded-xl overflow-hidden cursor-pointer bg-[#183D2B] select-none block"
     >
       <Image
         src={dest.image}
         alt={`${dest.name}, ${dest.state} - ${dest.shortVibe}`}
         fill
-        sizes={
-          isGrid
-            ? "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-            : "(max-width: 640px) 270px, (max-width: 1024px) 330px, 370px"
-        }
+        sizes="(max-width: 640px) 270px, (max-width: 1024px) 330px, 370px"
         className="object-cover media-film-hover"
       />
 
@@ -177,58 +164,12 @@ export default function Destinations() {
           subtitle={
             <p className="text-xs sm:text-sm font-light text-[#242424]/70">{activeCountLabel}</p>
           }
-          rightSlot={
-            <div className="flex items-center p-1 rounded-full bg-[#E9E0D2]/40 border border-[#E9E0D2]">
-              <button
-                type="button"
-                suppressHydrationWarning
-                onClick={() => setViewMode("flow")}
-                className={`relative px-3.5 py-1.5 rounded-full text-[11px] uppercase tracking-wider font-medium flex items-center gap-1.5 transition-colors cursor-pointer ${
-                  viewMode === "flow"
-                    ? "text-[#FFFCF5]"
-                    : "text-[#183D2B]/70 hover:text-[#183D2B]"
-                }`}
-                title="Continuous Panoramic Showcase"
-              >
-                {viewMode === "flow" && (
-                  <motion.span
-                    layoutId="dest-view-pill"
-                    transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                    className="absolute inset-0 rounded-full bg-[#183D2B] -z-10"
-                  />
-                )}
-                <SlidersHorizontal className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Showcase</span>
-              </button>
-              <button
-                type="button"
-                suppressHydrationWarning
-                onClick={() => setViewMode("grid")}
-                className={`relative px-3.5 py-1.5 rounded-full text-[11px] uppercase tracking-wider font-medium flex items-center gap-1.5 transition-colors cursor-pointer ${
-                  viewMode === "grid"
-                    ? "text-[#FFFCF5]"
-                    : "text-[#183D2B]/70 hover:text-[#183D2B]"
-                }`}
-                title="Grid View"
-              >
-                {viewMode === "grid" && (
-                  <motion.span
-                    layoutId="dest-view-pill"
-                    transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                    className="absolute inset-0 rounded-full bg-[#183D2B] -z-10"
-                  />
-                )}
-                <LayoutGrid className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Grid</span>
-              </button>
-            </div>
-          }
           className="mb-0"
         />
 
         {/* Category Filters */}
-        <TextReveal delay={0.16} className="pt-4 sm:pt-5">
-          <div className="flex items-center gap-2 sm:gap-3 overflow-x-auto no-scrollbar pb-1">
+        <TextReveal delay={0.16} className="pt-5 sm:pt-6">
+          <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 pb-1">
             {categories
               .filter((cat) => cat.id === "all" || cat.count > 0)
               .map((cat) => {
@@ -267,31 +208,19 @@ export default function Destinations() {
         </TextReveal>
       </div>
 
-      {viewMode === "flow" ? (
-        <div className="relative w-full overflow-hidden space-y-3.5 sm:space-y-4">
-          <div className="flex overflow-hidden">
-            <div className="animate-marquee-left flex py-2">
-              {trackOne.map((dest, idx) => renderDestinationCard(dest, `row1-${dest.id}-${idx}`, false))}
-            </div>
+      <div className="relative w-full overflow-hidden space-y-3.5 sm:space-y-4">
+        <div className="flex overflow-hidden">
+          <div className="animate-marquee-left flex py-2">
+            {trackOne.map((dest, idx) => renderDestinationCard(dest, `row1-${dest.id}-${idx}`))}
           </div>
+        </div>
 
-          <div className="flex overflow-hidden">
-            <div className="animate-marquee-right flex py-2">
-              {trackTwo.map((dest, idx) => renderDestinationCard(dest, `row2-${dest.id}-${idx}`, false))}
-            </div>
+        <div className="flex overflow-hidden">
+          <div className="animate-marquee-right flex py-2">
+            {trackTwo.map((dest, idx) => renderDestinationCard(dest, `row2-${dest.id}-${idx}`))}
           </div>
         </div>
-      ) : (
-        <div className="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
-            {filteredDestinations.map((dest, idx) => (
-              <StaggerItem key={dest.id} index={idx}>
-                {renderDestinationCard(dest, `grid-${dest.id}`, true)}
-              </StaggerItem>
-            ))}
-          </div>
-        </div>
-      )}
+      </div>
 
       <div className="mt-10 text-center px-4 relative z-10">
         <Link

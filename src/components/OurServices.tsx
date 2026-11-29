@@ -170,11 +170,6 @@ export default function OurServices() {
               Seamless Logistics, <span className="editorial-accent">Handpicked Stays</span>
             </>
           }
-          rightSlot={
-            <p className="text-xs sm:text-sm font-light text-[#242424]/75 max-w-md leading-relaxed">
-              Every aspect of moving across South India—from private drivers to character stays—is coordinated around comfort and unhurried time.
-            </p>
-          }
           className="mb-8 sm:mb-12"
         />
 
@@ -389,7 +384,7 @@ export default function OurServices() {
                       animate={{ scale: 1 }}
                       transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
                       style={{ clipPath: `url(#${waveClipId})` }}
-                      className="relative h-80 sm:h-[420px] lg:h-full rounded-t-2xl overflow-hidden bg-[#E9E0D2]/40"
+                      className="relative h-80 sm:h-[420px] lg:h-full rounded-none overflow-hidden bg-[#E9E0D2]/40"
                     >
                       <Image
                         src={currentService.image || "/images/WAYS TO TRAVEL & STAYS/29.jpg"}

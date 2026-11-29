@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
@@ -69,6 +70,7 @@ export default function Hero() {
 
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isHeroVisible, setIsHeroVisible] = useState(true);
+  const [shouldStreamVideo, setShouldStreamVideo] = useState(false);
   const heroSectionRef = useRef<HTMLElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
   const centerContentRef = useRef<HTMLDivElement>(null);
@@ -118,6 +120,14 @@ export default function Hero() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  // Defer video streaming briefly until after initial LCP poster paint
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setShouldStreamVideo(true);
+    }, 350);
+    return () => clearTimeout(timer);
+  }, []);
+
   // Pause hero videos when scrolled off-screen
   useEffect(() => {
     const el = heroSectionRef.current;
@@ -141,8 +151,9 @@ export default function Hero() {
     return () => clearInterval(timer);
   }, [heroSlides.length, isHeroVisible]);
 
-  // Synchronize video playback (play active slide only)
+  // Synchronize video playback (play active slide only after initial poster LCP)
   useEffect(() => {
+    if (!shouldStreamVideo) return;
     heroSlides.forEach((_, idx) => {
       const vid = videoRefs.current[idx];
       if (!vid) return;
@@ -158,7 +169,7 @@ export default function Hero() {
         vid.pause();
       }
     });
-  }, [currentIndex, heroSlides, isHeroVisible]);
+  }, [currentIndex, heroSlides, isHeroVisible, shouldStreamVideo]);
 
   const currentSlide = heroSlides[currentIndex] || heroSlides[0];
   const shouldReduceMotion = useReducedMotion();
@@ -177,9 +188,20 @@ export default function Hero() {
           willChange: "transform, border-radius",
         }}
       >
-        {/* Cinematic Background Slides */}
+        {/* Cinematic Background Slides with instant optimized poster LCP */}
         <div className="absolute inset-0 z-0 overflow-hidden">
-          {heroSlides.map((slide, idx) => {
+          <Image
+            src="/video/video-1-poster.webp"
+            alt={currentSlide.word || "Misty Kerala highlands and backwaters"}
+            fill
+            priority
+            fetchPriority="high"
+            quality={72}
+            sizes="100vw"
+            className="object-cover opacity-95"
+          />
+
+          {shouldStreamVideo && heroSlides.map((slide, idx) => {
             const isActive = idx === currentIndex;
             const src = slide.src || `/video/video-${(idx % 4) + 1}.mp4`;
             const isVideo =
@@ -190,13 +212,20 @@ export default function Hero() {
               src.toLowerCase().endsWith(".mov") ||
               src.includes("/video/");
 
+            // Only keep active or next slide mounted to avoid downloading 4 streams simultaneously
+            const isNearby = isActive || idx === (currentIndex + 1) % heroSlides.length;
+            if (!isNearby) return null;
+
             if (!isVideo) {
               return (
-                <img
+                <Image
                   key={slide.slideId || slide.id || idx}
                   src={src}
                   alt={slide.word || "Kerala & South India"}
-                  className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-1000 ease-in-out ${
+                  fill
+                  sizes="100vw"
+                  quality={75}
+                  className={`object-cover transition-opacity duration-1000 ease-in-out ${
                     isActive ? "opacity-95 z-10 animate-ken-burns" : "opacity-0 z-0 pointer-events-none"
                   }`}
                 />
@@ -213,7 +242,8 @@ export default function Hero() {
                 muted
                 playsInline
                 loop
-                preload={idx === 0 ? "auto" : "metadata"}
+                aria-hidden="true"
+                preload={isActive ? "auto" : "none"}
                 className={`absolute inset-0 w-full h-full object-cover transition-all duration-[1400ms] ease-out ${
                   isActive ? "opacity-95 scale-100 z-10" : "opacity-0 scale-105 z-0 pointer-events-none"
                 }`}

@@ -20,243 +20,187 @@ import {
   type ResolvedSocialLink,
 } from "@/lib/businessConfig";
 
+const EXPLORE_LINKS = [
+  { label: "Destinations", href: "/destinations" },
+  { label: "Journeys", href: "/journeys" },
+  { label: "Experiences", href: "/experiences" },
+  { label: "Travel Journal", href: "/journal" },
+];
+
+const ABOUT_LINKS = [
+  { label: "Meet Jibu Thomas", href: "/about#jibu" },
+  { label: "Our Story", href: "/about#story" },
+  { label: "Travel Philosophy", href: "/about#philosophy" },
+  { label: "FAQs", href: "/#faq" },
+];
+
+const POLICY_LINKS = [
+  { label: "Privacy Policy", href: "/privacy-policy" },
+  { label: "Terms & Conditions", href: "/terms-and-conditions" },
+  { label: "Booking & Payment", href: "/booking-policy" },
+  { label: "Cancellation & Refund", href: "/cancellation-refund-policy" },
+  { label: "Cookie Policy", href: "/cookie-policy" },
+];
+
 export default function Footer() {
   const content = useWebsiteContent();
   const footer = resolveFooterContent(content?.footerContent);
   const contact = resolveContactInfo(content?.contactInfo);
-
   const activeSocials: ResolvedSocialLink[] = footer.socialLinks;
 
   return (
-    <footer className="bg-[#183D2B] text-[#FFFCF5] pt-12 sm:pt-14 pb-16 sm:pb-20 border-t border-[#8B5E35]/30 relative overflow-hidden">
-      <div className="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        {/* Top Header Row */}
-        <div className="pb-8 border-b border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 sm:gap-6 text-center sm:text-left">
-          <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
-            <Link href="/" className="inline-block">
-              <div className="relative h-11 sm:h-12 w-48 sm:w-52">
+    <footer className="bg-[#183D2B] text-[#FFFCF5] pt-10 sm:pt-12 pb-8 sm:pb-10 border-t border-[#8B5E35]/40 relative overflow-hidden">
+      {/* Subtle Ambient Kerala Coast & Horizon Travel Line Art */}
+      <div aria-hidden="true" className="pointer-events-none select-none absolute inset-0 overflow-hidden z-0">
+        <svg
+          viewBox="0 0 420 150"
+          fill="none"
+          className="hidden md:block absolute right-6 bottom-2 w-72 lg:w-96 h-auto text-[#E9E0D2]/[0.08]"
+        >
+          <path d="M40 120 Q130 92 220 116 T390 108" stroke="currentColor" strokeWidth="1.1" strokeDasharray="4 5" />
+          <path d="M312 118 C316 88 324 62 334 38" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+          <path
+            d="M334 38 C318 32 302 36 292 48 M334 38 C322 22 306 18 290 22 M334 38 C348 24 366 26 376 40 M334 38 C350 38 364 46 370 60"
+            stroke="currentColor"
+            strokeWidth="1.2"
+            strokeLinecap="round"
+          />
+          <circle cx="235" cy="54" r="14" stroke="#C49A58" strokeOpacity="0.16" strokeWidth="1" strokeDasharray="3 3" />
+        </svg>
+      </div>
+
+      <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-8">
+        {/* Band 1: Signature Compact Horizon Strip */}
+        <div className="pb-7 border-b border-white/10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6">
+            <Link href="/" className="inline-block shrink-0 group">
+              <div className="relative h-10 sm:h-11 w-44 sm:w-48 transition-transform duration-300 group-hover:scale-[1.02]">
                 <Image
                   src="/images/logo.webp"
                   alt={footer.brandName}
                   fill
-                  sizes="210px"
+                  sizes="195px"
                   className="object-contain object-left brightness-0 invert opacity-95"
                 />
               </div>
             </Link>
-            <div className="hidden sm:block w-[1px] h-8 bg-white/20" />
-            <p className="font-sans font-light text-sm text-[#E9E0D2] tracking-wide">
-              {footer.tagline}
-            </p>
+            <div className="hidden sm:block w-[1px] h-7 bg-[#C49A58]/40" />
+            <div className="space-y-1">
+              <p className="font-serif italic text-base sm:text-lg text-[#E9E0D2]">
+                {footer.tagline}
+              </p>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-[#FFFCF5]/70 font-light">
+                <span className="inline-flex items-center gap-1.5">
+                  <MapPin className="w-3 h-3 text-[#C49A58]" />
+                  <span>{contact.address}</span>
+                </span>
+                <a
+                  href={`tel:${contact.phoneNumber.replace(/[^0-9+]/g, "")}`}
+                  className="inline-flex items-center gap-1.5 hover:text-[#E9E0D2] transition-colors"
+                >
+                  <Phone className="w-3 h-3 text-[#C49A58]" />
+                  <span>{contact.phoneDisplay}</span>
+                </a>
+                <a
+                  href={`mailto:${contact.email}`}
+                  className="inline-flex items-center gap-1.5 hover:text-[#E9E0D2] transition-colors"
+                >
+                  <Mail className="w-3 h-3 text-[#C49A58]" />
+                  <span>{contact.email}</span>
+                </a>
+              </div>
+            </div>
           </div>
 
-          <div className="flex flex-wrap sm:flex-nowrap items-center justify-center sm:justify-start gap-2.5 sm:gap-3">
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
             <Link
               href="/plan-your-journey"
-              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#FFFCF5] hover:bg-[#E9E0D2] text-[#183D2B] text-xs uppercase tracking-wider font-semibold transition-colors"
+              className="btn-kinetic group inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#FFFCF5] text-[#183D2B] hover:text-[#FFFCF5] text-[11px] uppercase tracking-[0.18em] font-semibold"
             >
               <span>Plan Your Journey</span>
-              <ArrowUpRight className="w-3.5 h-3.5" />
+              <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </Link>
+
             <a
               href={buildWhatsAppUrl(contact, "Hello Jibu, I would like to plan a journey to Kerala.")}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-white/10 hover:bg-white/20 text-[#FFFCF5] text-xs uppercase tracking-wider font-medium border border-white/15 transition-colors"
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-white/10 hover:bg-white/20 text-[#FFFCF5] text-[11px] uppercase tracking-[0.16em] font-medium border border-white/15 transition-all duration-300 hover:-translate-y-0.5"
             >
               <WhatsAppIcon className="w-3.5 h-3.5 fill-[#25D366]" />
-              <span>WhatsApp Jibu</span>
+              <span>WhatsApp</span>
             </a>
+
+            
           </div>
         </div>
 
-        {/* 4-Column Directory Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 py-10 border-b border-white/10 text-xs">
-          {/* Column 1: Brand & Contact */}
-          <div className="space-y-3">
-            <span className="text-[11px] font-sans uppercase tracking-[0.2em] text-[#E9E0D2] font-semibold block">
-              {footer.brandName}
-            </span>
-            <p className="text-[#FFFCF5]/75 font-light leading-relaxed">
-              {footer.atelierDescription}
-            </p>
-            <div className="space-y-2 pt-1 text-[#E9E0D2] font-light">
-              <p className="flex items-center gap-2">
-                <MapPin className="w-3.5 h-3.5 text-[#8B5E35] shrink-0" />
-                <span>{contact.address}</span>
-              </p>
-              <p className="flex items-center gap-2">
-                <Phone className="w-3.5 h-3.5 text-[#8B5E35] shrink-0" />
-                <a href={`tel:${contact.phoneNumber.replace(/[^0-9+]/g, "")}`} className="hover:text-white transition-colors">
-                  {contact.phoneDisplay}
-                </a>
-              </p>
-              <p className="flex items-center gap-2">
-                <Mail className="w-3.5 h-3.5 text-[#8B5E35] shrink-0" />
-                <a href={`mailto:${contact.email}`} className="hover:text-white transition-colors break-all">
-                  {contact.email}
-                </a>
-              </p>
-            </div>
-
-            {activeSocials.length > 0 && (
-              <div className="pt-2">
-                <span className="text-[10px] uppercase tracking-wider text-[#E9E0D2]/70 font-medium block mb-2">
-                  Connect
-                </span>
-                <div className="flex flex-wrap gap-2">
-                  {activeSocials.map((soc) => {
-                    const p = soc.platform.toLowerCase();
-                    const renderIcon = () => {
-                      if (p.includes("whatsapp")) return <WhatsAppIcon className="w-3.5 h-3.5 fill-[#25D366]" />;
-                      if (p.includes("instagram")) return <InstagramIcon className="w-3.5 h-3.5" />;
-                      if (p.includes("facebook")) return <FacebookIcon className="w-3.5 h-3.5" />;
-                      if (p.includes("youtube")) return <YouTubeIcon className="w-3.5 h-3.5" />;
-                      if (p === "x" || p.includes("twitter")) return <XIcon className="w-3 h-3 text-white" />;
-                      if (p.includes("threads")) return <ThreadsIcon className="w-3.5 h-3.5 text-white" />;
-                      return <Globe className="w-3 h-3 text-[#8B5E35]" />;
-                    };
-                    return (
-                      <a
-                        key={soc.platform}
-                        href={soc.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-[#E9E0D2] hover:text-white text-[11px] font-sans transition-colors inline-flex items-center gap-1.5"
-                      >
-                        {renderIcon()}
-                        <span>{soc.platform}</span>
-                      </a>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* Column 2: Explore */}
-          <div className="space-y-3">
-            <span className="text-[11px] font-sans uppercase tracking-[0.2em] text-[#E9E0D2] font-semibold block">
+        {/* Band 2: Compact 3-Group Navigation & Policy Ledger */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pb-6 border-b border-white/10 text-xs">
+          {/* Group 1: Explore */}
+          <div className="space-y-2.5">
+            <span className="text-[10px] uppercase tracking-[0.22em] text-[#C49A58] font-semibold block">
               Explore
             </span>
-            <ul className="space-y-2.5 text-[#FFFCF5]/75 font-light">
-              <li>
-                <Link href="/destinations" className="hover:text-[#E9E0D2] transition-colors flex items-center justify-between">
-                  <span>Kerala &amp; South India</span>
-                  <ArrowUpRight className="w-3 h-3 opacity-60" />
-                </Link>
-              </li>
-              <li>
-                <Link href="/journeys" className="hover:text-[#E9E0D2] transition-colors flex items-center justify-between">
-                  <span>Journeys</span>
-                  <ArrowUpRight className="w-3 h-3 opacity-60" />
-                </Link>
-              </li>
-              <li>
-                <Link href="/experiences" className="hover:text-[#E9E0D2] transition-colors flex items-center justify-between">
-                  <span>Experiences</span>
-                  <ArrowUpRight className="w-3 h-3 opacity-60" />
-                </Link>
-              </li>
-              <li>
-                <Link href="/journal" className="hover:text-[#E9E0D2] transition-colors flex items-center justify-between">
-                  <span>Travel Guide &amp; Stories</span>
-                  <ArrowUpRight className="w-3 h-3 opacity-60" />
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          {/* Column 3: Journeys by Jibu Thomas */}
-          <div className="space-y-3">
-            <span className="text-[11px] font-sans uppercase tracking-[0.2em] text-[#E9E0D2] font-semibold block">
-              About JBJT
-            </span>
-            <ul className="space-y-2.5 text-[#FFFCF5]/75 font-light">
-              <li>
-                <Link href="/about#jibu" className="hover:text-[#E9E0D2] transition-colors">
-                  Meet Jibu Thomas
-                </Link>
-              </li>
-              <li>
-                <Link href="/about#why-us" className="hover:text-[#E9E0D2] transition-colors">
-                  Why Travel With Us
-                </Link>
-              </li>
-              <li>
-                <Link href="/plan-your-journey" className="hover:text-[#E9E0D2] transition-colors">
-                  How We Plan Your Journey
-                </Link>
-              </li>
-              <li>
-                <Link href="/about#philosophy" className="hover:text-[#E9E0D2] transition-colors">
-                  Travel Philosophy
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          {/* Column 4: Enquire */}
-          <div className="space-y-3">
-            <span className="text-[11px] font-sans uppercase tracking-[0.2em] text-[#E9E0D2] font-semibold block">
-              Start Planning
-            </span>
-            <ul className="space-y-2.5 text-[#FFFCF5]/75 font-light">
-              <li>
-                <Link href="/plan-your-journey" className="hover:text-[#E9E0D2] transition-colors font-medium text-white flex items-center justify-between">
-                  <span>Plan Your Journey</span>
-                  <ArrowUpRight className="w-3 h-3 text-[#8B5E35]" />
-                </Link>
-              </li>
-              <li>
-                <a
-                  href={buildWhatsAppUrl(contact, "Hello Jibu, I would like to plan a journey to Kerala.")}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:text-[#25D366] transition-colors flex items-center gap-1.5"
+            <div className="flex flex-wrap gap-x-5 gap-y-2 text-[#FFFCF5]/80 font-light">
+              {EXPLORE_LINKS.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className="group inline-flex items-center gap-1 hover:text-[#E9E0D2] transition-colors"
                 >
-                  <WhatsAppIcon className="w-3.5 h-3.5 text-[#25D366] fill-current" />
-                  <span>WhatsApp Enquiry</span>
-                </a>
-              </li>
-              <li>
-                <a href={`mailto:${contact.email}`} className="hover:text-[#E9E0D2] transition-colors">
-                  Email Consultation
-                </a>
-              </li>
-              <li>
-                <Link href="/#faq" className="hover:text-[#E9E0D2] transition-colors">
-                  Frequently Asked Questions
+                  <span>{item.label}</span>
+                  <ArrowUpRight className="w-3 h-3 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 text-[#C49A58] transition-all duration-200" />
                 </Link>
-              </li>
-            </ul>
+              ))}
+            </div>
+          </div>
+
+          {/* Group 2: About JBJT */}
+          <div className="space-y-2.5">
+            <span className="text-[10px] uppercase tracking-[0.22em] text-[#C49A58] font-semibold block">
+              Journeys by Jibu Thomas
+            </span>
+            <div className="flex flex-wrap gap-x-5 gap-y-2 text-[#FFFCF5]/80 font-light">
+              {ABOUT_LINKS.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className="group inline-flex items-center gap-1 hover:text-[#E9E0D2] transition-colors"
+                >
+                  <span>{item.label}</span>
+                  <ArrowUpRight className="w-3 h-3 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 text-[#C49A58] transition-all duration-200" />
+                </Link>
+              ))}
+            </div>
+          </div>
+
+          {/* Group 3: Legal & Policies */}
+          <div className="space-y-2.5">
+            <span className="text-[10px] uppercase tracking-[0.22em] text-[#C49A58] font-semibold block">
+              Policies &amp; Guest Care
+            </span>
+            <div className="flex flex-wrap gap-x-4 gap-y-2 text-[#FFFCF5]/80 font-light">
+              {POLICY_LINKS.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className="group inline-flex items-center gap-1 hover:text-[#E9E0D2] transition-colors"
+                >
+                  <span>{item.label}</span>
+                  <ArrowUpRight className="w-3 h-3 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 text-[#C49A58] transition-all duration-200" />
+                </Link>
+              ))}
+            </div>
           </div>
         </div>
 
-        {/* Bottom Copyright & Policies Row */}
-        <div className="pt-8 flex flex-col lg:flex-row items-center justify-between text-[11px] text-[#FFFCF5]/65 font-light gap-4 text-center lg:text-left">
+        {/* Band 3: Minimal Copyright Row */}
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-[#FFFCF5]/60 font-light text-center sm:text-left">
           <p>{footer.copyrightText}</p>
-          <div className="flex flex-wrap items-center justify-center gap-x-3.5 gap-y-2">
-            <Link href="/privacy-policy" className="hover:text-white transition-colors">
-              Privacy Policy
-            </Link>
-            <span>&bull;</span>
-            <Link href="/terms-and-conditions" className="hover:text-white transition-colors">
-              Terms &amp; Conditions
-            </Link>
-            <span>&bull;</span>
-            <Link href="/booking-policy" className="hover:text-white transition-colors">
-              Booking Policy
-            </Link>
-            <span>&bull;</span>
-            <Link href="/cancellation-refund-policy" className="hover:text-white transition-colors">
-              Cancellation &amp; Refund
-            </Link>
-            <span>&bull;</span>
-            <Link href="/cookie-policy" className="hover:text-white transition-colors">
-              Cookie Policy
-            </Link>
-          </div>
+          <p className="text-[#E9E0D2]/70">
+            Personalised assistance before, during &amp; throughout your journey.
+          </p>
         </div>
       </div>
     </footer>

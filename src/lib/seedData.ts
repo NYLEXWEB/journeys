@@ -985,6 +985,26 @@ export const INITIAL_ABOUT = {
   curtainVideo2: "/video/video-4.mp4",
   curtainImage: "/images/generated/hero-kerala.webp",
 
+  heroTitleLead: "Kerala & South India,",
+  heroTitleAccent: "thoughtfully planned around you.",
+  heroDescription:
+    "Private, personalised journeys. Handpicked stays. Authentic local experiences. Personally curated by Jibu Thomas.",
+
+  curtain1Tag: "Malabar to the Highlands",
+  curtain1Quote: "Where Every Mile Unfolds Gently",
+  curtain1SubQuote:
+    "Private chauffeur-driven routes linking quiet backwaters, spice-scented hills, and living coastal heritage.",
+
+  curtain2Tag: "Western Ghats · Kerala",
+  curtain2Quote: "Mornings Above the Mist Line",
+  curtain2SubQuote:
+    "Unhurried hours in tea planters' bungalows, forest trails, and serene hillside sanctuaries.",
+
+  curtain3Tag: "Travel, Tailored Around You",
+  curtain3Quote: "Crafted Around Your Own Rhythm",
+  curtain3SubQuote:
+    "Personalised assistance before, during, and throughout your journey across Kerala and South India.",
+
   whyUsReasons: [
     { title: "Individually Planned", desc: "Every route is tailored around your arrival flights and personal travel pace." },
     { title: "Private Chauffeur Travel", desc: "Air-conditioned private vehicles with courteous, seasoned local drivers." },

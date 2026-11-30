@@ -148,7 +148,7 @@ export async function getUploadThingStorageUsage(): Promise<StorageUsageInfo> {
     const utapi = new UTApi({ token });
     const usagePromise = utapi.getUsageInfo();
     const timeoutPromise = new Promise<never>((_, reject) =>
-      setTimeout(() => reject(new Error("UploadThing getUsageInfo timeout")), 2000)
+      setTimeout(() => reject(new Error("UploadThing getUsageInfo timeout")), 5000)
     );
     const usage = (await Promise.race([usagePromise, timeoutPromise])) as any;
 

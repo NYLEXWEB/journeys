@@ -93,7 +93,15 @@ export default function SocialMediaSection() {
       ? content.footerContent.socialLinks
       : [];
 
-    return SOCIAL_CHANNELS.map((channel) => {
+    return SOCIAL_CHANNELS.filter((channel) => {
+      const matched = cmsLinks.find(
+        (s) =>
+          s?.platform &&
+          (s.platform.toLowerCase() === channel.platform.toLowerCase() ||
+            (channel.id === "x" && s.platform.toLowerCase().includes("twitter")))
+      );
+      return !matched || matched.active !== false;
+    }).map((channel) => {
       const matched = cmsLinks.find(
         (s) =>
           s?.platform &&

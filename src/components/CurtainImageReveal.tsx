@@ -27,7 +27,15 @@ export default function CurtainImageReveal({
   portalZIndex = 2,
 }: CurtainImageRevealProps) {
   const content = useWebsiteContent();
-  const effectiveImageSrc = content?.about?.curtainImage || imageSrc;
+  const about = content?.about;
+  const effectiveImageSrc = about?.curtainImage || imageSrc;
+  const effectiveTag = about?.curtain2Tag || tag;
+  const effectiveQuote = about?.curtain2Quote || quote;
+  const effectiveSubQuote = about?.curtain2SubQuote || subQuote;
+  const isVideo =
+    /\.(mp4|webm|mov|m4v)(\?|$)/i.test(effectiveImageSrc) ||
+    (effectiveImageSrc.includes("/video/") &&
+      !/\.(webp|jpg|jpeg|png|avif)(\?|$)/i.test(effectiveImageSrc));
 
   const [mounted, setMounted] = useState(false);
   const [shouldPreloadPortal, setShouldPreloadPortal] = useState(false);
@@ -99,14 +107,27 @@ export default function CurtainImageReveal({
               }
               className="relative w-full h-full"
             >
-              <Image
-                src={effectiveImageSrc}
-                alt={alt}
-                fill
-                sizes="100vw"
-                quality={75}
-                className="object-cover select-none"
-              />
+              {isVideo ? (
+                <video
+                  src={effectiveImageSrc}
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                  aria-hidden="true"
+                  preload="metadata"
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <Image
+                  src={effectiveImageSrc}
+                  alt={alt}
+                  fill
+                  sizes="100vw"
+                  quality={75}
+                  className="object-cover select-none"
+                />
+              )}
             </motion.div>
             <div className="absolute inset-0 bg-gradient-to-b from-[#183D2B]/25 via-transparent to-[#183D2B]/40 pointer-events-none" />
           </div>,
@@ -123,9 +144,9 @@ export default function CurtainImageReveal({
         aria-hidden="true"
       >
         <CurtainCaptionOverlay
-          tag={tag}
-          quote={quote}
-          subQuote={subQuote}
+          tag={effectiveTag}
+          quote={effectiveQuote}
+          subQuote={effectiveSubQuote}
           scrollYProgress={scrollYProgress}
         />
         <CurtainWaveEdges />

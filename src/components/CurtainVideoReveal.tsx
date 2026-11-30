@@ -3,7 +3,14 @@
 import React, { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { motion, useScroll, useTransform, useReducedMotion } from "framer-motion";
+import { useWebsiteContent } from "@/hooks/useWebsiteContent";
 import { CurtainWaveEdges, CurtainCaptionOverlay } from "./CurtainWaveEdges";
+
+function isVideoMediaUrl(url?: string): boolean {
+  if (!url) return false;
+  if (/\.(webp|jpg|jpeg|png|avif|gif)(\?|$)/i.test(url)) return false;
+  return /\.(mp4|webm|mov|m4v)(\?|$)/i.test(url) || url.includes("/video/");
+}
 
 interface CurtainVideoRevealProps {
   slot?: 1 | 2;
@@ -17,6 +24,7 @@ interface CurtainVideoRevealProps {
 }
 
 export default function CurtainVideoReveal({
+  slot = 1,
   videoSrc = "/video/video-1.mp4",
   heightClass = "h-[60vh] sm:h-[72vh] lg:h-[82vh]",
   tag,
@@ -25,6 +33,22 @@ export default function CurtainVideoReveal({
   portalZIndex = 2,
   isFullCover = false,
 }: CurtainVideoRevealProps) {
+  const content = useWebsiteContent();
+  const about = content?.about;
+  const effectiveSrc =
+    slot === 2
+      ? about?.curtainVideo2 || videoSrc
+      : about?.curtainVideo1 || videoSrc;
+  const effectiveTag =
+    slot === 2 ? about?.curtain3Tag || tag : about?.curtain1Tag || tag;
+  const effectiveQuote =
+    slot === 2 ? about?.curtain3Quote || quote : about?.curtain1Quote || quote;
+  const effectiveSubQuote =
+    slot === 2
+      ? about?.curtain3SubQuote || subQuote
+      : about?.curtain1SubQuote || subQuote;
+  const isVideo = isVideoMediaUrl(effectiveSrc);
+
   const [mounted, setMounted] = useState(false);
   const [shouldPreloadPortal, setShouldPreloadPortal] = useState(false);
   const [isActive, setIsActive] = useState(false);
@@ -126,17 +150,25 @@ export default function CurtainVideoReveal({
               }
               className="w-full h-full"
             >
-              <video
-                ref={videoRef}
-                src={videoSrc}
-                autoPlay
-                loop
-                muted
-                playsInline
-                aria-hidden="true"
-                preload="metadata"
-                className="w-full h-full object-cover"
-              />
+              {isVideo ? (
+                <video
+                  ref={videoRef}
+                  src={effectiveSrc}
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                  aria-hidden="true"
+                  preload="metadata"
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <img
+                  src={effectiveSrc}
+                  alt={effectiveQuote || "Kerala & South India"}
+                  className="w-full h-full object-cover select-none"
+                />
+              )}
             </motion.div>
             <div className="absolute inset-0 bg-gradient-to-b from-[#183D2B]/25 via-transparent to-[#183D2B]/35 pointer-events-none" />
           </div>,
@@ -153,9 +185,9 @@ export default function CurtainVideoReveal({
         aria-hidden="true"
       >
         <CurtainCaptionOverlay
-          tag={tag}
-          quote={quote}
-          subQuote={subQuote}
+          tag={effectiveTag}
+          quote={effectiveQuote}
+          subQuote={effectiveSubQuote}
           scrollYProgress={scrollYProgress}
         />
         <CurtainWaveEdges />

@@ -110,8 +110,36 @@ function parseUserAgent(ua: string) {
   return { browser, os, deviceType };
 }
 
+const BOT_UA_REGEX =
+  /bot|crawl|spider|slurp|mediapartners|adsbot|bingpreview|facebookexternalhit|twitterbot|whatsapp|telegrambot|linkedinbot|pinterest|lighthouse|pagespeed|gtmetrix|pingdom|uptimerobot|headlesschrome|phantomjs|selenium|puppeteer|playwright|python-requests|curl|wget|node-fetch|axios|undici|vercel-screenshot/i;
+
+const regionDisplayNames =
+  typeof Intl !== "undefined" && Intl.DisplayNames
+    ? new Intl.DisplayNames(["en"], { type: "region" })
+    : null;
+
+function resolveCountryFromCode(code: string): string | null {
+  if (!code || code === "XX" || code === "T1") return null;
+  const normalized = code.toUpperCase() === "UK" ? "GB" : code.toUpperCase();
+  if (COUNTRY_CODE_MAP[normalized]) return COUNTRY_CODE_MAP[normalized];
+  if (/^[A-Z]{2}$/.test(normalized) && regionDisplayNames) {
+    try {
+      const name = regionDisplayNames.of(normalized);
+      if (name && name !== normalized) return name;
+    } catch {
+      // ignore invalid region code
+    }
+  }
+  return null;
+}
+
 export async function POST(req: NextRequest) {
   try {
+    const userAgent = req.headers.get("user-agent") || "";
+    if (!userAgent || BOT_UA_REGEX.test(userAgent)) {
+      return NextResponse.json({ ok: true, ignored: "bot" });
+    }
+
     const body = await req.json().catch(() => ({}));
     const {
       type = "pageview",
@@ -133,8 +161,11 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ ok: false, error: "Missing visitor or session identifier" }, { status: 400 });
     }
 
+    if (typeof path === "string" && (path.startsWith("/admin") || path.startsWith("/api"))) {
+      return NextResponse.json({ ok: true, ignored: "internal" });
+    }
+
     // 1. Device and User-Agent parsing (zero-dependency, offline & crash-free)
-    const userAgent = req.headers.get("user-agent") || "";
     const { browser: detectedBrowser, os: detectedOS, deviceType } = parseUserAgent(userAgent);
 
     // 2. Geolocation detection (CDN headers with timezone fallback - 100% offline & zero external API)
@@ -150,10 +181,8 @@ export async function POST(req: NextRequest) {
       req.headers.get("cf-ipcity") ||
       "";
 
-    let detectedCountry = "India";
-    if (ipCountryCode && COUNTRY_CODE_MAP[ipCountryCode]) {
-      detectedCountry = COUNTRY_CODE_MAP[ipCountryCode];
-    } else if (timezone && TIMEZONE_COUNTRY_MAP[timezone]) {
+    let detectedCountry = resolveCountryFromCode(ipCountryCode) || "Unknown";
+    if (detectedCountry === "Unknown" && timezone && TIMEZONE_COUNTRY_MAP[timezone]) {
       detectedCountry = TIMEZONE_COUNTRY_MAP[timezone];
     }
 

@@ -293,7 +293,7 @@ export default function Hero() {
                   transition={{ duration: 0.85, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
                   className="block origin-bottom-left"
                 >
-                  Kerala &amp; South India,
+                  {content?.about?.heroTitleLead || "Kerala & South India,"}
                 </motion.span>
               </span>
               <span className="block overflow-hidden py-1 -my-1">
@@ -303,7 +303,7 @@ export default function Hero() {
                   transition={{ duration: 0.92, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}
                   className="block italic font-normal text-[#E9E0D2] origin-bottom-left"
                 >
-                  thoughtfully planned around you.
+                  {content?.about?.heroTitleAccent || "thoughtfully planned around you."}
                 </motion.span>
               </span>
             </h1>
@@ -315,7 +315,8 @@ export default function Hero() {
               transition={{ duration: 0.72, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
               className="text-sm sm:text-base md:text-lg text-white/95 font-light leading-relaxed max-w-2xl drop-shadow-[0_2px_12px_rgba(0,0,0,0.75)]"
             >
-              Private, personalised journeys. Handpicked stays. Authentic local experiences. Personally curated by Jibu Thomas.
+              {content?.about?.heroDescription ||
+                "Private, personalised journeys. Handpicked stays. Authentic local experiences. Personally curated by Jibu Thomas."}
             </motion.p>
 
             {/* Clear CTA Hierarchy with bottom-up kinetic wipe */}

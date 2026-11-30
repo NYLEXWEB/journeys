@@ -170,8 +170,37 @@ export async function GET(req: NextRequest) {
     });
 
     if (totalEventsCount === 0) {
-      // If no recorded events yet, return clean baseline stats so admin has an immediately useful interface
-      return NextResponse.json(getBaselineData(days));
+      // Return honest empty metrics when DB is connected and no events exist in this range
+      const emptyTimeline = [];
+      for (let i = days - 1; i >= 0; i--) {
+        const d = new Date(Date.now() - i * 24 * 60 * 60 * 1000);
+        emptyTimeline.push({
+          date: d.toLocaleDateString("en-US", { month: "short", day: "numeric" }),
+          visitors: 0,
+          pageviews: 0,
+        });
+      }
+      return NextResponse.json({
+        isSampleData: false,
+        kpis: {
+          totalVisitors: 0,
+          totalPageviews: 0,
+          totalClicks: 0,
+          conversions: 0,
+          conversionRate: 0,
+          bounceRate: 0,
+          avgSessionDuration: "0s",
+        },
+        timeline: emptyTimeline,
+        topButtons: [],
+        topReferrers: [],
+        topPages: [],
+        devices: { mobile: 0, desktop: 0, tablet: 0 },
+        browsers: [],
+        operatingSystems: [],
+        topCountries: [],
+        recentEvents: [],
+      });
     }
 
     // 3. Aggregate real stats from MongoDB
@@ -259,10 +288,11 @@ export async function GET(req: NextRequest) {
         { $limit: 5 },
       ]),
 
-      // Countries
+      // Countries (by unique visitors so heavy clickers don't skew country %)
       AnalyticsEventModel.aggregate([
         { $match: { timestamp: { $gte: startDate } } },
-        { $group: { _id: "$location.country", count: { $sum: 1 } } },
+        { $group: { _id: { country: "$location.country", visitorId: "$visitorId" } } },
+        { $group: { _id: "$_id.country", count: { $sum: 1 } } },
         { $sort: { count: -1 } },
         { $limit: 8 },
       ]),
@@ -274,11 +304,33 @@ export async function GET(req: NextRequest) {
         .lean(),
     ]);
 
-    const totalVisitors = uniqueVisitorsAgg.length || 1;
+    // Compute real bounce rate & average session duration from MongoDB
+    const [sessionPageviewsAgg, durationAgg] = await Promise.all([
+      AnalyticsEventModel.aggregate([
+        { $match: { type: "pageview", timestamp: { $gte: startDate } } },
+        { $group: { _id: "$sessionId", count: { $sum: 1 } } },
+      ]),
+      AnalyticsEventModel.aggregate([
+        { $match: { duration: { $gt: 0 }, timestamp: { $gte: startDate } } },
+        { $group: { _id: null, avgDuration: { $avg: "$duration" } } },
+      ]),
+    ]);
+
+    const totalSessions = sessionPageviewsAgg.length;
+    const singlePageSessions = sessionPageviewsAgg.filter((s) => s.count === 1).length;
+    const realBounceRate =
+      totalSessions > 0 ? Number(((singlePageSessions / totalSessions) * 100).toFixed(1)) : 0;
+
+    const avgSec = Math.round(durationAgg[0]?.avgDuration || 0);
+    const realAvgSessionDuration =
+      avgSec >= 60 ? `${Math.floor(avgSec / 60)}m ${avgSec % 60}s` : `${avgSec}s`;
+
+    const totalVisitors = uniqueVisitorsAgg.length;
     const totalClicks = clicksCount || 0;
     const totalPages = pageviewsCount || 0;
     const totalConversions = conversionsAgg || 0;
-    const conversionRate = Number(((totalConversions / totalVisitors) * 100).toFixed(1));
+    const conversionRate =
+      totalVisitors > 0 ? Number(((totalConversions / totalVisitors) * 100).toFixed(1)) : 0;
 
     // Calculate device percentages
     const totalDevices = devicesAgg.reduce((acc, curr) => acc + curr.count, 0) || 1;
@@ -334,15 +386,18 @@ export async function GET(req: NextRequest) {
       pageviews: timelineBuckets[key].pageviews,
     }));
 
+    const totalCountryVisitors = countriesAgg.reduce((acc, c) => acc + c.count, 0) || 1;
+
     return NextResponse.json({
+      isSampleData: false,
       kpis: {
         totalVisitors,
         totalPageviews: totalPages,
         totalClicks,
         conversions: totalConversions,
         conversionRate,
-        bounceRate: 24.5,
-        avgSessionDuration: "3m 12s",
+        bounceRate: realBounceRate,
+        avgSessionDuration: realAvgSessionDuration,
       },
       timeline,
       topButtons: topButtonsAgg.map((b) => ({
@@ -380,7 +435,7 @@ export async function GET(req: NextRequest) {
         country: c._id || "Unknown",
         count: c.count,
         flag: FLAGS[c._id] || "🌐",
-        percent: Math.round((c.count / totalEventsCount) * 100),
+        percent: Math.round((c.count / totalCountryVisitors) * 100),
       })),
       recentEvents: recentEvents.map((e: any) => ({
         id: e._id.toString(),

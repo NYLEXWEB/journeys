@@ -51,6 +51,7 @@ import {
   ArrowUpRight,
 } from "lucide-react";
 import AnalyticsDashboard from "@/components/admin/AnalyticsDashboard";
+import StorageMonitor from "@/components/admin/StorageMonitor";
 import PoliciesManager from "@/components/admin/PoliciesManager";
 import SecuritySettings from "@/components/admin/SecuritySettings";
 
@@ -91,6 +92,9 @@ export default function AdminPage() {
   const [curtainVideo1, setCurtainVideo1] = useState<string>("");
   const [curtainVideo2, setCurtainVideo2] = useState<string>("");
   const [curtainImage, setCurtainImage] = useState<string>("");
+  const [curtain1Mode, setCurtain1Mode] = useState<"video" | "image">("video");
+  const [curtain2Mode, setCurtain2Mode] = useState<"video" | "image">("image");
+  const [curtain3Mode, setCurtain3Mode] = useState<"video" | "image">("video");
 
   // Guest Enquiries state
   const [enquiries, setEnquiries] = useState<any[]>([]);
@@ -99,6 +103,31 @@ export default function AdminPage() {
 
   // Notification Toast state
   const [toast, setToast] = useState<{ type: "success" | "error"; message: string } | null>(null);
+
+  // Unsaved changes tracker across Admin forms
+  const [dirtyForms, setDirtyForms] = useState<Record<string, boolean>>({});
+  const markFormDirty = useCallback((key: string) => {
+    setDirtyForms((prev) => (prev[key] ? prev : { ...prev, [key]: true }));
+  }, []);
+  const markFormSaved = useCallback((key: string) => {
+    setDirtyForms((prev) => {
+      if (!prev[key]) return prev;
+      const next = { ...prev };
+      delete next[key];
+      return next;
+    });
+  }, []);
+  const hasUnsavedChanges = Object.keys(dirtyForms).length > 0;
+
+  useEffect(() => {
+    if (!hasUnsavedChanges) return;
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
+  }, [hasUnsavedChanges]);
 
   // Delete modal state
   const [deleteModal, setDeleteModal] = useState<{
@@ -179,9 +208,20 @@ export default function AdminPage() {
       setContent(data);
       if (data?.about?.storyImage) setAboutStoryImage(data.about.storyImage);
       if (data?.about?.jibuImage) setAboutJibuImage(data.about.jibuImage);
-      if (data?.about?.curtainVideo1) setCurtainVideo1(data.about.curtainVideo1);
-      if (data?.about?.curtainVideo2) setCurtainVideo2(data.about.curtainVideo2);
-      if (data?.about?.curtainImage) setCurtainImage(data.about.curtainImage);
+      const isVid = (u?: string) =>
+        Boolean(u && (/\.(mp4|webm|mov|m4v)(\?|$)/i.test(u) || (u.includes("/video/") && !/\.(webp|jpg|jpeg|png|avif)(\?|$)/i.test(u))));
+      if (data?.about?.curtainVideo1) {
+        setCurtainVideo1(data.about.curtainVideo1);
+        setCurtain1Mode(isVid(data.about.curtainVideo1) ? "video" : "image");
+      }
+      if (data?.about?.curtainVideo2) {
+        setCurtainVideo2(data.about.curtainVideo2);
+        setCurtain3Mode(isVid(data.about.curtainVideo2) ? "video" : "image");
+      }
+      if (data?.about?.curtainImage) {
+        setCurtainImage(data.about.curtainImage);
+        setCurtain2Mode(isVid(data.about.curtainImage) ? "video" : "image");
+      }
     } catch {
       showToast("Failed to load website content from database.", "error");
     } finally {
@@ -328,7 +368,7 @@ export default function AdminPage() {
       method = "PUT";
     } else if (section === "hero") {
       url = "/api/content/hero";
-      method = "PUT";
+      method = isNew ? "POST" : "PUT";
     }
 
     try {
@@ -397,6 +437,7 @@ export default function AdminPage() {
     if (type === "review") url = `/api/content/reviews/${id}`;
     if (type === "journal") url = `/api/content/journal/${id}`;
     if (type === "faq") url = `/api/content/faq/${id}`;
+    if (type === "hero") url = `/api/content/hero?slideId=${id}`;
 
     try {
       const res = await fetch(url, { method: "DELETE" });
@@ -429,6 +470,7 @@ export default function AdminPage() {
         return;
       }
 
+      markFormSaved("contact");
       showToast("Contact details updated successfully!");
       loadContent();
     } catch {
@@ -450,6 +492,7 @@ export default function AdminPage() {
         return;
       }
 
+      markFormSaved("footer");
       showToast("Footer and social links updated successfully!");
       loadContent();
     } catch {
@@ -816,7 +859,37 @@ export default function AdminPage() {
         </aside>
 
         {/* Content Area */}
-        <main className="flex-1 w-full bg-white rounded-3xl border border-[#E9E0D2] p-6 sm:p-8 shadow-sm min-h-[600px]">
+        <main
+          className="flex-1 w-full bg-white rounded-3xl border border-[#E9E0D2] p-6 sm:p-8 shadow-sm min-h-[600px]"
+          onInputCapture={(e) => {
+            const form = (e.target as HTMLElement)?.closest("form[data-dirty-track]");
+            const key = form?.getAttribute("data-dirty-track");
+            if (key) markFormDirty(key);
+          }}
+          onChangeCapture={(e) => {
+            const form = (e.target as HTMLElement)?.closest("form[data-dirty-track]");
+            const key = form?.getAttribute("data-dirty-track");
+            if (key) markFormDirty(key);
+          }}
+        >
+          {hasUnsavedChanges && (
+            <div className="mb-6 px-4 py-3 rounded-2xl bg-amber-50 border border-amber-300 text-amber-900 flex flex-wrap items-center justify-between gap-3 text-xs">
+              <div className="flex items-center gap-2 font-medium">
+                <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
+                <span>
+                  You have unsaved changes ({Object.keys(dirtyForms).join(", ")}). Please click{" "}
+                  <strong>Save</strong> to publish your updates.
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setDirtyForms({})}
+                className="text-[11px] font-semibold text-amber-800 hover:underline cursor-pointer"
+              >
+                Dismiss
+              </button>
+            </div>
+          )}
           {isLoadingContent ? (
             <div className="py-24 flex flex-col items-center justify-center gap-3 text-[#183D2B]">
               <div className="w-7 h-7 rounded-full border-2 border-[#183D2B] border-t-transparent animate-spin" />
@@ -897,6 +970,9 @@ export default function AdminPage() {
                       <ArrowUpRight className="w-4 h-4" />
                     </div>
                   </div>
+
+                  {/* Live Infrastructure & Storage Monitor */}
+                  <StorageMonitor />
 
                   {/* 8 Primary Content Metrics Cards */}
                   <div>
@@ -1376,6 +1452,7 @@ export default function AdminPage() {
 
                   <form
                     id="about-atelier-form"
+                    data-dirty-track="about"
                     onSubmit={async (e) => {
                       e.preventDefault();
                       const form = e.target as HTMLFormElement;
@@ -1407,9 +1484,21 @@ export default function AdminPage() {
                         whyUsTitle: formData.get("whyUsTitle") as string,
                         whyUsQuote: formData.get("whyUsQuote") as string,
 
-                        curtainVideo1: (formData.get("curtainVideo1") as string) || curtainVideo1 || content?.about?.curtainVideo1 || "/curtainvideo1.mp4",
-                        curtainVideo2: (formData.get("curtainVideo2") as string) || curtainVideo2 || content?.about?.curtainVideo2 || "/curtainvideo2.mp4",
+                        curtainVideo1: (formData.get("curtainVideo1") as string) || curtainVideo1 || content?.about?.curtainVideo1 || "/video/video-1.mp4",
+                        curtainVideo2: (formData.get("curtainVideo2") as string) || curtainVideo2 || content?.about?.curtainVideo2 || "/video/video-4.mp4",
                         curtainImage: (formData.get("curtainImage") as string) || curtainImage || content?.about?.curtainImage || "/images/generated/hero-kerala.webp",
+
+                        curtain1Tag: formData.get("curtain1Tag") as string,
+                        curtain1Quote: formData.get("curtain1Quote") as string,
+                        curtain1SubQuote: formData.get("curtain1SubQuote") as string,
+
+                        curtain2Tag: formData.get("curtain2Tag") as string,
+                        curtain2Quote: formData.get("curtain2Quote") as string,
+                        curtain2SubQuote: formData.get("curtain2SubQuote") as string,
+
+                        curtain3Tag: formData.get("curtain3Tag") as string,
+                        curtain3Quote: formData.get("curtain3Quote") as string,
+                        curtain3SubQuote: formData.get("curtain3SubQuote") as string,
                       };
 
                       try {
@@ -1419,6 +1508,7 @@ export default function AdminPage() {
                           body: JSON.stringify(payload),
                         });
                         if (res.ok) {
+                          markFormSaved("about");
                           showToast("About atelier & Founder story saved successfully!");
                           loadContent();
                         } else {
@@ -1624,80 +1714,227 @@ export default function AdminPage() {
                         <span>Part 5: Full-Width Cinematic Curtain Video &amp; Image Reveals</span>
                       </div>
                       <p className="text-xs text-[#242424]/70 font-light leading-relaxed">
-                        These are the luxury full-width media reveal curtains seen as guests scroll down the website. Upload MP4/WebM videos (up to 16MB) or high-res photos. Uploading replaces the live background seamlessly.
+                        Each of the 3 full-width homepage curtains supports either a Video (MP4/WebM up to 16MB) or a Photo (JPG/PNG/WebP up to 10MB), plus its own Tag, Heading, and Description.
                       </p>
 
-                      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                        {/* Curtain Video 1 */}
+                      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        {/* Curtain 1 */}
                         <div className="p-4 rounded-2xl bg-white border border-[#E9E0D2] space-y-3">
-                          <div className="flex items-center gap-2 text-xs font-bold text-[#183D2B]">
-                            <Video className="w-4 h-4 text-[#8B5E35]" />
-                            <span>Curtain Video Reveal #1</span>
+                          <div className="flex items-center justify-between gap-2">
+                            <div className="flex items-center gap-2 text-xs font-bold text-[#183D2B]">
+                              <Film className="w-4 h-4 text-[#8B5E35]" />
+                              <span>Curtain Reveal #1</span>
+                            </div>
+                            <div className="flex items-center gap-1 p-0.5 rounded-lg bg-neutral-100 border border-[#E9E0D2]">
+                              <button
+                                type="button"
+                                onClick={() => setCurtain1Mode("video")}
+                                className={`px-2 py-0.5 rounded text-[10px] font-semibold cursor-pointer ${
+                                  curtain1Mode === "video" ? "bg-[#183D2B] text-white" : "text-[#242424]/70"
+                                }`}
+                              >
+                                Video
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setCurtain1Mode("image")}
+                                className={`px-2 py-0.5 rounded text-[10px] font-semibold cursor-pointer ${
+                                  curtain1Mode === "image" ? "bg-[#183D2B] text-white" : "text-[#242424]/70"
+                                }`}
+                              >
+                                Photo
+                              </button>
+                            </div>
                           </div>
-                          <span className="text-[11px] text-[#242424]/60 block font-light">
-                            First scroll curtain reveal (Backwaters / Landscape)
-                          </span>
                           <input
                             type="hidden"
                             name="curtainVideo1"
-                            value={curtainVideo1 || content?.about?.curtainVideo1 || "/curtainvideo1.mp4"}
+                            value={curtainVideo1 || content?.about?.curtainVideo1 || "/video/video-1.mp4"}
                           />
                           <MediaUploaderWithPreview
-                            label="Video 1 (MP4/WebM up to 16MB) *"
-                            value={curtainVideo1 || content?.about?.curtainVideo1 || "/curtainvideo1.mp4"}
-                            mediaType="video"
-                            maxSizeMb={16}
-                            onChange={({ url }) => setCurtainVideo1(url)}
-                            onClear={() => setCurtainVideo1("")}
+                            label={curtain1Mode === "video" ? "Video (MP4/WebM up to 16MB)" : "Photo (JPG/PNG/WebP up to 10MB)"}
+                            value={curtainVideo1 || content?.about?.curtainVideo1 || "/video/video-1.mp4"}
+                            mediaType={curtain1Mode}
+                            maxSizeMb={curtain1Mode === "video" ? 16 : 10}
+                            onChange={({ url }) => {
+                              setCurtainVideo1(url);
+                              markFormDirty("about");
+                            }}
+                            onClear={() => {
+                              setCurtainVideo1("");
+                              markFormDirty("about");
+                            }}
                           />
+                          <div className="space-y-2 pt-2 border-t border-[#E9E0D2]/60">
+                            <input
+                              name="curtain1Tag"
+                              defaultValue={content?.about?.curtain1Tag || "Malabar to the Highlands"}
+                              placeholder="Tag (e.g. Malabar to the Highlands)"
+                              className="w-full px-3 py-1.5 rounded-lg border border-[#E9E0D2] text-[11px] bg-neutral-50/50"
+                            />
+                            <input
+                              name="curtain1Quote"
+                              defaultValue={content?.about?.curtain1Quote || "Where Every Mile Unfolds Gently"}
+                              placeholder="Heading / Quote"
+                              className="w-full px-3 py-1.5 rounded-lg border border-[#E9E0D2] text-[11px] font-medium bg-neutral-50/50"
+                            />
+                            <textarea
+                              name="curtain1SubQuote"
+                              rows={2}
+                              defaultValue={
+                                content?.about?.curtain1SubQuote ||
+                                "Private chauffeur-driven routes linking quiet backwaters, spice-scented hills, and living coastal heritage."
+                              }
+                              placeholder="Short description..."
+                              className="w-full px-3 py-1.5 rounded-lg border border-[#E9E0D2] text-[11px] bg-neutral-50/50"
+                            />
+                          </div>
                         </div>
 
-                        {/* Curtain Video 2 */}
+                        {/* Curtain 2 (Middle) */}
                         <div className="p-4 rounded-2xl bg-white border border-[#E9E0D2] space-y-3">
-                          <div className="flex items-center gap-2 text-xs font-bold text-[#183D2B]">
-                            <Video className="w-4 h-4 text-[#8B5E35]" />
-                            <span>Curtain Video Reveal #2</span>
+                          <div className="flex items-center justify-between gap-2">
+                            <div className="flex items-center gap-2 text-xs font-bold text-[#183D2B]">
+                              <Sparkles className="w-4 h-4 text-[#8B5E35]" />
+                              <span>Curtain Reveal #2</span>
+                            </div>
+                            <div className="flex items-center gap-1 p-0.5 rounded-lg bg-neutral-100 border border-[#E9E0D2]">
+                              <button
+                                type="button"
+                                onClick={() => setCurtain2Mode("video")}
+                                className={`px-2 py-0.5 rounded text-[10px] font-semibold cursor-pointer ${
+                                  curtain2Mode === "video" ? "bg-[#183D2B] text-white" : "text-[#242424]/70"
+                                }`}
+                              >
+                                Video
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setCurtain2Mode("image")}
+                                className={`px-2 py-0.5 rounded text-[10px] font-semibold cursor-pointer ${
+                                  curtain2Mode === "image" ? "bg-[#183D2B] text-white" : "text-[#242424]/70"
+                                }`}
+                              >
+                                Photo
+                              </button>
+                            </div>
                           </div>
-                          <span className="text-[11px] text-[#242424]/60 block font-light">
-                            Second scroll curtain reveal (Western Ghats / Highlands)
-                          </span>
-                          <input
-                            type="hidden"
-                            name="curtainVideo2"
-                            value={curtainVideo2 || content?.about?.curtainVideo2 || "/curtainvideo2.mp4"}
-                          />
-                          <MediaUploaderWithPreview
-                            label="Video 2 (MP4/WebM up to 16MB) *"
-                            value={curtainVideo2 || content?.about?.curtainVideo2 || "/curtainvideo2.mp4"}
-                            mediaType="video"
-                            maxSizeMb={16}
-                            onChange={({ url }) => setCurtainVideo2(url)}
-                            onClear={() => setCurtainVideo2("")}
-                          />
-                        </div>
-
-                        {/* Curtain Image */}
-                        <div className="p-4 rounded-2xl bg-white border border-[#E9E0D2] space-y-3">
-                          <div className="flex items-center gap-2 text-xs font-bold text-[#183D2B]">
-                            <Sparkles className="w-4 h-4 text-[#8B5E35]" />
-                            <span>Curtain Photo Reveal</span>
-                          </div>
-                          <span className="text-[11px] text-[#242424]/60 block font-light">
-                            Editorial photographic reveal curtain
-                          </span>
                           <input
                             type="hidden"
                             name="curtainImage"
                             value={curtainImage || content?.about?.curtainImage || "/images/generated/hero-kerala.webp"}
                           />
                           <MediaUploaderWithPreview
-                            label="Photo (JPG/PNG/WebP up to 10MB) *"
+                            label={curtain2Mode === "video" ? "Video (MP4/WebM up to 16MB)" : "Photo (JPG/PNG/WebP up to 10MB)"}
                             value={curtainImage || content?.about?.curtainImage || "/images/generated/hero-kerala.webp"}
-                            mediaType="image"
-                            maxSizeMb={10}
-                            onChange={({ url }) => setCurtainImage(url)}
-                            onClear={() => setCurtainImage("")}
+                            mediaType={curtain2Mode}
+                            maxSizeMb={curtain2Mode === "video" ? 16 : 10}
+                            onChange={({ url }) => {
+                              setCurtainImage(url);
+                              markFormDirty("about");
+                            }}
+                            onClear={() => {
+                              setCurtainImage("");
+                              markFormDirty("about");
+                            }}
                           />
+                          <div className="space-y-2 pt-2 border-t border-[#E9E0D2]/60">
+                            <input
+                              name="curtain2Tag"
+                              defaultValue={content?.about?.curtain2Tag || "Western Ghats · Kerala"}
+                              placeholder="Tag (e.g. Western Ghats · Kerala)"
+                              className="w-full px-3 py-1.5 rounded-lg border border-[#E9E0D2] text-[11px] bg-neutral-50/50"
+                            />
+                            <input
+                              name="curtain2Quote"
+                              defaultValue={content?.about?.curtain2Quote || "Mornings Above the Mist Line"}
+                              placeholder="Heading / Quote"
+                              className="w-full px-3 py-1.5 rounded-lg border border-[#E9E0D2] text-[11px] font-medium bg-neutral-50/50"
+                            />
+                            <textarea
+                              name="curtain2SubQuote"
+                              rows={2}
+                              defaultValue={
+                                content?.about?.curtain2SubQuote ||
+                                "Unhurried hours in tea planters' bungalows, forest trails, and serene hillside sanctuaries."
+                              }
+                              placeholder="Short description..."
+                              className="w-full px-3 py-1.5 rounded-lg border border-[#E9E0D2] text-[11px] bg-neutral-50/50"
+                            />
+                          </div>
+                        </div>
+
+                        {/* Curtain 3 */}
+                        <div className="p-4 rounded-2xl bg-white border border-[#E9E0D2] space-y-3">
+                          <div className="flex items-center justify-between gap-2">
+                            <div className="flex items-center gap-2 text-xs font-bold text-[#183D2B]">
+                              <Video className="w-4 h-4 text-[#8B5E35]" />
+                              <span>Curtain Reveal #3</span>
+                            </div>
+                            <div className="flex items-center gap-1 p-0.5 rounded-lg bg-neutral-100 border border-[#E9E0D2]">
+                              <button
+                                type="button"
+                                onClick={() => setCurtain3Mode("video")}
+                                className={`px-2 py-0.5 rounded text-[10px] font-semibold cursor-pointer ${
+                                  curtain3Mode === "video" ? "bg-[#183D2B] text-white" : "text-[#242424]/70"
+                                }`}
+                              >
+                                Video
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setCurtain3Mode("image")}
+                                className={`px-2 py-0.5 rounded text-[10px] font-semibold cursor-pointer ${
+                                  curtain3Mode === "image" ? "bg-[#183D2B] text-white" : "text-[#242424]/70"
+                                }`}
+                              >
+                                Photo
+                              </button>
+                            </div>
+                          </div>
+                          <input
+                            type="hidden"
+                            name="curtainVideo2"
+                            value={curtainVideo2 || content?.about?.curtainVideo2 || "/video/video-4.mp4"}
+                          />
+                          <MediaUploaderWithPreview
+                            label={curtain3Mode === "video" ? "Video (MP4/WebM up to 16MB)" : "Photo (JPG/PNG/WebP up to 10MB)"}
+                            value={curtainVideo2 || content?.about?.curtainVideo2 || "/video/video-4.mp4"}
+                            mediaType={curtain3Mode}
+                            maxSizeMb={curtain3Mode === "video" ? 16 : 10}
+                            onChange={({ url }) => {
+                              setCurtainVideo2(url);
+                              markFormDirty("about");
+                            }}
+                            onClear={() => {
+                              setCurtainVideo2("");
+                              markFormDirty("about");
+                            }}
+                          />
+                          <div className="space-y-2 pt-2 border-t border-[#E9E0D2]/60">
+                            <input
+                              name="curtain3Tag"
+                              defaultValue={content?.about?.curtain3Tag || "Travel, Tailored Around You"}
+                              placeholder="Tag (e.g. Travel, Tailored Around You)"
+                              className="w-full px-3 py-1.5 rounded-lg border border-[#E9E0D2] text-[11px] bg-neutral-50/50"
+                            />
+                            <input
+                              name="curtain3Quote"
+                              defaultValue={content?.about?.curtain3Quote || "Crafted Around Your Own Rhythm"}
+                              placeholder="Heading / Quote"
+                              className="w-full px-3 py-1.5 rounded-lg border border-[#E9E0D2] text-[11px] font-medium bg-neutral-50/50"
+                            />
+                            <textarea
+                              name="curtain3SubQuote"
+                              rows={2}
+                              defaultValue={
+                                content?.about?.curtain3SubQuote ||
+                                "Personalised assistance before, during, and throughout your journey across Kerala and South India."
+                              }
+                              placeholder="Short description..."
+                              className="w-full px-3 py-1.5 rounded-lg border border-[#E9E0D2] text-[11px] bg-neutral-50/50"
+                            />
+                          </div>
                         </div>
                       </div>
                     </div>
@@ -2401,17 +2638,131 @@ export default function AdminPage() {
 
               {/* SECTION: HERO HEADINGS */}
               {activeTab === "hero" && (
-                <div className="space-y-6">
-                  <div className="pb-4 border-b border-[#E9E0D2]">
-                    <h2 className="text-xl sm:text-2xl font-serif font-bold text-[#183D2B]">
-                      Hero Section Headings & Descriptions
-                    </h2>
-                    <p className="text-xs text-[#242424]/70 font-light">
-                      Edit the animated words and descriptions for the 4 cinematic video slides.
-                    </p>
+                <div className="space-y-8">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#E9E0D2]">
+                    <div>
+                      <h2 className="text-xl sm:text-2xl font-serif font-bold text-[#183D2B]">
+                        Hero Section Headings, Description &amp; Slides
+                      </h2>
+                      <p className="text-xs text-[#242424]/70 font-light">
+                        Edit the main Hero headline &amp; supporting description, or add, edit, and delete background slides.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setEditModal({
+                          section: "hero",
+                          isNew: true,
+                          data: {
+                            word: "",
+                            subWord: "",
+                            location: "Kerala, India",
+                            description: "",
+                            src: "",
+                            mediaType: "image",
+                            order: (content?.heroSlides?.length || 0) + 1,
+                          },
+                        })
+                      }
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#183D2B] hover:bg-[#8B5E35] text-white text-xs uppercase tracking-wider font-semibold transition-all shadow-md active:scale-95 cursor-pointer shrink-0"
+                    >
+                      <Plus className="w-4 h-4" />
+                      <span>Add New Slide</span>
+                    </button>
                   </div>
 
+                  {/* Main Hero Headline & Description Form */}
+                  <form
+                    data-dirty-track="hero-copy"
+                    onSubmit={async (e) => {
+                      e.preventDefault();
+                      const formEl = e.currentTarget;
+                      const formData = new FormData(formEl);
+                      const payload = {
+                        heroTitleLead: formData.get("heroTitleLead") as string,
+                        heroTitleAccent: formData.get("heroTitleAccent") as string,
+                        heroDescription: formData.get("heroDescription") as string,
+                      };
+                      try {
+                        const res = await fetch("/api/content/about", {
+                          method: "PUT",
+                          headers: { "Content-Type": "application/json" },
+                          body: JSON.stringify(payload),
+                        });
+                        if (res.ok) {
+                          markFormSaved("hero-copy");
+                          showToast("Hero main heading & description saved!");
+                          loadContent();
+                        } else {
+                          showToast("Failed to save Hero copy.", "error");
+                        }
+                      } catch {
+                        showToast("Network error saving Hero copy.", "error");
+                      }
+                    }}
+                    className="p-6 rounded-3xl bg-neutral-50/70 border border-[#E9E0D2] space-y-4"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-semibold uppercase tracking-wider text-[#8B5E35]">
+                        Main Hero Headline &amp; Supporting Copy
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-xs font-semibold uppercase text-[#183D2B] mb-1">
+                          Headline Line 1
+                        </label>
+                        <input
+                          name="heroTitleLead"
+                          defaultValue={content?.about?.heroTitleLead || "Kerala & South India,"}
+                          required
+                          className="w-full px-3.5 py-2.5 rounded-xl border border-[#E9E0D2] text-xs bg-white focus:border-[#183D2B] outline-none"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-semibold uppercase text-[#183D2B] mb-1">
+                          Headline Line 2 (Italic Accent)
+                        </label>
+                        <input
+                          name="heroTitleAccent"
+                          defaultValue={content?.about?.heroTitleAccent || "thoughtfully planned around you."}
+                          required
+                          className="w-full px-3.5 py-2.5 rounded-xl border border-[#E9E0D2] text-xs bg-white focus:border-[#183D2B] outline-none"
+                        />
+                      </div>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold uppercase text-[#183D2B] mb-1">
+                        Hero Supporting Description
+                      </label>
+                      <textarea
+                        name="heroDescription"
+                        rows={2}
+                        defaultValue={
+                          content?.about?.heroDescription ||
+                          "Private, personalised journeys. Handpicked stays. Authentic local experiences. Personally curated by Jibu Thomas."
+                        }
+                        required
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-[#E9E0D2] text-xs bg-white focus:border-[#183D2B] outline-none"
+                      />
+                    </div>
+                    <div>
+                      <button
+                        type="submit"
+                        className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#183D2B] hover:bg-[#8B5E35] text-white text-xs uppercase tracking-wider font-semibold transition-all shadow-sm cursor-pointer"
+                      >
+                        <Save className="w-3.5 h-3.5" />
+                        <span>Save Hero Headline &amp; Description</span>
+                      </button>
+                    </div>
+                  </form>
+
+                  {/* Hero Slides List */}
                   <div className="space-y-4">
+                    <h3 className="text-xs font-semibold uppercase tracking-wider text-[#8B5E35]">
+                      Background Slides ({content?.heroSlides?.length || 0})
+                    </h3>
                     {content?.heroSlides?.map((slide: any) => (
                       <div
                         key={slide.slideId}
@@ -2419,7 +2770,8 @@ export default function AdminPage() {
                       >
                         <div className="space-y-1">
                           <span className="text-[10px] uppercase tracking-wider font-semibold text-[#8B5E35]">
-                            Slide #{slide.slideId} &bull; {slide.location}
+                            Slide #{slide.slideId} &bull; {slide.location} &bull;{" "}
+                            {slide.mediaType === "video" ? "Video" : "Photo"}
                           </span>
                           <h3 className="text-base font-bold text-[#183D2B]">
                             {slide.word} <span className="italic font-serif font-normal">{slide.subWord}</span>
@@ -2429,18 +2781,35 @@ export default function AdminPage() {
                           </p>
                         </div>
 
-                        <button
-                          onClick={() =>
-                            setEditModal({
-                              section: "hero",
-                              isNew: false,
-                              data: { ...slide },
-                            })
-                          }
-                          className="px-4 py-2 rounded-full border border-[#183D2B] text-[#183D2B] hover:bg-[#183D2B] hover:text-white text-xs font-semibold uppercase tracking-wider transition-all shrink-0 cursor-pointer"
-                        >
-                          Edit Slide
-                        </button>
+                        <div className="flex items-center gap-2 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setEditModal({
+                                section: "hero",
+                                isNew: false,
+                                data: { ...slide },
+                              })
+                            }
+                            className="px-4 py-2 rounded-full border border-[#183D2B] text-[#183D2B] hover:bg-[#183D2B] hover:text-white text-xs font-semibold uppercase tracking-wider transition-all cursor-pointer"
+                          >
+                            Edit Slide
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setDeleteModal({
+                                type: "hero",
+                                id: String(slide.slideId),
+                                title: `Slide #${slide.slideId} (${slide.word})`,
+                              })
+                            }
+                            className="p-2 rounded-full border border-red-200 text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
+                            title="Delete Slide"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
                       </div>
                     ))}
                   </div>
@@ -2715,6 +3084,7 @@ export default function AdminPage() {
                   </div>
 
                   <form
+                    data-dirty-track="contact"
                     onSubmit={(e) => {
                       e.preventDefault();
                       const form = e.target as HTMLFormElement;
@@ -2860,6 +3230,7 @@ export default function AdminPage() {
                   </div>
 
                   <form
+                    data-dirty-track="footer"
                     onSubmit={(e) => {
                       e.preventDefault();
                       const form = e.target as HTMLFormElement;

@@ -28,6 +28,22 @@ export interface IAboutContent extends Document {
   curtainVideo1?: string;
   curtainVideo2?: string;
   curtainImage?: string;
+
+  heroTitleLead?: string;
+  heroTitleAccent?: string;
+  heroDescription?: string;
+
+  curtain1Tag?: string;
+  curtain1Quote?: string;
+  curtain1SubQuote?: string;
+
+  curtain2Tag?: string;
+  curtain2Quote?: string;
+  curtain2SubQuote?: string;
+
+  curtain3Tag?: string;
+  curtain3Quote?: string;
+  curtain3SubQuote?: string;
 }
 
 const AboutSchema = new Schema<IAboutContent>(
@@ -59,6 +75,38 @@ const AboutSchema = new Schema<IAboutContent>(
     curtainVideo1: { type: String, default: "/video/video-1.mp4" },
     curtainVideo2: { type: String, default: "/video/video-4.mp4" },
     curtainImage: { type: String, default: "/images/generated/hero-kerala.webp" },
+
+    heroTitleLead: { type: String, default: "Kerala & South India," },
+    heroTitleAccent: { type: String, default: "thoughtfully planned around you." },
+    heroDescription: {
+      type: String,
+      default:
+        "Private, personalised journeys. Handpicked stays. Authentic local experiences. Personally curated by Jibu Thomas.",
+    },
+
+    curtain1Tag: { type: String, default: "Malabar to the Highlands" },
+    curtain1Quote: { type: String, default: "Where Every Mile Unfolds Gently" },
+    curtain1SubQuote: {
+      type: String,
+      default:
+        "Private chauffeur-driven routes linking quiet backwaters, spice-scented hills, and living coastal heritage.",
+    },
+
+    curtain2Tag: { type: String, default: "Western Ghats · Kerala" },
+    curtain2Quote: { type: String, default: "Mornings Above the Mist Line" },
+    curtain2SubQuote: {
+      type: String,
+      default:
+        "Unhurried hours in tea planters' bungalows, forest trails, and serene hillside sanctuaries.",
+    },
+
+    curtain3Tag: { type: String, default: "Travel, Tailored Around You" },
+    curtain3Quote: { type: String, default: "Crafted Around Your Own Rhythm" },
+    curtain3SubQuote: {
+      type: String,
+      default:
+        "Personalised assistance before, during, and throughout your journey across Kerala and South India.",
+    },
   },
   { timestamps: true }
 );

@@ -17,7 +17,7 @@ export interface IFooterContent extends Document {
 const FooterContentSchema = new Schema<IFooterContent>(
   {
     brandName: { type: String, default: "Journeys by Jibu Thomas" },
-    tagline: { type: String, default: "South India, tailored around your pace." },
+    tagline: { type: String, default: "Travel, Tailored Around You." },
     atelierDescription: {
       type: String,
       default:

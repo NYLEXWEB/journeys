@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import { Menu, X, ArrowUpRight, ChevronDown } from "lucide-react";
+import { Menu, X, ArrowUpRight, ChevronDown, ShieldCheck, FileText } from "lucide-react";
 import { WhatsAppIcon } from "./WhatsAppIcon";
 import { useWebsiteContent } from "@/hooks/useWebsiteContent";
 import { resolveContactInfo, buildWhatsAppUrl } from "@/lib/businessConfig";
@@ -222,41 +222,33 @@ export default function Navbar() {
     return () => observer.disconnect();
   }, []);
 
-  // Lock body scroll when mobile drawer is open
+  // Lock background page scroll completely (both html & body) when mobile drawer is open
   useEffect(() => {
     if (isMobileMenuOpen) {
+      document.documentElement.style.overflow = "hidden";
       document.body.style.overflow = "hidden";
     } else {
+      document.documentElement.style.overflow = "";
       document.body.style.overflow = "";
     }
     return () => {
+      document.documentElement.style.overflow = "";
       document.body.style.overflow = "";
     };
   }, [isMobileMenuOpen]);
 
-  // Zero-reflow GPU scroll docking for Homepage hero bottom capsule -> top full bar
+  // Reliable GPU scroll docking for Homepage hero bottom capsule -> top full bar
   useEffect(() => {
-    let anchorDocTop: number | null = null;
     let lastY: number | null = null;
 
-    const measureAnchor = () => {
-      if (!isHomepage) {
-        anchorDocTop = null;
-        return;
-      }
-      const anchor = document.getElementById("hero-navbar-anchor");
-      if (anchor) {
-        anchorDocTop = anchor.getBoundingClientRect().top + window.scrollY;
-      }
-    };
-
     const updatePosition = () => {
+      if (isMobileMenuOpen) return;
       const header = headerRef.current;
       if (!header) return;
 
       const dockTop = window.innerWidth < 640 ? 10 : 16;
 
-      if (!isHomepage || anchorDocTop === null) {
+      if (!isHomepage || window.scrollY >= window.innerHeight * 0.85) {
         if (!isDockedRef.current) {
           isDockedRef.current = true;
           setIsDocked(true);
@@ -268,7 +260,21 @@ export default function Navbar() {
         return;
       }
 
-      const targetY = Math.max(dockTop, anchorDocTop - window.scrollY);
+      const anchor = document.getElementById("hero-navbar-anchor");
+      if (!anchor) {
+        if (!isDockedRef.current) {
+          isDockedRef.current = true;
+          setIsDocked(true);
+        }
+        if (lastY !== dockTop) {
+          lastY = dockTop;
+          header.style.transform = `translate3d(-50%, ${dockTop}px, 0)`;
+        }
+        return;
+      }
+
+      const rectTop = anchor.getBoundingClientRect().top;
+      const targetY = Math.max(dockTop, rectTop);
       const shouldDock = targetY <= dockTop + 0.5;
 
       if (shouldDock !== isDockedRef.current) {
@@ -282,29 +288,21 @@ export default function Navbar() {
       }
     };
 
-    const onResize = () => {
-      measureAnchor();
-      updatePosition();
-    };
-
-    const initRaf = window.requestAnimationFrame(() => {
-      measureAnchor();
-      updatePosition();
-    });
+    const initRaf = window.requestAnimationFrame(updatePosition);
 
     window.addEventListener("scroll", updatePosition, { passive: true });
-    window.addEventListener("resize", onResize, { passive: true });
-    window.addEventListener("orientationchange", onResize, { passive: true });
-    window.visualViewport?.addEventListener("resize", onResize, { passive: true });
+    window.addEventListener("resize", updatePosition, { passive: true });
+    window.addEventListener("orientationchange", updatePosition, { passive: true });
+    window.visualViewport?.addEventListener("resize", updatePosition, { passive: true });
 
     return () => {
       window.cancelAnimationFrame(initRaf);
       window.removeEventListener("scroll", updatePosition);
-      window.removeEventListener("resize", onResize);
-      window.removeEventListener("orientationchange", onResize);
-      window.visualViewport?.removeEventListener("resize", onResize);
+      window.removeEventListener("resize", updatePosition);
+      window.removeEventListener("orientationchange", updatePosition);
+      window.visualViewport?.removeEventListener("resize", updatePosition);
     };
-  }, [isHomepage]);
+  }, [isHomepage, isMobileMenuOpen]);
 
   const handleMouseEnter = (id: string) => {
     if (timeoutRef.current) clearTimeout(timeoutRef.current);
@@ -330,8 +328,8 @@ export default function Navbar() {
           transform: isHomepage ? "translate3d(-50%, calc(100dvh - 82px), 0)" : "translate3d(-50%, 16px, 0)",
           willChange: "transform",
         }}
-        className={`fixed z-50 left-1/2 pointer-events-none transition-opacity duration-300 ${
-          isModalOpen ? "opacity-0 pointer-events-none" : "opacity-100"
+        className={`fixed z-50 left-1/2 pointer-events-none transition-opacity duration-200 ${
+          isModalOpen || isMobileMenuOpen ? "opacity-0 pointer-events-none" : "opacity-100"
         }`}
       >
         <div
@@ -484,8 +482,37 @@ export default function Navbar() {
             </nav>
           )}
 
-          {/* Primary Action & Mobile Controls: Plan Your Journey | Menu */}
-          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+          {/* Primary Action & Policy Icons & Mobile Controls */}
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            {isDocked && (
+              <div className="hidden xl:flex items-center gap-1 mr-0.5">
+                <Link
+                  href="/privacy-policy"
+                  title="Privacy Policy"
+                  aria-label="Privacy Policy"
+                  className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors ${
+                    pathname === "/privacy-policy"
+                      ? "bg-[#183D2B] text-[#FFFCF5]"
+                      : "text-[#183D2B]/70 hover:text-[#183D2B] hover:bg-[#183D2B]/10"
+                  }`}
+                >
+                  <ShieldCheck className="w-4 h-4" />
+                </Link>
+                <Link
+                  href="/terms-and-conditions"
+                  title="Terms & Policies"
+                  aria-label="Terms & Conditions"
+                  className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors ${
+                    pathname === "/terms-and-conditions"
+                      ? "bg-[#183D2B] text-[#FFFCF5]"
+                      : "text-[#183D2B]/70 hover:text-[#183D2B] hover:bg-[#183D2B]/10"
+                  }`}
+                >
+                  <FileText className="w-4 h-4" />
+                </Link>
+              </div>
+            )}
+
             <Link
               prefetch={true}
               href="/plan-your-journey"
@@ -532,7 +559,7 @@ export default function Navbar() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -12 }}
             transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
-            className="fixed inset-0 z-40 bg-[#183D2B] text-[#FFFCF5] flex flex-col justify-between p-6 sm:p-10 pt-24 lg:hidden overflow-y-auto max-h-[100dvh]"
+            className="fixed inset-0 z-[60] bg-[#183D2B] text-[#FFFCF5] flex flex-col justify-between p-6 sm:p-10 pt-6 sm:pt-10 lg:hidden overflow-y-auto overscroll-contain h-[100dvh]"
           >
             <div className="space-y-3 max-w-lg mx-auto w-full pb-6">
               <div className="flex items-center justify-between border-b border-white/10 pb-3 mb-2">
@@ -626,7 +653,7 @@ export default function Navbar() {
                 <ArrowUpRight className="w-4 h-4" />
               </Link>
 
-              <div className="flex items-center justify-center text-xs text-[#E9E0D2]/85">
+              <div className="flex flex-col items-center gap-3 text-xs text-[#E9E0D2]/85">
                 <a
                   href={buildWhatsAppUrl(contact, "Hello Jibu, I would like to plan a private journey to Kerala.")}
                   target="_blank"
@@ -636,6 +663,25 @@ export default function Navbar() {
                   <WhatsAppIcon className="w-4 h-4 fill-[#25D366]" />
                   <span>Message Jibu on WhatsApp (Secondary Option)</span>
                 </a>
+
+                <div className="flex items-center justify-center gap-4 pt-1 border-t border-white/10 w-full text-[11px] text-[#E9E0D2]/75">
+                  <Link
+                    href="/privacy-policy"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="inline-flex items-center gap-1.5 hover:text-white transition-colors py-1"
+                  >
+                    <ShieldCheck className="w-3.5 h-3.5 text-[#C49A58]" />
+                    <span>Privacy Policy</span>
+                  </Link>
+                  <Link
+                    href="/terms-and-conditions"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="inline-flex items-center gap-1.5 hover:text-white transition-colors py-1"
+                  >
+                    <FileText className="w-3.5 h-3.5 text-[#C49A58]" />
+                    <span>Terms &amp; Policies</span>
+                  </Link>
+                </div>
               </div>
             </div>
           </motion.div>

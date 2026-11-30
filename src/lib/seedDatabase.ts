@@ -9,6 +9,8 @@ import { ServiceModel } from "@/models/Service";
 import { JournalModel } from "@/models/Journal";
 import { FAQModel } from "@/models/FAQ";
 import { AboutModel } from "@/models/About";
+import { PolicyModel } from "@/models/Policy";
+import { INITIAL_POLICIES } from "@/data/policies";
 import {
   INITIAL_HERO_SLIDES,
   INITIAL_DESTINATIONS,
@@ -29,7 +31,15 @@ export async function seedInitialDataIfEmpty(): Promise<void> {
   if (hasCheckedSeed) return;
 
   try {
-    const destCount = await DestinationModel.estimatedDocumentCount();
+    const [destCount, policyCount] = await Promise.all([
+      DestinationModel.estimatedDocumentCount(),
+      PolicyModel.estimatedDocumentCount(),
+    ]);
+
+    if (policyCount === 0) {
+      await PolicyModel.insertMany(INITIAL_POLICIES).catch(() => {});
+    }
+
     if (destCount > 0) {
       hasCheckedSeed = true;
       return;

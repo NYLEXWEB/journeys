@@ -79,10 +79,9 @@ export default function Hero() {
 
   // Subtle GPU-accelerated frame ease on desktop scroll only (no input lag, respects reduced motion)
   useEffect(() => {
-    const prefersReduced =
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (prefersReduced) return;
+    if (typeof window === "undefined") return;
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced || window.innerWidth < 1024) return;
 
     let ticking = false;
     const handleScroll = () => {

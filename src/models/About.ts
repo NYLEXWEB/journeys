@@ -39,8 +39,8 @@ const AboutSchema = new Schema<IAboutContent>(
     storyDescription: { type: String, default: "" },
     storyPillars: [{ title: String, desc: String }],
 
-    jibuBadge: { type: String, default: "Founder & Lead Travel Designer" },
-    jibuTitle: { type: String, default: "Two decades of personal destination craftsmanship." },
+    jibuBadge: { type: String, default: "Founder & Travel Curator" },
+    jibuTitle: { type: String, default: "Personal oversight from first conversation to departure." },
     jibuSubtitle: { type: String, default: "Direct personal accountability for every journey that carries my name." },
     jibuImage: { type: String, default: "/images/generated/fort-kochi-heritage.webp" },
     jibuDescription: { type: String, default: "" },

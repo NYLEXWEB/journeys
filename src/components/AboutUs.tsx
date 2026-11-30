@@ -256,7 +256,7 @@ export default function AboutUs() {
                 </h3>
                 <p className="text-base sm:text-[17px] lg:text-lg text-[#242424]/80 font-light leading-relaxed max-w-2xl">
                   {about.storyDescription ||
-                    "Journeys by Jibu Thomas was founded to share Kerala and South India at a human pace. Raised along these waterways and highland roads, Jibu crafts private itineraries shaped around unhurried stays, welcoming local hosts, and genuine encounters."}
+                    "Travel should be designed around the traveller, not the other way around. As an owner-led boutique travel company based in Calicut (Kozhikode), Journeys by Jibu Thomas specialises in personalised, private, chauffeur-driven journeys across Kerala and South India—shaped around your pace, comfort level, stays across budgets, and genuine local encounters."}
                 </p>
 
                 {/* Minimal Factual Editorial Pillars Strip */}
@@ -320,7 +320,7 @@ export default function AboutUs() {
                 </div>
                 <div className="mt-4 max-w-[490px] mx-auto lg:mx-0 flex items-center justify-between text-xs">
                   <span className="text-[10px] uppercase tracking-[0.2em] text-[#8B5E35] font-medium">
-                    {about.jibuBadge || "Founder · Lead Travel Planner"}
+                    {about.jibuBadge || "Founder & Travel Curator"}
                   </span>
                   <span className="font-serif italic text-base sm:text-lg text-[#183D2B]">Jibu Thomas</span>
                 </div>
@@ -341,7 +341,7 @@ export default function AboutUs() {
                 <p className="text-base sm:text-[17px] lg:text-lg text-[#242424]/80 font-light leading-relaxed max-w-2xl">
                   {about.jibuDescription && !/24\/7|two decades|inspects every/i.test(about.jibuDescription)
                     ? about.jibuDescription
-                    : "Jibu personally reviews your interests, curates a tailored route across stays he trusts, and pairs your journey with an experienced private chauffeur. Throughout your trip, direct personal support from Jibu keeps logistics calm and effortless."}
+                    : "Jibu personally listens to your interests, pace, comfort requirements, and preferred budget before curating a tailored route with an experienced private chauffeur—backed by personalised assistance before, during, and throughout your journey, with dedicated on-trip support."}
                 </p>
 
                 <div className="flex flex-wrap items-center gap-6 sm:gap-10 py-5 border-y border-[#E9E0D2]/90">

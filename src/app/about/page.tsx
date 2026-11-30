@@ -13,23 +13,23 @@ import { buildWhatsAppUrl, resolveContactInfo } from "@/lib/businessConfig";
 import { generateBreadcrumbSchema, SITE_URL } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "About Jibu Thomas & Our Travel Atelier | Two Decades of Craftsmanship",
+  title: "About Jibu Thomas | Founder & Travel Curator — Journeys by Jibu Thomas",
   description:
-    "Meet founder Jibu Thomas and learn about our bespoke Kerala travel atelier. Two decades of destination craftsmanship, slow-paced philosophy, and private boutique holidays across South India.",
+    "Meet Founder & Travel Curator Jibu Thomas. Owner-led Kerala & South India boutique travel company specialising in personalised, private, chauffeur-driven journeys — Travel, Tailored Around You.",
   keywords: [
     "About Jibu Thomas",
-    "Kerala travel designer biography",
-    "Bespoke Kerala travel philosophy",
-    "South India boutique travel agency",
-    "Private chauffeur standard Kerala",
+    "Kerala travel curator",
+    "Journeys by Jibu Thomas",
+    "South India boutique travel company",
+    "Private chauffeur Kerala",
   ],
   alternates: {
     canonical: "/about",
   },
   openGraph: {
-    title: "About Jibu Thomas & Our Travel Atelier | Journeys by Jibu Thomas",
+    title: "About Jibu Thomas | Journeys by Jibu Thomas",
     description:
-      "Two decades of destination craftsmanship, authentic local encounters, and boutique travel standards across Kerala and South India.",
+      "Owner-led Kerala & South India boutique travel company specialising in personalised, private, chauffeur-driven journeys.",
     url: `${SITE_URL}/about`,
     type: "profile",
     images: [
@@ -37,14 +37,14 @@ export const metadata: Metadata = {
         url: "/images/generated/fort-kochi-heritage.webp",
         width: 1200,
         height: 630,
-        alt: "Jibu Thomas - Founder & Bespoke Travel Designer",
+        alt: "Jibu Thomas - Founder & Travel Curator",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "About Jibu Thomas | Bespoke Kerala Travel Atelier",
-    description: "Two decades of destination craftsmanship in Kerala and South India.",
+    title: "About Jibu Thomas | Journeys by Jibu Thomas",
+    description: "Owner-led Kerala & South India travel curation — Travel, Tailored Around You.",
     images: ["/images/generated/fort-kochi-heritage.webp"],
   },
 };

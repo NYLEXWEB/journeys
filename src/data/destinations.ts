@@ -216,4 +216,116 @@ export const DESTINATIONS_DATA: DestinationItem[] = [
       "A UNESCO World Heritage marvel. Surreal landscapes of giant granite boulders strewn across the ruins of the 14th-century Vijayanagara Empire, stone chariots, and sacred river ghats.",
     highlights: ["UNESCO Vijayanagara Ruins", "Vittala Stone Chariot Temple", "Tungabhadra Coracle Rides"],
   },
+
+  // --- ADDITIONAL KERALA LAUNCH DESTINATIONS (MALABAR, CENTRAL & SOUTH) ---
+  {
+    id: "kozhikode",
+    name: "Kozhikode (Calicut)",
+    state: "Kerala",
+    stateCategory: "kerala",
+    region: "Malabar Coast & Culinary Capital",
+    image: "/images/DESTINATIONS/6.jpg",
+    shortVibe: "Historic spice port, Malabar hospitality & celebrated coastal cuisine.",
+    overview:
+      "The historic spice capital of the Malabar coast and home base of Journeys by Jibu Thomas. Known for warm hospitality, Beypore wooden boat-building traditions, quiet beaches, and iconic Malabar culinary heritage.",
+    highlights: ["Malabar Culinary Trails", "Beypore Uru Boatyards", "Kappad & Kozhikode Coast"],
+  },
+  {
+    id: "kannur",
+    name: "Kannur",
+    state: "Kerala",
+    stateCategory: "kerala",
+    region: "North Kerala & Living Folklore",
+    image: "/images/DESTINATIONS/7.jpg",
+    shortVibe: "Sacred Theyyam rituals, handloom weavers & secluded beaches.",
+    overview:
+      "A treasure trove of living North Kerala culture. Experience seasonal village Theyyam traditions, historic coastal forts, handloom weaving communities, and peaceful stretches of unspoilt Malabar coastline.",
+    highlights: ["Seasonal Theyyam Traditions", "St. Angelo Fort & Coastline", "Traditional Handloom Weaving"],
+  },
+  {
+    id: "thalassery",
+    name: "Thalassery",
+    state: "Kerala",
+    stateCategory: "kerala",
+    region: "Malabar Maritime & Heritage Town",
+    image: "/images/DESTINATIONS/6.jpg",
+    shortVibe: "Heritage piers, spice trade history & authentic Malabar kitchens.",
+    overview:
+      "Steeped in colonial and spice-trading history along the Malabar coast, Thalassery charms visitors with historic forts, heritage bakeries, quiet beaches, and storied regional cuisine.",
+    highlights: ["Thalassery Fort & Pier", "Malabar Heritage Trails", "Coastal Culinary Heritage"],
+  },
+  {
+    id: "kasaragod-bekal",
+    name: "Kasaragod & Bekal",
+    state: "Kerala",
+    stateCategory: "kerala",
+    region: "Northernmost Coast & Backwaters",
+    image: "/images/DESTINATIONS/8.jpg",
+    shortVibe: "Sweeping laterite sea fort, palm-lined lagoons & quiet beaches.",
+    overview:
+      "Where Kerala's serene northern backwaters meet the Arabian Sea beneath the dramatic coastal ramparts of Bekal Fort. Ideal for unhurried seaside stays far from busy tourist circuits.",
+    highlights: ["Bekal Fort Coastal Ramparts", "Valiyaparamba Backwaters", "Uncrowded Northern Beaches"],
+  },
+  {
+    id: "vagamon",
+    name: "Vagamon",
+    state: "Kerala",
+    stateCategory: "kerala",
+    region: "Idukki Mist Meadows & Pine Valleys",
+    image: "/images/DESTINATIONS/1.jpg",
+    shortVibe: "Rolling green meadows, pine forests & cool highland quiet.",
+    overview:
+      "A tranquil hill station of rolling grassy meadows, pine groves, and misty valleys in central Kerala—ideal for travellers seeking peaceful walks and serene mountain stays.",
+    highlights: ["Pine Forest & Meadow Walks", "Tea Valley Viewpoints", "Quiet Highland Retreats"],
+  },
+  {
+    id: "athirappilly",
+    name: "Athirappilly",
+    state: "Kerala",
+    stateCategory: "kerala",
+    region: "Sholayar Rainforest & Waterfalls",
+    image: "/images/DESTINATIONS/2.jpg",
+    shortVibe: "Cascading rainforest waterfalls, riverside lodges & forest drives.",
+    overview:
+      "Set at the edge of the Sholayar rainforests along the Chalakudy River, Athirappilly offers dramatic waterfall vistas, rich hornbill habitats, and scenic forest-lined drives.",
+    highlights: ["Athirappilly & Vazhachal Falls", "Sholayar Forest Drives", "Riverside Nature Stays"],
+  },
+  {
+    id: "thiruvananthapuram",
+    name: "Thiruvananthapuram",
+    state: "Kerala",
+    stateCategory: "kerala",
+    region: "Southern Heritage Capital",
+    image: "/images/DESTINATIONS/8.jpg",
+    shortVibe: "Travancore architecture, museums, palm avenues & coastal charm.",
+    overview:
+      "Kerala's graceful southern capital blending Travancore heritage architecture, cultural museums, tree-lined avenues, and easy access to serene coastal stretches.",
+    highlights: ["Travancore Heritage Landmarks", "Napier Museum & Art Galleries", "Southern Coastal Gateway"],
+  },
+
+  // --- ADDITIONAL SOUTH INDIA CURATED DESTINATIONS ---
+  {
+    id: "coonoor",
+    name: "Coonoor",
+    state: "Tamil Nadu",
+    stateCategory: "tamil-nadu",
+    region: "Nilgiri Tea & Heritage Hills",
+    image: "/images/DESTINATIONS/9.jpg",
+    shortVibe: "Boutique tea estates, Sim's Park & misty Nilgiri railway.",
+    overview:
+      "A serene neighbour to Ooty in the Nilgiri hills, prized for boutique tea estates, century-old botanical gardens, and scenic heritage mountain rail journeys.",
+    highlights: ["Boutique Tea Estate Visits", "Sim's Park Botanical Walk", "Nilgiri Mountain Railway"],
+  },
+  {
+    id: "valparai",
+    name: "Valparai",
+    state: "Tamil Nadu",
+    stateCategory: "tamil-nadu",
+    region: "Anamalai Rainforest & Tea Plateau",
+    image: "/images/DESTINATIONS/10.jpg",
+    shortVibe: "Hairpin mountain drives, tea estates & wildlife corridors.",
+    overview:
+      "High in the Anamalai hills bordering Kerala, Valparai offers quiet estate bungalows, rainforest wildlife corridors, and unforgettable scenic drives above Sholayar.",
+    highlights: ["Anamalai Wildlife Corridors", "Heritage Tea Estate Stays", "Scenic Ghat Hairpin Drives"],
+  },
 ];

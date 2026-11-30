@@ -391,7 +391,7 @@ export default function TravelWithJibu() {
       content.journeys && content.journeys.length > 0
         ? content.journeys
         : SIGNATURE_JOURNEYS;
-    return raw.filter((j: any) => isPubliclyPublished(j));
+    return raw.filter((j: any) => isPubliclyPublished(j)).slice(0, 5);
   }, [content.journeys]);
 
   const [activeTab, setActiveTab] = useState<"signature" | "bespoke">("signature");

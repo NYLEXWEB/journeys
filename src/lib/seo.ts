@@ -9,7 +9,7 @@ export const SITE_URL =
 
 export const BRAND_NAME = "Journeys by Jibu Thomas";
 export const FOUNDER_NAME = "Jibu Thomas";
-export const FOUNDER_TITLE = "Founder & Tour Designer";
+export const FOUNDER_TITLE = "Founder & Travel Curator";
 
 export const BUSINESS_INFO = {
   name: BRAND_NAME,
@@ -26,7 +26,7 @@ export const BUSINESS_INFO = {
     name: FOUNDER_NAME,
     jobTitle: FOUNDER_TITLE,
     description:
-      "Kerala tour operator and destination specialist with over two decades of on-the-ground experience curating slow-paced, privately chauffeured South India journeys.",
+      "Founder & Travel Curator based in Calicut (Kozhikode), Kerala, specialising in personalised, private, chauffeur-driven journeys across Kerala and South India.",
     url: `${SITE_URL}/about`,
     sameAs: [
       "https://www.linkedin.com/in/jibutravels",
@@ -35,16 +35,16 @@ export const BUSINESS_INFO = {
   },
   address: {
     "@type": "PostalAddress",
-    streetAddress: "Fort Kochi Heritage Corridor",
-    addressLocality: "Kochi",
+    streetAddress: "Calicut (Kozhikode)",
+    addressLocality: "Kozhikode",
     addressRegion: "Kerala",
-    postalCode: "682001",
+    postalCode: "673001",
     addressCountry: "IN",
   },
   geo: {
     "@type": "GeoCoordinates",
-    latitude: 9.9656,
-    longitude: 76.2421,
+    latitude: 11.2588,
+    longitude: 75.7804,
   },
   areaServed: [
     { "@type": "AdministrativeArea", name: "Kerala" },
@@ -52,7 +52,7 @@ export const BUSINESS_INFO = {
     { "@type": "AdministrativeArea", name: "Karnataka" },
     { "@type": "Country", name: "India" },
   ],
-  priceRange: "$$$$",
+  priceRange: "$$ - $$$$",
   currenciesAccepted: "INR, USD, EUR, GBP, AUD, AED",
   paymentAccepted: "Bank Transfer, Credit Card, Wire Transfer",
   openingHoursSpecification: [

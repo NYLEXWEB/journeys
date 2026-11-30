@@ -27,6 +27,8 @@ import { ServiceModel } from "@/models/Service";
 import { JournalModel } from "@/models/Journal";
 import { AboutModel } from "@/models/About";
 import { FAQModel } from "@/models/FAQ";
+import { PolicyModel } from "@/models/Policy";
+import { INITIAL_POLICIES } from "@/data/policies";
 
 export interface WebsiteContentData {
   isLiveDb: boolean;
@@ -42,6 +44,7 @@ export interface WebsiteContentData {
   journal: any[];
   about: any;
   faqs: any[];
+  policies: any[];
 }
 
 export const FALLBACK_CONTENT: WebsiteContentData = {
@@ -58,6 +61,7 @@ export const FALLBACK_CONTENT: WebsiteContentData = {
   journal: INITIAL_JOURNAL,
   about: INITIAL_ABOUT,
   faqs: INITIAL_FAQS,
+  policies: INITIAL_POLICIES,
 };
 
 const CACHE_TTL_MS = 60000; // 1 minute safety TTL, busted immediately via globalThis on CMS writes
@@ -83,6 +87,11 @@ export function invalidateContentCache() {
     revalidatePath("/blog");
     revalidatePath("/blog/[id]", "page");
     revalidatePath("/about");
+    revalidatePath("/privacy-policy");
+    revalidatePath("/terms-and-conditions");
+    revalidatePath("/booking-policy");
+    revalidatePath("/cancellation-refund-policy");
+    revalidatePath("/cookie-policy");
   } catch {
     // Graceful fallback outside request scope
   }
@@ -156,6 +165,7 @@ export async function getLiveWebsiteContent(): Promise<WebsiteContentData> {
       journal,
       aboutDoc,
       faqs,
+      policies,
     ] = await Promise.all([
       HeroSlideModel.find().sort({ order: 1, slideId: 1 }).lean(),
       DestinationModel.find().sort({ order: 1 }).lean(),
@@ -169,6 +179,7 @@ export async function getLiveWebsiteContent(): Promise<WebsiteContentData> {
       JournalModel.find().sort({ order: 1 }).lean(),
       AboutModel.findOne().lean(),
       FAQModel.find().sort({ order: 1 }).lean(),
+      PolicyModel.find().sort({ order: 1 }).lean(),
     ]);
 
     const result: WebsiteContentData = {
@@ -197,6 +208,7 @@ export async function getLiveWebsiteContent(): Promise<WebsiteContentData> {
       journal: journal.length ? journal : INITIAL_JOURNAL,
       about: aboutDoc || INITIAL_ABOUT,
       faqs: faqs.length ? faqs : INITIAL_FAQS,
+      policies: policies.length ? policies : INITIAL_POLICIES,
     };
 
     const serialized = JSON.parse(JSON.stringify(result));

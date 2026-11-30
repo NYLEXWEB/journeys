@@ -57,14 +57,14 @@ export function resolveContactInfo(cmsContact?: any): ResolvedContactInfo {
     phoneDisplay,
     displayPhone: phoneDisplay,
     email: c.email || INITIAL_CONTACT_INFO.email || "contact@journeysbyjibuthomas.com",
-    address: c.address || INITIAL_CONTACT_INFO.address || "Kochi, Kerala, India",
+    address: c.address || INITIAL_CONTACT_INFO.address || "Calicut (Kozhikode), Kerala, India",
     officeHours: c.officeHours || "Mon – Sat · 09:00 – 19:00 IST",
     conciergeTitle: c.conciergeTitle || "Personal Support from Jibu Thomas",
     conciergeSubtitle: c.conciergeSubtitle || "Personalised South India travel planning",
     conciergeNote:
       c.conciergeNote ||
       c.consultationNote ||
-      "Every journey is individually planned and overseen directly by Jibu Thomas.",
+      "Personalised assistance before, during and throughout your journey, with dedicated on-trip support.",
     consultationNote:
       c.consultationNote ||
       c.conciergeNote ||

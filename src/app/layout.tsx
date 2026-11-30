@@ -127,9 +127,9 @@ const jsonLd = {
         "@type": "Person",
         "@id": `${SITE_URL}/#founder`,
         name: "Jibu Thomas",
-        jobTitle: "Founder & Tour Designer",
+        jobTitle: "Founder & Travel Curator",
         description:
-          "Kerala tour operator and destination specialist with over two decades of experience designing unhurried, privately guided South India journeys.",
+          "Founder & Travel Curator based in Calicut (Kozhikode), Kerala, designing personalised, private, chauffeur-driven journeys across Kerala and South India.",
         url: `${SITE_URL}/about`,
       },
       telephone: BUSINESS_INFO.telephone,

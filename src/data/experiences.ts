@@ -122,4 +122,100 @@ export const EXPERIENCES_DATA: StaticExperienceItem[] = [
       "Respectful community-led interactions paced around rural life",
     ],
   },
+  {
+    id: "malabar-food-trails",
+    number: "08",
+    title: "Malabar Food Trails",
+    image: "/images/CURATED EXPERIENCES/22.jpg",
+    idealDuration: "Half Day to 2 Days",
+    locations: "Kozhikode · Thalassery · Kannur",
+    description:
+      "Explore northern Kerala's celebrated culinary crossroads—from iconic Kozhikode dum biryani and Thalassery heritage snacks to coastal seafood kitchens and spice-blending traditions.",
+    highlights: [
+      "Guided evening food walks in historic Kozhikode",
+      "Traditional Malabar family kitchen introductions",
+      "Heritage tea-shop & bakery tastings in Thalassery",
+      "Coastal spice market explorations",
+    ],
+  },
+  {
+    id: "local-markets-walks",
+    number: "09",
+    title: "Local Markets & Walking Tours",
+    image: "/images/CURATED EXPERIENCES/20.jpg",
+    idealDuration: "Half Day Sessions",
+    locations: "Fort Kochi · Kozhikode · Madurai · Mysore",
+    description:
+      "Step into living streetscapes on unhurried morning walks through spice godowns, flower bazaars, antique lanes, and waterfront fish markets with knowledgeable local storytellers.",
+    highlights: [
+      "Early-morning spice & flower bazaar walks",
+      "Historic port and heritage lane storytelling",
+      "Local artisan and craft studio visits",
+      "Relaxed pace with authentic chai stops",
+    ],
+  },
+  {
+    id: "art-cultural-performances",
+    number: "10",
+    title: "Traditional Art & Cultural Performances",
+    image: "/images/CURATED EXPERIENCES/20.jpg",
+    idealDuration: "Evening / Seasonal",
+    locations: "Fort Kochi · Thrissur · Kannur · Kozhikode",
+    description:
+      "Witness South India's living classical and folk arts—from expressive Kathakali makeup and theatre to Kalaripayattu martial traditions and seasonal Theyyam in North Kerala.",
+    highlights: [
+      "Behind-the-scenes Kathakali makeup & performance",
+      "Seasonal North Kerala village Theyyam visits",
+      "Kalaripayattu traditional martial arts demonstrations",
+      "Respectful cultural context from local hosts",
+    ],
+  },
+  {
+    id: "photography-journeys",
+    number: "11",
+    title: "Photography Journeys",
+    image: "/images/CURATED EXPERIENCES/18.jpg",
+    idealDuration: "Custom Pacing",
+    locations: "Munnar · Alleppey · Fort Kochi · Hampi",
+    description:
+      "Timed around soft dawn mist, twilight fishing nets, and vibrant temple towns—allowing patient pauses for landscape, street, and documentary photography.",
+    highlights: [
+      "Early-morning & golden-hour route timing",
+      "Flexible roadside pauses with your private driver",
+      "Scenic backwater canoes and highland viewpoints",
+      "Authentic cultural scenes without staged crowds",
+    ],
+  },
+  {
+    id: "scenic-drives-countryside",
+    number: "12",
+    title: "Scenic Drives & Countryside Explorations",
+    image: "/images/CURATED EXPERIENCES/18.jpg",
+    idealDuration: "Multi-Day / Day Trips",
+    locations: "Athirappilly · Valparai · Vagamon · Wayanad",
+    description:
+      "Wind through mist-draped rainforest ghats, tea-carpeted valleys, and quiet rural roads with your experienced private chauffeur—pausing freely at waterfalls and wayside viewpoints.",
+    highlights: [
+      "Rainforest & tea-plateau mountain passes",
+      "Unhurried roadside stops at local viewpoints",
+      "Comfortable private vehicles suited to ghat roads",
+      "Hidden countryside detours beyond highways",
+    ],
+  },
+  {
+    id: "wellness-restorative-escapes",
+    number: "13",
+    title: "Wellness & Restorative Escapes",
+    image: "/images/CURATED EXPERIENCES/21.jpg",
+    idealDuration: "4 to 10 Days",
+    locations: "Kumarakom · Varkala · Kovalam · Palakkad",
+    description:
+      "Restore balance through authentic Kerala Ayurveda, gentle yoga by tranquil backwaters or coastal cliffs, and calm retreats surrounded by nature.",
+    highlights: [
+      "Authentic Ayurveda clinics & resident consultations",
+      "Calm lakeside and coastal wellness sanctuaries",
+      "Wholesome regional wellness cuisine",
+      "Unhurried rest days built into your itinerary",
+    ],
+  },
 ];

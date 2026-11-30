@@ -233,20 +233,28 @@ export default function Footer() {
           </div>
         </div>
 
-        {/* Bottom Copyright Row */}
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between text-[11px] text-[#FFFCF5]/65 font-light gap-3 text-center sm:text-left">
+        {/* Bottom Copyright & Policies Row */}
+        <div className="pt-8 flex flex-col lg:flex-row items-center justify-between text-[11px] text-[#FFFCF5]/65 font-light gap-4 text-center lg:text-left">
           <p>{footer.copyrightText}</p>
-          <div className="flex flex-wrap items-center justify-center gap-4">
-            <Link href="/contact" className="hover:text-white transition-colors">
-              Privacy &amp; Enquiry Care
+          <div className="flex flex-wrap items-center justify-center gap-x-3.5 gap-y-2">
+            <Link href="/privacy-policy" className="hover:text-white transition-colors">
+              Privacy Policy
             </Link>
             <span>&bull;</span>
-            <Link href="/about" className="hover:text-white transition-colors">
-              About JBJT
+            <Link href="/terms-and-conditions" className="hover:text-white transition-colors">
+              Terms &amp; Conditions
             </Link>
             <span>&bull;</span>
-            <Link href="/plan-your-journey" className="hover:text-white transition-colors">
-              Plan Your Journey
+            <Link href="/booking-policy" className="hover:text-white transition-colors">
+              Booking Policy
+            </Link>
+            <span>&bull;</span>
+            <Link href="/cancellation-refund-policy" className="hover:text-white transition-colors">
+              Cancellation &amp; Refund
+            </Link>
+            <span>&bull;</span>
+            <Link href="/cookie-policy" className="hover:text-white transition-colors">
+              Cookie Policy
             </Link>
           </div>
         </div>

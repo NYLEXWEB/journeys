@@ -49,6 +49,7 @@ import {
   ArrowUpRight,
 } from "lucide-react";
 import AnalyticsDashboard from "@/components/admin/AnalyticsDashboard";
+import PoliciesManager from "@/components/admin/PoliciesManager";
 
 type ActiveTab =
   | "dashboard"
@@ -64,6 +65,7 @@ type ActiveTab =
   | "reviews"
   | "faq"
   | "enquiries"
+  | "policies"
   | "contact"
   | "footer";
 
@@ -661,7 +663,9 @@ export default function AdminPage() {
                     label: `Guest Enquiries (${enquiries.filter((e) => e.status === "new").length > 0 ? `${enquiries.filter((e) => e.status === "new").length} New` : enquiries.length})`,
                     icon: Inbox,
                   },
-                  { id: "contact", label: "Contact & Concierge", icon: Phone },
+                  { id: "policies", label: `Legal & Policies (${content?.policies?.length || 5})`, icon: ShieldCheck },
+                { id: "policies", label: `Legal & Policies (${content?.policies?.length || 5})`, icon: ShieldCheck },
+              { id: "contact", label: "Contact & Concierge", icon: Phone },
                   { id: "footer", label: "Footer & Social", icon: Share2 },
                 ].find((t) => t.id === activeTab) || { id: "dashboard", label: "Dashboard", icon: LayoutDashboard };
                 const Icon = current.icon;
@@ -714,7 +718,9 @@ export default function AdminPage() {
                   label: `Guest Enquiries (${enquiries.filter((e) => e.status === "new").length > 0 ? `${enquiries.filter((e) => e.status === "new").length} New` : enquiries.length})`,
                   icon: Inbox,
                 },
-                { id: "contact", label: "Contact & Concierge", icon: Phone },
+                { id: "policies", label: `Legal & Policies (${content?.policies?.length || 5})`, icon: ShieldCheck },
+                { id: "policies", label: `Legal & Policies (${content?.policies?.length || 5})`, icon: ShieldCheck },
+              { id: "contact", label: "Contact & Concierge", icon: Phone },
                 { id: "footer", label: "Footer & Social", icon: Share2 },
               ].map((tab) => {
                 const Icon = tab.icon;
@@ -769,6 +775,7 @@ export default function AdminPage() {
                 label: `Guest Enquiries (${enquiries.filter((e) => e.status === "new").length > 0 ? `${enquiries.filter((e) => e.status === "new").length} New` : enquiries.length})`,
                 icon: Inbox,
               },
+              { id: "policies", label: `Legal & Policies (${content?.policies?.length || 5})`, icon: ShieldCheck },
               { id: "contact", label: "Contact & Concierge", icon: Phone },
               { id: "footer", label: "Footer & Social", icon: Share2 },
             ].map((tab) => {
@@ -1314,6 +1321,14 @@ export default function AdminPage() {
               {/* SECTION: LIVE NATIVE ANALYTICS */}
               {activeTab === "analytics" && <AnalyticsDashboard />}
 
+              {/* SECTION: LEGAL & POLICIES */}
+              {activeTab === "policies" && (
+                <PoliciesManager
+                  initialPolicies={content?.policies}
+                  onSaved={() => fetchContent()}
+                />
+              )}
+
               {/* SECTION: ABOUT ATELIER & FOUNDER JIBU */}
               {activeTab === "about" && (
                 <div className="space-y-8">
@@ -1360,9 +1375,9 @@ export default function AdminPage() {
                         jibuImage: formData.get("jibuImage") as string,
                         jibuDescription: formData.get("jibuDescription") as string,
                         jibuStats: [
-                          { value: (formData.get("jibu_stat_0_val") as string) || "20+ Yrs", label: (formData.get("jibu_stat_0_lbl") as string) || "Experience" },
-                          { value: (formData.get("jibu_stat_1_val") as string) || "100%", label: (formData.get("jibu_stat_1_lbl") as string) || "Tailored" },
-                          { value: (formData.get("jibu_stat_2_val") as string) || "Direct", label: (formData.get("jibu_stat_2_lbl") as string) || "Concierge" },
+                          { value: (formData.get("jibu_stat_0_val") as string) || "Private", label: (formData.get("jibu_stat_0_lbl") as string) || "Chauffeur-Guided" },
+                          { value: (formData.get("jibu_stat_1_val") as string) || "100%", label: (formData.get("jibu_stat_1_lbl") as string) || "Tailored Routes" },
+                          { value: (formData.get("jibu_stat_2_val") as string) || "Direct", label: (formData.get("jibu_stat_2_lbl") as string) || "On-Trip Support" },
                         ],
 
                         philosophyBadge: formData.get("philosophyBadge") as string,
@@ -1490,7 +1505,7 @@ export default function AdminPage() {
                           </label>
                           <input
                             name="jibuTitle"
-                            defaultValue={content?.about?.jibuTitle || "Two decades of personal destination craftsmanship."}
+                            defaultValue={content?.about?.jibuTitle || "Personal oversight from first conversation to departure."}
                             className="w-full px-3.5 py-2.5 rounded-xl border border-[#E9E0D2] text-xs focus:border-[#183D2B] outline-none bg-white"
                           />
                         </div>
@@ -1527,17 +1542,17 @@ export default function AdminPage() {
                           <textarea
                             rows={3}
                             name="jibuDescription"
-                            defaultValue={content?.about?.jibuDescription || "Jibu personally reviews your travel style, inspects every boutique stay, and briefs your private chauffeur. When you travel, his personal WhatsApp line is with you 24/7."}
+                            defaultValue={content?.about?.jibuDescription || "Personalised assistance before, during and throughout your journey, with dedicated on-trip support."}
                             className="w-full px-3.5 py-2.5 rounded-xl border border-[#E9E0D2] text-xs focus:border-[#183D2B] outline-none bg-white font-sans"
                           />
                         </div>
 
                         {/* Experience Stats */}
                         <div>
-                          <label className="block text-[11px] font-semibold text-[#183D2B] mb-1">Stat 1 (e.g. 20+ Yrs / Experience)</label>
+                          <label className="block text-[11px] font-semibold text-[#183D2B] mb-1">Stat 1 (e.g. Private / Chauffeur-Guided)</label>
                           <div className="grid grid-cols-2 gap-2">
-                            <input name="jibu_stat_0_val" defaultValue={content?.about?.jibuStats?.[0]?.value || "20+ Yrs"} placeholder="Value" className="px-3 py-2 rounded-lg border border-[#E9E0D2] text-xs bg-white" />
-                            <input name="jibu_stat_0_lbl" defaultValue={content?.about?.jibuStats?.[0]?.label || "Experience"} placeholder="Label" className="px-3 py-2 rounded-lg border border-[#E9E0D2] text-xs bg-white" />
+                            <input name="jibu_stat_0_val" defaultValue={content?.about?.jibuStats?.[0]?.value || "Private"} placeholder="Value" className="px-3 py-2 rounded-lg border border-[#E9E0D2] text-xs bg-white" />
+                            <input name="jibu_stat_0_lbl" defaultValue={content?.about?.jibuStats?.[0]?.label || "Chauffeur-Guided"} placeholder="Label" className="px-3 py-2 rounded-lg border border-[#E9E0D2] text-xs bg-white" />
                           </div>
                         </div>
                         <div>
@@ -2892,7 +2907,7 @@ export default function AdminPage() {
                         </label>
                         <input
                           name="tagline"
-                          defaultValue={content?.footerContent?.tagline || "South India, tailored around your pace."}
+                          defaultValue={content?.footerContent?.tagline || "Travel, Tailored Around You."}
                           className="w-full px-4 py-3 rounded-2xl border border-[#E9E0D2] focus:border-[#183D2B] outline-none text-xs"
                         />
                       </div>

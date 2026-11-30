@@ -264,15 +264,15 @@ export default function Hero() {
         >
           <div className="w-full max-w-4xl mx-auto flex flex-col items-center pointer-events-auto space-y-5 sm:space-y-6">
             {/* Animated Regional Eyebrow synced with video slides */}
-            <div className="h-5 flex items-center justify-center overflow-hidden">
+            <div className="min-h-[2.4rem] sm:min-h-[1.5rem] flex items-center justify-center overflow-visible px-2">
               <AnimatePresence mode="wait">
                 <motion.div
                   key={currentSlide.word || currentIndex}
-                  initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
+                  initial={shouldReduceMotion ? false : { opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={shouldReduceMotion ? undefined : { opacity: 0, y: -8 }}
-                  transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-                  className="inline-flex items-center gap-2.5 text-[#E9E0D2] text-[11px] sm:text-xs uppercase tracking-[0.26em] font-medium"
+                  exit={shouldReduceMotion ? undefined : { opacity: 0, y: -6 }}
+                  transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+                  className="inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 text-center leading-relaxed text-[#E9E0D2] text-[10.5px] min-[400px]:text-[11px] sm:text-xs uppercase tracking-[0.18em] sm:tracking-[0.26em] font-medium"
                 >
                   <span>{currentSlide.word || currentSlide.tag}</span>
                   {currentSlide.location && (
@@ -287,7 +287,7 @@ export default function Hero() {
 
             {/* Required Primary Headline with smooth baseline unfold */}
             <h1 className="text-3xl min-[400px]:text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-serif font-light text-[#FFFCF5] tracking-[-0.02em] leading-[1.1] drop-shadow-[0_4px_24px_rgba(0,0,0,0.65)] max-w-4xl">
-              <span className="block overflow-hidden">
+              <span className="block overflow-hidden py-1 -my-1">
                 <motion.span
                   initial={shouldReduceMotion ? false : { y: "75%", skewY: 2 }}
                   animate={{ y: "0%", skewY: 0 }}
@@ -297,7 +297,7 @@ export default function Hero() {
                   Kerala &amp; South India,
                 </motion.span>
               </span>
-              <span className="block overflow-hidden">
+              <span className="block overflow-hidden py-1 -my-1">
                 <motion.span
                   initial={shouldReduceMotion ? false : { y: "75%", skewY: 2 }}
                   animate={{ y: "0%", skewY: 0 }}

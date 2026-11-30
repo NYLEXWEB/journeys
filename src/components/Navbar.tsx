@@ -234,70 +234,75 @@ export default function Navbar() {
     };
   }, [isMobileMenuOpen]);
 
-  // GPU scroll docking for Homepage hero bottom capsule -> top full bar
+  // Zero-reflow GPU scroll docking for Homepage hero bottom capsule -> top full bar
   useEffect(() => {
+    let anchorDocTop: number | null = null;
+    let lastY: number | null = null;
+
+    const measureAnchor = () => {
+      if (!isHomepage) {
+        anchorDocTop = null;
+        return;
+      }
+      const anchor = document.getElementById("hero-navbar-anchor");
+      if (anchor) {
+        anchorDocTop = anchor.getBoundingClientRect().top + window.scrollY;
+      }
+    };
+
     const updatePosition = () => {
       const header = headerRef.current;
       if (!header) return;
 
       const dockTop = window.innerWidth < 640 ? 10 : 16;
 
-      if (!isHomepage || window.scrollY > window.innerHeight * 0.9) {
+      if (!isHomepage || anchorDocTop === null) {
         if (!isDockedRef.current) {
           isDockedRef.current = true;
           setIsDocked(true);
         }
-        header.style.transform = `translate3d(-50%, ${dockTop}px, 0)`;
+        if (lastY !== dockTop) {
+          lastY = dockTop;
+          header.style.transform = `translate3d(-50%, ${dockTop}px, 0)`;
+        }
         return;
       }
 
-      const anchor = document.getElementById("hero-navbar-anchor");
-      if (!anchor) {
-        if (!isDockedRef.current) {
-          isDockedRef.current = true;
-          setIsDocked(true);
-        }
-        header.style.transform = `translate3d(-50%, ${dockTop}px, 0)`;
-        return;
+      const targetY = Math.max(dockTop, anchorDocTop - window.scrollY);
+      const shouldDock = targetY <= dockTop + 0.5;
+
+      if (shouldDock !== isDockedRef.current) {
+        isDockedRef.current = shouldDock;
+        setIsDocked(shouldDock);
       }
 
-      const anchorRect = anchor.getBoundingClientRect();
-
-      if (anchorRect.top <= dockTop) {
-        if (!isDockedRef.current) {
-          isDockedRef.current = true;
-          setIsDocked(true);
-        }
-        header.style.transform = `translate3d(-50%, ${dockTop}px, 0)`;
-      } else {
-        if (isDockedRef.current) {
-          isDockedRef.current = false;
-          setIsDocked(false);
-        }
-        header.style.transform = `translate3d(-50%, ${anchorRect.top}px, 0)`;
+      if (lastY !== targetY) {
+        lastY = targetY;
+        header.style.transform = `translate3d(-50%, ${targetY}px, 0)`;
       }
     };
 
-    const initRaf = window.requestAnimationFrame(() => updatePosition());
-
-    let ticking = false;
-    const onScrollOrResize = () => {
-      if (!ticking) {
-        window.requestAnimationFrame(() => {
-          updatePosition();
-          ticking = false;
-        });
-        ticking = true;
-      }
+    const onResize = () => {
+      measureAnchor();
+      updatePosition();
     };
 
-    window.addEventListener("scroll", onScrollOrResize, { passive: true });
-    window.addEventListener("resize", onScrollOrResize, { passive: true });
+    const initRaf = window.requestAnimationFrame(() => {
+      measureAnchor();
+      updatePosition();
+    });
+
+    window.addEventListener("scroll", updatePosition, { passive: true });
+    window.addEventListener("resize", onResize, { passive: true });
+    window.addEventListener("orientationchange", onResize, { passive: true });
+    window.visualViewport?.addEventListener("resize", onResize, { passive: true });
 
     return () => {
       window.cancelAnimationFrame(initRaf);
-      window.removeEventListener("scroll", onScrollOrResize);
-      window.removeEventListener("resize", onScrollOrResize);
+      window.removeEventListener("scroll", updatePosition);
+      window.removeEventListener("resize", onResize);
+      window.removeEventListener("orientationchange", onResize);
+      window.visualViewport?.removeEventListener("resize", onResize);
     };
   }, [isHomepage]);
 
@@ -330,10 +335,10 @@ export default function Navbar() {
         }`}
       >
         <div
-          className={`pointer-events-auto flex items-center justify-between rounded-full transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+          className={`pointer-events-auto flex items-center justify-between rounded-full transition-[background-color,border-color,color] duration-200 ease-out ${
             isDocked
-              ? "w-[calc(100vw-16px)] sm:w-[calc(100vw-24px)] max-w-[1600px] bg-[#FFFCF5]/96 backdrop-blur-md border border-[#E9E0D2] shadow-[0_8px_28px_rgba(24,61,43,0.08)] text-[#242424] px-2.5 sm:px-6 py-1.5 sm:py-2 h-[50px] sm:h-[58px]"
-              : "w-[calc(100vw-24px)] sm:w-auto max-w-[900px] bg-black/75 backdrop-blur-md border border-white/20 shadow-[0_12px_32px_rgba(0,0,0,0.45)] text-white px-2.5 sm:px-4 py-1.5 sm:py-2 gap-1.5 sm:gap-3 h-[48px] sm:h-[54px]"
+              ? "w-[calc(100vw-16px)] sm:w-[calc(100vw-24px)] max-w-[1600px] bg-[#FFFCF5]/98 sm:bg-[#FFFCF5]/96 sm:backdrop-blur-md border border-[#E9E0D2] shadow-[0_8px_28px_rgba(24,61,43,0.08)] text-[#242424] px-2.5 sm:px-6 py-1.5 sm:py-2 h-[50px] sm:h-[58px]"
+              : "w-[calc(100vw-16px)] sm:w-auto max-w-[900px] bg-[#0E1E16]/92 sm:bg-black/75 sm:backdrop-blur-md border border-white/20 shadow-[0_12px_32px_rgba(0,0,0,0.45)] text-white px-2.5 sm:px-4 py-1.5 sm:py-2 gap-1.5 sm:gap-3 h-[50px] sm:h-[54px]"
           }`}
         >
           {/* Official JBJT Logo */}
@@ -343,9 +348,9 @@ export default function Navbar() {
             className="flex items-center shrink-0 pl-0.5 sm:pl-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8B5E35] rounded-full"
           >
             <div
-              className={`relative transition-all duration-300 ${
+              className={`relative transition-[width,height] duration-200 ${
                 !isDocked
-                  ? "h-6 sm:h-7 w-20 sm:w-28"
+                  ? "h-7 sm:h-7 w-24 sm:w-28"
                   : "h-7 sm:h-9 md:h-10 w-24 min-[400px]:w-28 sm:w-36 md:w-40"
               }`}
             >
@@ -355,7 +360,7 @@ export default function Navbar() {
                 fill
                 priority
                 sizes="(max-width: 768px) 120px, 180px"
-                className={`object-contain object-left transition-all duration-300 ${
+                className={`object-contain object-left transition-[filter] duration-200 ${
                   !isDocked ? "brightness-0 invert" : ""
                 }`}
               />

@@ -49,6 +49,9 @@ import {
   Film,
   CheckCircle2,
   ArrowUpRight,
+  GripVertical,
+  ArrowUp,
+  ArrowDown,
 } from "lucide-react";
 import AnalyticsDashboard from "@/components/admin/AnalyticsDashboard";
 import StorageMonitor from "@/components/admin/StorageMonitor";
@@ -131,10 +134,18 @@ export default function AdminPage() {
 
   // Delete modal state
   const [deleteModal, setDeleteModal] = useState<{
-    type: "destination" | "experience" | "journey" | "service" | "stay" | "review" | "journal" | "faq";
+    type: "destination" | "experience" | "journey" | "service" | "stay" | "review" | "journal" | "faq" | "hero";
     id: string;
     title: string;
   } | null>(null);
+
+  // Drag-and-drop / Reorder state
+  const [dragState, setDragState] = useState<{
+    section: string;
+    fromIdx: number;
+    overIdx: number | null;
+  } | null>(null);
+  const [isReordering, setIsReordering] = useState(false);
 
   // Modal edit/create forms
   const [editModal, setEditModal] = useState<{
@@ -422,6 +433,123 @@ export default function AdminPage() {
       showToast("Network error updating status.", "error");
     }
   };
+
+  // Unified Drag-and-Drop / Arrow Reorder Handler
+  const getReorderId = (section: string, item: any): string => {
+    if (section === "heroSlides") return String(item.slideId);
+    if (section === "reviews") return String(item._id || item.id);
+    return String(item.id || item._id);
+  };
+
+  const handleReorder = async (section: string, fromIdx: number, toIdx: number) => {
+    const currentList: any[] = Array.isArray(content?.[section]) ? content[section] : [];
+    if (
+      fromIdx === toIdx ||
+      fromIdx < 0 ||
+      toIdx < 0 ||
+      fromIdx >= currentList.length ||
+      toIdx >= currentList.length
+    ) {
+      return;
+    }
+
+    const previousList = [...currentList];
+    const nextList = [...currentList];
+    const [moved] = nextList.splice(fromIdx, 1);
+    nextList.splice(toIdx, 0, moved);
+    const reindexed = nextList.map((it, i) => ({ ...it, order: i + 1 }));
+
+    // Optimistic update
+    setContent((prev: any) => ({ ...prev, [section]: reindexed }));
+    setIsReordering(true);
+
+    try {
+      const orderedIds = reindexed.map((it) => getReorderId(section, it));
+      const res = await fetch("/api/content/reorder", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ section, orderedIds }),
+      });
+      if (!res.ok) {
+        setContent((prev: any) => ({ ...prev, [section]: previousList }));
+        showToast("Failed to save new order.", "error");
+        return;
+      }
+      showToast("Display order updated!");
+    } catch {
+      setContent((prev: any) => ({ ...prev, [section]: previousList }));
+      showToast("Network error updating order.", "error");
+    } finally {
+      setIsReordering(false);
+    }
+  };
+
+  const getDragProps = (section: string, idx: number) => ({
+    draggable: true,
+    onDragStart: (e: React.DragEvent) => {
+      e.dataTransfer.effectAllowed = "move";
+      e.dataTransfer.setData("text/plain", String(idx));
+      setDragState({ section, fromIdx: idx, overIdx: idx });
+    },
+    onDragOver: (e: React.DragEvent) => {
+      e.preventDefault();
+      e.dataTransfer.dropEffect = "move";
+      if (dragState && dragState.section === section && dragState.overIdx !== idx) {
+        setDragState({ ...dragState, overIdx: idx });
+      }
+    },
+    onDrop: (e: React.DragEvent) => {
+      e.preventDefault();
+      if (dragState && dragState.section === section && dragState.fromIdx !== idx) {
+        handleReorder(section, dragState.fromIdx, idx);
+      }
+      setDragState(null);
+    },
+    onDragEnd: () => setDragState(null),
+  });
+
+  const getDragHighlightClass = (section: string, idx: number) => {
+    if (!dragState || dragState.section !== section) return "";
+    if (dragState.fromIdx === idx) return "opacity-60 scale-[0.99]";
+    if (dragState.overIdx === idx) return "ring-2 ring-[#8B5E35] border-[#8B5E35] bg-[#8B5E35]/5";
+    return "";
+  };
+
+  const renderReorderControls = (section: string, idx: number, total: number) => (
+    <div className="inline-flex items-center gap-1 rounded-lg border border-[#E9E0D2] bg-white px-1.5 py-0.5 shadow-2xs">
+      <span
+        className="inline-flex items-center gap-0.5 text-[10px] font-mono text-[#8B5E35] cursor-grab active:cursor-grabbing px-0.5"
+        title="Drag card to reorder"
+      >
+        <GripVertical className="w-3.5 h-3.5" />
+        <span>#{idx + 1}</span>
+      </span>
+      <button
+        type="button"
+        disabled={idx === 0 || isReordering}
+        onClick={(e) => {
+          e.stopPropagation();
+          handleReorder(section, idx, idx - 1);
+        }}
+        className="p-0.5 rounded text-[#183D2B] hover:bg-[#183D2B]/10 disabled:opacity-25 disabled:cursor-not-allowed cursor-pointer"
+        title="Move Up"
+      >
+        <ArrowUp className="w-3.5 h-3.5" />
+      </button>
+      <button
+        type="button"
+        disabled={idx === total - 1 || isReordering}
+        onClick={(e) => {
+          e.stopPropagation();
+          handleReorder(section, idx, idx + 1);
+        }}
+        className="p-0.5 rounded text-[#183D2B] hover:bg-[#183D2B]/10 disabled:opacity-25 disabled:cursor-not-allowed cursor-pointer"
+        title="Move Down"
+      >
+        <ArrowDown className="w-3.5 h-3.5" />
+      </button>
+    </div>
+  );
 
   // Delete Handler
   const confirmDelete = async () => {
@@ -1417,7 +1545,7 @@ export default function AdminPage() {
               {activeTab === "policies" && (
                 <PoliciesManager
                   initialPolicies={content?.policies}
-                  onSaved={() => fetchContent()}
+                  onSaved={() => loadContent()}
                 />
               )}
 
@@ -1989,10 +2117,11 @@ export default function AdminPage() {
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {content?.destinations?.map((dest: any) => (
+                    {content?.destinations?.map((dest: any, idx: number) => (
                       <div
                         key={dest.id}
-                        className="p-5 rounded-2xl border border-[#E9E0D2] bg-[#FFFCF5]/50 hover:bg-[#FFFCF5] hover:shadow-md transition-all flex flex-col justify-between space-y-4"
+                        {...getDragProps("destinations", idx)}
+                        className={`p-5 rounded-2xl border border-[#E9E0D2] bg-[#FFFCF5]/50 hover:bg-[#FFFCF5] hover:shadow-md transition-all flex flex-col justify-between space-y-4 ${getDragHighlightClass("destinations", idx)}`}
                       >
                         <div className="space-y-2">
                           <div className="flex items-center justify-between gap-2">
@@ -2021,10 +2150,13 @@ export default function AdminPage() {
                           </p>
                         </div>
 
-                        <div className="pt-3 border-t border-[#E9E0D2] flex items-center justify-between text-xs">
-                          <span className="text-[11px] text-[#242424]/50">
-                            {dest.highlights?.length || 0} Highlights
-                          </span>
+                        <div className="pt-3 border-t border-[#E9E0D2] flex items-center justify-between text-xs gap-2">
+                          <div className="flex items-center gap-2">
+                            {renderReorderControls("destinations", idx, content?.destinations?.length || 0)}
+                            <span className="text-[11px] text-[#242424]/50 hidden sm:inline">
+                              {dest.highlights?.length || 0} Highlights
+                            </span>
+                          </div>
                           <div className="flex items-center gap-2">
                             <button
                               onClick={() =>
@@ -2096,10 +2228,11 @@ export default function AdminPage() {
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {content?.experiences?.map((exp: any) => (
+                    {content?.experiences?.map((exp: any, idx: number) => (
                       <div
                         key={exp.id}
-                        className="p-5 rounded-2xl border border-[#E9E0D2] bg-[#FFFCF5]/50 hover:bg-[#FFFCF5] hover:shadow-md transition-all flex flex-col justify-between space-y-4"
+                        {...getDragProps("experiences", idx)}
+                        className={`p-5 rounded-2xl border border-[#E9E0D2] bg-[#FFFCF5]/50 hover:bg-[#FFFCF5] hover:shadow-md transition-all flex flex-col justify-between space-y-4 ${getDragHighlightClass("experiences", idx)}`}
                       >
                         <div className="space-y-2">
                           <div className="flex items-center justify-between gap-2">
@@ -2128,10 +2261,13 @@ export default function AdminPage() {
                           </p>
                         </div>
 
-                        <div className="pt-3 border-t border-[#E9E0D2] flex items-center justify-between text-xs">
-                          <span className="text-[11px] text-[#242424]/50">
-                            {exp.highlights?.length || 0} Key Highlights
-                          </span>
+                        <div className="pt-3 border-t border-[#E9E0D2] flex items-center justify-between text-xs gap-2">
+                          <div className="flex items-center gap-2">
+                            {renderReorderControls("experiences", idx, content?.experiences?.length || 0)}
+                            <span className="text-[11px] text-[#242424]/50 hidden sm:inline">
+                              {exp.highlights?.length || 0} Key Highlights
+                            </span>
+                          </div>
                           <div className="flex items-center gap-2">
                             <button
                               onClick={() =>
@@ -2204,10 +2340,11 @@ export default function AdminPage() {
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {content?.journeys?.map((j: any) => (
+                    {content?.journeys?.map((j: any, idx: number) => (
                       <div
                         key={j.id}
-                        className="p-5 rounded-2xl border border-[#E9E0D2] bg-[#FFFCF5]/50 hover:bg-[#FFFCF5] hover:shadow-md transition-all flex flex-col justify-between space-y-4"
+                        {...getDragProps("journeys", idx)}
+                        className={`p-5 rounded-2xl border border-[#E9E0D2] bg-[#FFFCF5]/50 hover:bg-[#FFFCF5] hover:shadow-md transition-all flex flex-col justify-between space-y-4 ${getDragHighlightClass("journeys", idx)}`}
                       >
                         <div className="space-y-2">
                           <div className="flex items-center justify-between gap-2">
@@ -2236,10 +2373,13 @@ export default function AdminPage() {
                           </p>
                         </div>
 
-                        <div className="pt-3 border-t border-[#E9E0D2] flex items-center justify-between text-xs">
-                          <span className="text-[11px] text-[#242424]/50">
-                            {j.highlights?.length || 0} Inclusions
-                          </span>
+                        <div className="pt-3 border-t border-[#E9E0D2] flex items-center justify-between text-xs gap-2">
+                          <div className="flex items-center gap-2">
+                            {renderReorderControls("journeys", idx, content?.journeys?.length || 0)}
+                            <span className="text-[11px] text-[#242424]/50 hidden sm:inline">
+                              {j.highlights?.length || 0} Inclusions
+                            </span>
+                          </div>
                           <div className="flex items-center gap-2">
                             <button
                               onClick={() =>
@@ -2316,7 +2456,8 @@ export default function AdminPage() {
                     {(content?.services || []).map((srv: any, idx: number) => (
                       <div
                         key={srv.id || srv._id || idx}
-                        className="rounded-3xl bg-white border border-[#E9E0D2] overflow-hidden shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between"
+                        {...getDragProps("services", idx)}
+                        className={`rounded-3xl bg-white border border-[#E9E0D2] overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col justify-between ${getDragHighlightClass("services", idx)}`}
                       >
                         <div className="relative h-44 w-full bg-neutral-100 overflow-hidden">
                           <img
@@ -2342,10 +2483,8 @@ export default function AdminPage() {
                             </p>
                           </div>
 
-                          <div className="pt-3 border-t border-[#E9E0D2]/70 flex items-center justify-between">
-                            <span className="text-[11px] text-[#242424]/50 font-mono">
-                              ID: {srv.id}
-                            </span>
+                          <div className="pt-3 border-t border-[#E9E0D2]/70 flex items-center justify-between gap-2">
+                            {renderReorderControls("services", idx, content?.services?.length || 0)}
                             <div className="flex items-center gap-1.5">
                               <button
                                 onClick={() =>
@@ -2437,7 +2576,8 @@ export default function AdminPage() {
                       {(content?.stays || []).map((stay: any, idx: number) => (
                         <div
                           key={stay.id || stay._id || idx}
-                          className="rounded-3xl bg-white border border-[#E9E0D2] overflow-hidden shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between"
+                          {...getDragProps("stays", idx)}
+                          className={`rounded-3xl bg-white border border-[#E9E0D2] overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col justify-between ${getDragHighlightClass("stays", idx)}`}
                         >
                           <div className="relative h-44 w-full bg-neutral-100 overflow-hidden">
                             <img
@@ -2475,10 +2615,8 @@ export default function AdminPage() {
                               </p>
                             </div>
 
-                            <div className="pt-3 border-t border-[#E9E0D2]/70 flex items-center justify-between">
-                              <span className="text-[11px] text-[#242424]/50 font-mono">
-                                ID: {stay.id}
-                              </span>
+                            <div className="pt-3 border-t border-[#E9E0D2]/70 flex items-center justify-between gap-2">
+                              {renderReorderControls("stays", idx, content?.stays?.length || 0)}
                               <div className="flex items-center gap-1.5">
                                 <button
                                   onClick={() =>
@@ -2554,10 +2692,11 @@ export default function AdminPage() {
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {content?.reviews?.map((r: any) => (
+                    {content?.reviews?.map((r: any, idx: number) => (
                       <div
                         key={r._id || r.id}
-                        className="p-5 rounded-2xl border border-[#E9E0D2] bg-[#FFFCF5]/50 hover:bg-[#FFFCF5] hover:shadow-md transition-all flex flex-col justify-between space-y-4"
+                        {...getDragProps("reviews", idx)}
+                        className={`p-5 rounded-2xl border border-[#E9E0D2] bg-[#FFFCF5]/50 hover:bg-[#FFFCF5] hover:shadow-md transition-all flex flex-col justify-between space-y-4 ${getDragHighlightClass("reviews", idx)}`}
                       >
                         <div className="space-y-2">
                           <div className="flex items-center justify-between">
@@ -2579,7 +2718,8 @@ export default function AdminPage() {
                         </div>
 
                         <div className="pt-3 border-t border-[#E9E0D2] flex items-center justify-between gap-2 text-xs">
-                          <div className="flex items-center gap-1.5">
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            {renderReorderControls("reviews", idx, content?.reviews?.length || 0)}
                             <button
                               type="button"
                               onClick={() => handleTogglePublishStatus("review", r)}
@@ -2763,10 +2903,11 @@ export default function AdminPage() {
                     <h3 className="text-xs font-semibold uppercase tracking-wider text-[#8B5E35]">
                       Background Slides ({content?.heroSlides?.length || 0})
                     </h3>
-                    {content?.heroSlides?.map((slide: any) => (
+                    {content?.heroSlides?.map((slide: any, idx: number) => (
                       <div
                         key={slide.slideId}
-                        className="p-5 rounded-2xl border border-[#E9E0D2] bg-[#FFFCF5]/50 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
+                        {...getDragProps("heroSlides", idx)}
+                        className={`p-5 rounded-2xl border border-[#E9E0D2] bg-[#FFFCF5]/50 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 transition-all ${getDragHighlightClass("heroSlides", idx)}`}
                       >
                         <div className="space-y-1">
                           <span className="text-[10px] uppercase tracking-wider font-semibold text-[#8B5E35]">
@@ -2782,6 +2923,7 @@ export default function AdminPage() {
                         </div>
 
                         <div className="flex items-center gap-2 shrink-0">
+                          {renderReorderControls("heroSlides", idx, content?.heroSlides?.length || 0)}
                           <button
                             type="button"
                             onClick={() =>
@@ -3424,7 +3566,8 @@ export default function AdminPage() {
                     {(content?.journal || []).map((art: any, idx: number) => (
                       <div
                         key={art.id || art._id || idx}
-                        className="rounded-3xl bg-white border border-[#E9E0D2] overflow-hidden shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between"
+                        {...getDragProps("journal", idx)}
+                        className={`rounded-3xl bg-white border border-[#E9E0D2] overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col justify-between ${getDragHighlightClass("journal", idx)}`}
                       >
                         <div className="relative h-44 w-full bg-neutral-100 overflow-hidden">
                           <img
@@ -3454,7 +3597,8 @@ export default function AdminPage() {
                           </div>
 
                           <div className="pt-3 border-t border-[#E9E0D2]/70 flex items-center justify-between gap-2">
-                            <div className="flex items-center gap-2">
+                            <div className="flex items-center gap-2 flex-wrap">
+                              {renderReorderControls("journal", idx, content?.journal?.length || 0)}
                               <button
                                 type="button"
                                 onClick={() => handleTogglePublishStatus("journal", art)}
@@ -3547,7 +3691,8 @@ export default function AdminPage() {
                     {(content?.faqs || []).map((faq: any, idx: number) => (
                       <div
                         key={faq.id || faq._id || idx}
-                        className="p-5 sm:p-6 rounded-2xl border border-[#E9E0D2] bg-white hover:border-[#8B5E35]/40 transition-all shadow-sm hover:shadow-md space-y-3"
+                        {...getDragProps("faqs", idx)}
+                        className={`p-5 sm:p-6 rounded-2xl border border-[#E9E0D2] bg-white hover:border-[#8B5E35]/40 transition-all shadow-sm hover:shadow-md space-y-3 ${getDragHighlightClass("faqs", idx)}`}
                       >
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                           <div className="flex items-center gap-3">
@@ -3576,6 +3721,7 @@ export default function AdminPage() {
                           </div>
 
                           <div className="flex items-center gap-2 self-end sm:self-auto">
+                            {renderReorderControls("faqs", idx, content?.faqs?.length || 0)}
                             <button
                               onClick={() =>
                                 setEditModal({

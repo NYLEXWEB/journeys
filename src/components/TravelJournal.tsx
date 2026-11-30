@@ -20,11 +20,14 @@ export interface JournalArticle {
   category: string;
   categoryKey?: string;
   title: string;
+  subtitle?: string;
   summary: string;
   image: string;
   readTime?: string;
   date?: string;
   content?: string[];
+  fullContent?: string[];
+  takeaways?: string[];
 }
 
 export const JOURNAL_ARTICLES: JournalArticle[] = [

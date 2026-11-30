@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { motion, useScroll, useTransform, useReducedMotion } from "framer-motion";
-import { CurtainWaveEdges } from "./CurtainWaveEdges";
+import { CurtainWaveEdges, CurtainCaptionOverlay } from "./CurtainWaveEdges";
 
 interface CurtainVideoRevealProps {
   slot?: 1 | 2;
@@ -19,6 +19,9 @@ interface CurtainVideoRevealProps {
 export default function CurtainVideoReveal({
   videoSrc = "/video/video-1.mp4",
   heightClass = "h-[60vh] sm:h-[72vh] lg:h-[82vh]",
+  tag,
+  quote,
+  subQuote,
   portalZIndex = 2,
   isFullCover = false,
 }: CurtainVideoRevealProps) {
@@ -149,6 +152,12 @@ export default function CurtainVideoReveal({
         className={`relative z-[25] w-full ${heightClass} pointer-events-none select-none overflow-x-clip`}
         aria-hidden="true"
       >
+        <CurtainCaptionOverlay
+          tag={tag}
+          quote={quote}
+          subQuote={subQuote}
+          scrollYProgress={scrollYProgress}
+        />
         <CurtainWaveEdges />
       </div>
     </>

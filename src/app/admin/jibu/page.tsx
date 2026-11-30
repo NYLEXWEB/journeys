@@ -31,6 +31,8 @@ import {
   Globe,
   FileText,
   Eye,
+  EyeOff,
+  KeyRound,
   Smartphone,
   Monitor,
   Upload,
@@ -50,6 +52,7 @@ import {
 } from "lucide-react";
 import AnalyticsDashboard from "@/components/admin/AnalyticsDashboard";
 import PoliciesManager from "@/components/admin/PoliciesManager";
+import SecuritySettings from "@/components/admin/SecuritySettings";
 
 type ActiveTab =
   | "dashboard"
@@ -66,6 +69,7 @@ type ActiveTab =
   | "faq"
   | "enquiries"
   | "policies"
+  | "security"
   | "contact"
   | "footer";
 
@@ -73,6 +77,7 @@ export default function AdminPage() {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const [showLoginPassword, setShowLoginPassword] = useState(false);
   const [loginError, setLoginError] = useState("");
   const [isLoggingIn, setIsLoggingIn] = useState(false);
 
@@ -545,14 +550,22 @@ export default function AdminPage() {
               </label>
               <div className="relative">
                 <input
-                  type="password"
+                  type={showLoginPassword ? "text" : "password"}
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full px-4 py-3.5 pl-10 rounded-2xl border border-[#E9E0D2] focus:border-[#183D2B] focus:ring-1 focus:ring-[#183D2B] outline-none text-sm transition-all"
+                  className="w-full px-4 py-3.5 pl-10 pr-11 rounded-2xl border border-[#E9E0D2] focus:border-[#183D2B] focus:ring-1 focus:ring-[#183D2B] outline-none text-sm transition-all"
                 />
                 <Lock className="w-4 h-4 text-[#8B5E35] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <button
+                  type="button"
+                  onClick={() => setShowLoginPassword((prev) => !prev)}
+                  aria-label={showLoginPassword ? "Hide password" : "Show password"}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 rounded-xl text-[#242424]/55 hover:text-[#183D2B] hover:bg-[#E9E0D2]/40 transition-colors cursor-pointer"
+                >
+                  {showLoginPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
               </div>
             </div>
 
@@ -665,6 +678,7 @@ export default function AdminPage() {
                   },
                   { id: "policies", label: `Legal & Policies (${content?.policies?.length || 5})`, icon: ShieldCheck },
                 { id: "policies", label: `Legal & Policies (${content?.policies?.length || 5})`, icon: ShieldCheck },
+              { id: "security", label: "Account & Security", icon: KeyRound },
               { id: "contact", label: "Contact & Concierge", icon: Phone },
                   { id: "footer", label: "Footer & Social", icon: Share2 },
                 ].find((t) => t.id === activeTab) || { id: "dashboard", label: "Dashboard", icon: LayoutDashboard };
@@ -720,6 +734,7 @@ export default function AdminPage() {
                 },
                 { id: "policies", label: `Legal & Policies (${content?.policies?.length || 5})`, icon: ShieldCheck },
                 { id: "policies", label: `Legal & Policies (${content?.policies?.length || 5})`, icon: ShieldCheck },
+              { id: "security", label: "Account & Security", icon: KeyRound },
               { id: "contact", label: "Contact & Concierge", icon: Phone },
                 { id: "footer", label: "Footer & Social", icon: Share2 },
               ].map((tab) => {
@@ -776,6 +791,7 @@ export default function AdminPage() {
                 icon: Inbox,
               },
               { id: "policies", label: `Legal & Policies (${content?.policies?.length || 5})`, icon: ShieldCheck },
+              { id: "security", label: "Account & Security", icon: KeyRound },
               { id: "contact", label: "Contact & Concierge", icon: Phone },
               { id: "footer", label: "Footer & Social", icon: Share2 },
             ].map((tab) => {
@@ -1328,6 +1344,9 @@ export default function AdminPage() {
                   onSaved={() => fetchContent()}
                 />
               )}
+
+              {/* SECTION: ACCOUNT & SECURITY */}
+              {activeTab === "security" && <SecuritySettings />}
 
               {/* SECTION: ABOUT ATELIER & FOUNDER JIBU */}
               {activeTab === "about" && (

@@ -64,7 +64,14 @@ export default function Home() {
             </StackingSection>
 
             {/* Background Curtain Reveal 1 (z-2 below sections z-10+) */}
-            <CurtainVideoReveal slot={1} videoSrc="/video/video-1.mp4" portalZIndex={2} />
+            <CurtainVideoReveal
+              slot={1}
+              videoSrc="/video/video-1.mp4"
+              tag="Malabar to the Highlands"
+              quote="Where Every Mile Unfolds Gently"
+              subQuote="Private chauffeur-driven routes linking quiet backwaters, spice-scented hills, and living coastal heritage."
+              portalZIndex={2}
+            />
 
             {/* 2. Explore Kerala & South India (Destinations) */}
             <StackingSection zIndex={12} disableOverlap={true}>
@@ -80,6 +87,9 @@ export default function Home() {
             <CurtainImageReveal
               imageSrc="/images/generated/hero-kerala.webp"
               alt="Misty Western Ghats and Emerald Waterways of Kerala"
+              tag="Western Ghats · Kerala"
+              quote="Mornings Above the Mist Line"
+              subQuote="Unhurried hours in tea planters' bungalows, forest trails, and serene hillside sanctuaries."
               portalZIndex={2}
             />
 
@@ -99,7 +109,14 @@ export default function Home() {
             </StackingSection>
 
             {/* Background Curtain Reveal 2 */}
-            <CurtainVideoReveal slot={2} videoSrc="/video/video-4.mp4" portalZIndex={2} />
+            <CurtainVideoReveal
+              slot={2}
+              videoSrc="/video/video-4.mp4"
+              tag="Travel, Tailored Around You"
+              quote="Crafted Around Your Own Rhythm"
+              subQuote="Personalised assistance before, during, and throughout your journey across Kerala and South India."
+              portalZIndex={2}
+            />
 
             {/* 7. Guest Stories (Renders only genuine published reviews when present in CMS) */}
             <StackingSection zIndex={21} disableScale={true} disableOverlap={true}>

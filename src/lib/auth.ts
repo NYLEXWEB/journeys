@@ -2,6 +2,8 @@ import bcrypt from "bcryptjs";
 import crypto from "crypto";
 import { cookies } from "next/headers";
 import { NextRequest } from "next/server";
+import { connectDB } from "./db";
+import { AdminUserModel } from "@/models/AdminUser";
 import {
   COOKIE_NAME,
   SESSION_DURATION_SECONDS,
@@ -120,43 +122,10 @@ export function resetLoginRateLimit(ip: string): void {
   loginRateLimitMap.delete(ip);
 }
 
-/**
- * 100% Secure Admin Credentials Verification.
- * - Enforces bcrypt hashing with salt.
- * - Constant-time execution path (runs bcrypt comparison even on non-existent usernames to prevent timing attacks).
- * - Restricts input types and maximum password length (defends against bcrypt CPU exhaustion DoS).
- * - Zero hardcoded plaintext passwords.
- */
-export async function verifyAdminCredentials(username: unknown, password: unknown): Promise<boolean> {
-  // Input type validation
-  if (typeof username !== "string" || typeof password !== "string") {
-    await bcrypt.compare("dummy", TIMING_ATTACK_DUMMY_HASH);
-    return false;
-  }
-
-  const cleanUser = username.trim().toLowerCase();
-  const cleanPass = password;
-
-  // Enforce reasonable length bounds to stop denial-of-service
-  if (cleanUser.length === 0 || cleanPass.length === 0 || cleanPass.length > 128) {
-    await bcrypt.compare("dummy", TIMING_ATTACK_DUMMY_HASH);
-    return false;
-  }
-
-  const expectedUser = (process.env.ADMIN_USERNAME || "admin").trim().toLowerCase();
+async function verifyEnvPassword(cleanPass: string): Promise<boolean> {
   const expectedHash = process.env.ADMIN_PASSWORD_HASH?.trim();
   const expectedPlain = process.env.ADMIN_PASSWORD?.trim();
 
-  // Check username in constant time
-  const isUserMatch = constantTimeEqual(cleanUser, expectedUser);
-
-  // If username does not match, execute a dummy bcrypt comparison to match the time of a real check
-  if (!isUserMatch) {
-    await bcrypt.compare(cleanPass, TIMING_ATTACK_DUMMY_HASH);
-    return false;
-  }
-
-  // Username matches: now verify the password
   let cleanHash = expectedHash;
   if (cleanHash?.startsWith("\\$")) {
     cleanHash = cleanHash.replace(/\\/g, "");
@@ -171,14 +140,107 @@ export async function verifyAdminCredentials(username: unknown, password: unknow
     }
   }
 
-  // Fallback to explicit plain ADMIN_PASSWORD in environment (checked in constant time)
   if (expectedPlain) {
     return constantTimeEqual(cleanPass, expectedPlain);
   }
 
-  // No valid credentials configured or match failed
   await bcrypt.compare(cleanPass, TIMING_ATTACK_DUMMY_HASH);
   return false;
+}
+
+/**
+ * Retrieve the currently active admin username (DB override takes priority over env).
+ */
+export async function getActiveAdminUsername(): Promise<string> {
+  try {
+    const conn = await connectDB();
+    if (conn) {
+      const dbAdmin = await AdminUserModel.findOne({ key: "primary_admin" }).lean();
+      if (dbAdmin?.username) {
+        return dbAdmin.username.trim().toLowerCase();
+      }
+    }
+  } catch {
+    // Fallback to env username
+  }
+  return (process.env.ADMIN_USERNAME || "admin").trim().toLowerCase();
+}
+
+/**
+ * Verify a candidate password against the currently active admin credential (DB first, env fallback).
+ */
+export async function verifyCurrentAdminPassword(password: unknown): Promise<boolean> {
+  if (typeof password !== "string" || password.length === 0 || password.length > 128) {
+    await bcrypt.compare("dummy", TIMING_ATTACK_DUMMY_HASH);
+    return false;
+  }
+
+  try {
+    const conn = await connectDB();
+    if (conn) {
+      const dbAdmin = await AdminUserModel.findOne({ key: "primary_admin" }).lean();
+      if (dbAdmin?.passwordHash) {
+        return await bcrypt.compare(password, dbAdmin.passwordHash);
+      }
+    }
+  } catch (err) {
+    console.error("[AUTH SECURITY ERROR]: DB password check failed:", err);
+  }
+
+  return verifyEnvPassword(password);
+}
+
+/**
+ * 100% Secure Admin Credentials Verification.
+ * - Checks MongoDB AdminUserModel first (allows dynamic username/password updates), falling back to env.
+ * - Enforces bcrypt hashing with salt & constant-time comparison to defeat timing attacks.
+ */
+export async function verifyAdminCredentials(username: unknown, password: unknown): Promise<boolean> {
+  if (typeof username !== "string" || typeof password !== "string") {
+    await bcrypt.compare("dummy", TIMING_ATTACK_DUMMY_HASH);
+    return false;
+  }
+
+  const cleanUser = username.trim().toLowerCase();
+  const cleanPass = password;
+
+  if (cleanUser.length === 0 || cleanPass.length === 0 || cleanPass.length > 128) {
+    await bcrypt.compare("dummy", TIMING_ATTACK_DUMMY_HASH);
+    return false;
+  }
+
+  let expectedUser = (process.env.ADMIN_USERNAME || "admin").trim().toLowerCase();
+  let dbPasswordHash: string | null = null;
+
+  try {
+    const conn = await connectDB();
+    if (conn) {
+      const dbAdmin = await AdminUserModel.findOne({ key: "primary_admin" }).lean();
+      if (dbAdmin?.username && dbAdmin?.passwordHash) {
+        expectedUser = dbAdmin.username.trim().toLowerCase();
+        dbPasswordHash = dbAdmin.passwordHash;
+      }
+    }
+  } catch (err) {
+    console.error("[AUTH SECURITY ERROR]: DB lookup exception:", err);
+  }
+
+  const isUserMatch = constantTimeEqual(cleanUser, expectedUser);
+  if (!isUserMatch) {
+    await bcrypt.compare(cleanPass, TIMING_ATTACK_DUMMY_HASH);
+    return false;
+  }
+
+  if (dbPasswordHash) {
+    try {
+      return await bcrypt.compare(cleanPass, dbPasswordHash);
+    } catch (err) {
+      console.error("[AUTH SECURITY ERROR]: DB bcrypt compare exception:", err);
+      return false;
+    }
+  }
+
+  return verifyEnvPassword(cleanPass);
 }
 
 /**

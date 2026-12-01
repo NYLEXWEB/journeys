@@ -160,17 +160,17 @@ export default function CurtainVideoReveal({
                   playsInline
                   aria-hidden="true"
                   preload="metadata"
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-cover brightness-[1.12] contrast-[1.03] saturate-[1.05]"
                 />
               ) : (
                 <img
                   src={effectiveSrc}
                   alt={effectiveQuote || "Kerala & South India"}
-                  className="w-full h-full object-cover select-none"
+                  className="w-full h-full object-cover select-none brightness-[1.12] contrast-[1.03] saturate-[1.05]"
                 />
               )}
             </motion.div>
-            <div className="absolute inset-0 bg-gradient-to-b from-[#183D2B]/25 via-transparent to-[#183D2B]/35 pointer-events-none" />
+            <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-[#183D2B]/15 pointer-events-none" />
           </div>,
           document.body
         )

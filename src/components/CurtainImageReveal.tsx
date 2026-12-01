@@ -116,7 +116,7 @@ export default function CurtainImageReveal({
                   playsInline
                   aria-hidden="true"
                   preload="metadata"
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-cover brightness-[1.12] contrast-[1.03] saturate-[1.05]"
                 />
               ) : (
                 <Image
@@ -125,11 +125,11 @@ export default function CurtainImageReveal({
                   fill
                   sizes="100vw"
                   quality={75}
-                  className="object-cover select-none"
+                  className="object-cover select-none brightness-[1.12] contrast-[1.03] saturate-[1.05]"
                 />
               )}
             </motion.div>
-            <div className="absolute inset-0 bg-gradient-to-b from-[#183D2B]/25 via-transparent to-[#183D2B]/40 pointer-events-none" />
+            <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-[#183D2B]/15 pointer-events-none" />
           </div>,
           document.body
         )

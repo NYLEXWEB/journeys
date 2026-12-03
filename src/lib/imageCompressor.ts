@@ -3,7 +3,10 @@ export interface CompressionResult {
   originalSize: number;
   compressedSize: number;
   wasCompressed: boolean;
+  skippedSmallFile?: boolean;
 }
+
+export const COMPRESSION_THRESHOLD_BYTES = 600 * 1024; // Only compress images larger than 600 KB
 
 const SKIP_MIME_TYPES = new Set([
   "image/svg+xml",
@@ -39,8 +42,19 @@ export async function compressImageForUpload(
     };
   }
 
+  // Skip compression completely for images at or below 600 KB and upload directly
+  if (originalSize <= COMPRESSION_THRESHOLD_BYTES) {
+    return {
+      file,
+      originalSize,
+      compressedSize: originalSize,
+      wasCompressed: false,
+      skippedSmallFile: true,
+    };
+  }
+
   const maxDimension = options?.maxDimension ?? 1920;
-  const quality = options?.quality ?? 0.84;
+  const quality = options?.quality ?? 0.85;
 
   try {
     let sourceWidth = 0;

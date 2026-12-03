@@ -1,10 +1,9 @@
 "use client";
 
-import React, { useMemo } from "react";
-import { ArrowUpRight, Globe } from "lucide-react";
+import React, { useMemo, useState } from "react";
+import { ArrowUpRight, Globe, X } from "lucide-react";
 import { useWebsiteContent } from "@/hooks/useWebsiteContent";
 import { siteConfig } from "@/config/siteConfig";
-import { trackCTAClick } from "@/lib/analytics";
 import { SectionHeader, StaggerItem, InteractiveFrame } from "./motion/EditorialReveal";
 import { WhatsAppIcon } from "./WhatsAppIcon";
 import {
@@ -128,6 +127,7 @@ function extractVerifiedUrl(raw?: string): { url: string; handleFromUrl: string 
 
 export default function SocialMediaSection() {
   const content = useWebsiteContent();
+  const [expandedChannel, setExpandedChannel] = useState<SocialChannelCard | null>(null);
 
   const cards = useMemo<SocialChannelCard[]>(() => {
     const cmsLinks: Array<{
@@ -259,8 +259,8 @@ export default function SocialMediaSection() {
                     )}
                   </div>
 
-                  <div>
-                    <h3 className="font-serif text-lg text-[#183D2B] font-normal">
+                  <div className="min-w-0">
+                    <h3 className="font-serif text-lg text-[#183D2B] font-normal truncate">
                       {ch.platform}
                     </h3>
                     <p className="text-[11px] text-[#8B5E35] font-medium mt-0.5 truncate">
@@ -268,9 +268,24 @@ export default function SocialMediaSection() {
                     </p>
                   </div>
 
-                  <p className="text-xs text-[#242424]/75 font-light leading-relaxed">
-                    {ch.caption}
-                  </p>
+                  <div className="space-y-2">
+                    <p className="text-xs text-[#242424]/75 font-light leading-relaxed line-clamp-3 break-words">
+                      {ch.caption}
+                    </p>
+                    {ch.caption.length > 115 && (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          setExpandedChannel(ch);
+                        }}
+                        className="text-[10.5px] uppercase tracking-[0.14em] font-semibold text-[#8B5E35] hover:text-[#183D2B] cursor-pointer"
+                      >
+                        Read more
+                      </button>
+                    )}
+                  </div>
                 </div>
 
                 <div className="pt-3 border-t border-[#E9E0D2]/80 flex items-center justify-between text-[11px] uppercase tracking-[0.16em] font-semibold">
@@ -289,9 +304,6 @@ export default function SocialMediaSection() {
                       href={ch.verifiedUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      onClick={() =>
-                        trackCTAClick(`Social: ${ch.platform}`, ch.verifiedUrl, "SocialMediaSection")
-                      }
                       className="block h-full"
                     >
                       {cardBody}
@@ -305,6 +317,54 @@ export default function SocialMediaSection() {
           })}
         </div>
       </div>
+
+      {expandedChannel && (
+        <div
+          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => setExpandedChannel(null)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            onClick={(e) => e.stopPropagation()}
+            className="bg-[#FFFCF5] border border-[#E9E0D2] rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl"
+          >
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-white border border-[#E9E0D2] flex items-center justify-center">
+                  {renderPlatformIcon(expandedChannel.iconKey, expandedChannel.platform)}
+                </div>
+                <div>
+                  <h4 className="font-serif text-lg text-[#183D2B]">{expandedChannel.platform}</h4>
+                  <p className="text-[11px] text-[#8B5E35]">{expandedChannel.handleText}</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setExpandedChannel(null)}
+                aria-label="Close"
+                className="p-2 rounded-full hover:bg-black/5 text-[#183D2B] cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <p className="text-sm text-[#242424]/85 font-light leading-relaxed break-words">
+              {expandedChannel.caption}
+            </p>
+            {expandedChannel.verifiedUrl && (
+              <a
+                href={expandedChannel.verifiedUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#183D2B] text-white text-xs uppercase tracking-[0.16em] font-semibold"
+              >
+                <span>{expandedChannel.ctaLabel}</span>
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </a>
+            )}
+          </div>
+        </div>
+      )}
     </section>
   );
 }

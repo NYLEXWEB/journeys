@@ -15,11 +15,6 @@ import {
 import { WhatsAppIcon } from "./WhatsAppIcon";
 import { useWebsiteContent } from "@/hooks/useWebsiteContent";
 import { buildWhatsAppUrl, resolveContactInfo } from "@/lib/businessConfig";
-import {
-  trackEnquirySubmitted,
-  trackWhatsAppClick,
-  trackPhoneCallClick,
-} from "@/lib/analytics";
 import { SectionHeader, TextReveal } from "./motion/EditorialReveal";
 
 export default function ContactUs() {
@@ -83,10 +78,6 @@ export default function ContactUs() {
 
       if (res.ok && data.success) {
         setIsSubmitted(true);
-        trackEnquirySubmitted({
-          fullName: formData.fullName,
-          travelDates: formData.travelDates,
-        });
       } else {
         setErrorMessage(
           data.error || "Unable to send your request right now. You may also message Jibu on WhatsApp."
@@ -227,7 +218,6 @@ export default function ContactUs() {
                 <Phone className="w-4 h-4 text-[#8B5E35] shrink-0" />
                 <a
                   href={`tel:${contact.phoneNumber.replace(/[^0-9+]/g, "")}`}
-                  onClick={() => trackPhoneCallClick(contact.phoneNumber, "homepage_contact_section")}
                   className="hover:text-[#183D2B] font-medium transition-colors"
                 >
                   {contact.displayPhone || contact.phoneNumber}
@@ -255,7 +245,6 @@ export default function ContactUs() {
                   href={whatsAppHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  onClick={() => trackWhatsAppClick("homepage_contact_section", contact.whatsappPrefill)}
                   className="editorial-link text-xs uppercase tracking-[0.18em] font-medium text-[#183D2B] hover:text-[#8B5E35] transition-colors pb-0.5"
                 >
                   <WhatsAppIcon className="w-4 h-4 fill-current text-[#25D366]" />

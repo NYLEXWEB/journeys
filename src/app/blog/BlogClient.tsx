@@ -5,7 +5,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { BookOpen, Clock, Search, ArrowLeft, ArrowUpRight } from "lucide-react";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
-import { trackWhatsAppClick } from "@/lib/analytics";
 import { useWebsiteContent } from "@/hooks/useWebsiteContent";
 import { JOURNAL_ARTICLES, isVideoJournalMedia } from "@/components/TravelJournal";
 import {
@@ -190,30 +189,30 @@ export default function BlogClient() {
                       />
                     )}
                     <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-                    <span className="absolute top-4 left-4 px-3 py-1 rounded-full bg-[#FFFCF5]/95 text-[#183D2B] text-[10px] uppercase font-bold tracking-wider">
+                    <span className="absolute top-4 left-4 px-3 py-1 rounded-full bg-[#FFFCF5]/95 text-[#183D2B] text-[10px] uppercase font-bold tracking-wider max-w-[72%] truncate">
                       {art.category}
                     </span>
-                    <span className="absolute bottom-3 left-4 right-4 text-white text-xs font-serif italic">
+                    <span className="absolute bottom-3 left-4 right-4 text-white text-xs font-serif italic truncate">
                       Dispatch {String(idx + 1).padStart(2, "0")}
                     </span>
                   </Link>
 
-                  <div className="p-6 space-y-3">
-                    <div className="flex items-center justify-between text-[11px] text-[#242424]/60">
-                      <span className="flex items-center gap-1 text-[#8B5E35] font-semibold">
+                  <div className="p-6 space-y-3 min-w-0">
+                    <div className="flex items-center justify-between text-[11px] text-[#242424]/60 gap-2">
+                      <span className="flex items-center gap-1 text-[#8B5E35] font-semibold shrink-0">
                         <Clock className="w-3.5 h-3.5" />
                         {art.readTime}
                       </span>
-                      <span>{art.date}</span>
+                      <span className="truncate">{art.date}</span>
                     </div>
 
                     <Link href={`/blog/${art.id}`}>
-                      <h3 className="text-xl font-serif text-[#183D2B] leading-snug group-hover:text-[#8B5E35] transition-colors">
+                      <h3 className="text-xl font-serif text-[#183D2B] leading-snug line-clamp-2 break-words group-hover:text-[#8B5E35] transition-colors">
                         {art.title}
                       </h3>
                     </Link>
 
-                    <p className="text-xs text-[#242424]/75 font-light leading-relaxed line-clamp-3">
+                    <p className="text-xs text-[#242424]/75 font-light leading-relaxed line-clamp-3 break-words">
                       {art.summary}
                     </p>
                   </div>
@@ -232,7 +231,6 @@ export default function BlogClient() {
                     href={whatsAppHref}
                     target="_blank"
                     rel="noopener noreferrer"
-                    onClick={() => trackWhatsAppClick("blog_card", art.title)}
                     className="p-2 rounded-full bg-[#25D366]/10 text-[#25D366] hover:bg-[#25D366] hover:text-white transition-colors"
                     title="Ask Jibu about this guide"
                   >

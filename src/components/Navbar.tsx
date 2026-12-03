@@ -142,6 +142,7 @@ export const SITE_STRUCTURE: NavItem[] = [
       { name: "Our Founding Story", href: "/about#story" },
       { name: "Our Travel Philosophy", href: "/about#philosophy" },
       { name: "Why Travel With Us", href: "/about#why-us" },
+      { name: "Guest Reviews & Stories", href: "/reviews" },
       { name: "Read Our Story →", href: "/about" },
     ],
     items: [
@@ -149,6 +150,7 @@ export const SITE_STRUCTURE: NavItem[] = [
       { name: "Our Story", href: "/about#story" },
       { name: "Our Travel Philosophy", href: "/about#philosophy" },
       { name: "Why Travel With Us", href: "/about#why-us" },
+      { name: "Guest Reviews & Google", href: "/reviews" },
       { name: "How We Plan Your Journey", href: "/plan-your-journey" },
     ],
   },

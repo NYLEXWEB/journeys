@@ -298,7 +298,7 @@ export default function Hero() {
                   initial={shouldReduceMotion ? false : { y: "75%", skewY: 2 }}
                   animate={{ y: "0%", skewY: 0 }}
                   transition={{ duration: 0.85, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
-                  className="block origin-bottom-left"
+                  className="block origin-bottom-left line-clamp-2 break-words"
                 >
                   {content?.about?.heroTitleLead || "Kerala & South India,"}
                 </motion.span>
@@ -308,7 +308,7 @@ export default function Hero() {
                   initial={shouldReduceMotion ? false : { y: "75%", skewY: 2 }}
                   animate={{ y: "0%", skewY: 0 }}
                   transition={{ duration: 0.92, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}
-                  className="block italic font-normal text-[#E9E0D2] origin-bottom-left"
+                  className="block italic font-normal text-[#E9E0D2] origin-bottom-left line-clamp-2 break-words"
                 >
                   {content?.about?.heroTitleAccent || "thoughtfully planned around you."}
                 </motion.span>
@@ -320,7 +320,7 @@ export default function Hero() {
               initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.72, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
-              className="text-sm sm:text-base md:text-lg text-white/95 font-light leading-relaxed max-w-2xl drop-shadow-[0_2px_12px_rgba(0,0,0,0.75)]"
+              className="text-sm sm:text-base md:text-lg text-white/95 font-light leading-relaxed max-w-2xl line-clamp-3 break-words drop-shadow-[0_2px_12px_rgba(0,0,0,0.75)]"
             >
               {content?.about?.heroDescription ||
                 "Private, personalised journeys. Handpicked stays. Authentic local experiences. Personally curated by Jibu Thomas."}

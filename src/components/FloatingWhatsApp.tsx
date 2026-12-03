@@ -7,7 +7,6 @@ import { ArrowUpRight } from "lucide-react";
 import { WhatsAppIcon } from "./WhatsAppIcon";
 import { useWebsiteContent } from "@/hooks/useWebsiteContent";
 import { resolveContactInfo, buildWhatsAppUrl } from "@/lib/businessConfig";
-import { trackWhatsAppClick } from "@/lib/analytics";
 
 export default function FloatingWhatsApp() {
   const pathname = usePathname();
@@ -117,7 +116,6 @@ export default function FloatingWhatsApp() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Chat with Jibu Thomas on WhatsApp"
-              onClick={() => trackWhatsAppClick("Floating Bottom Right Dock")}
               whileHover={{ scale: 1.05, y: -2 }}
               whileTap={{ scale: 0.95 }}
               transition={{ type: "spring", stiffness: 400, damping: 22 }}

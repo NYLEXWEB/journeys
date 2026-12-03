@@ -117,12 +117,12 @@ export function CurtainCaptionOverlay({
 
         {/* Eyebrow Tag */}
         {tag && (
-          <div className="inline-flex items-center justify-center gap-2.5 shrink-0">
+          <div className="inline-flex items-center justify-center gap-2.5 shrink-0 max-w-full">
             <span
               aria-hidden="true"
               className="md:hidden h-[1px] w-5 bg-gradient-to-r from-transparent to-[#E9E0D2]/75"
             />
-            <span className="text-[10px] sm:text-[11px] font-sans uppercase tracking-[0.22em] lg:tracking-[0.25em] text-[#E9E0D2] font-medium whitespace-nowrap drop-shadow-[0_2px_10px_rgba(0,0,0,0.75)]">
+            <span className="text-[10px] sm:text-[11px] font-sans uppercase tracking-[0.22em] lg:tracking-[0.25em] text-[#E9E0D2] font-medium truncate max-w-[260px] sm:max-w-[320px] drop-shadow-[0_2px_10px_rgba(0,0,0,0.75)]">
               {tag}
             </span>
             <span
@@ -141,9 +141,9 @@ export function CurtainCaptionOverlay({
           </div>
         )}
 
-        {/* Main Editorial Heading aligned on the same single line on md+ and balanced cleanly on mobile */}
+        {/* Main Editorial Heading aligned on the same single line on md+ and safely bounded on all screens */}
         {quote && (
-          <h3 className="font-serif text-[1.55rem] min-[400px]:text-[1.8rem] sm:text-[2.05rem] md:text-[1.7rem] lg:text-[2.2rem] xl:text-[2.55rem] font-light text-[#FFFCF5] leading-[1.12] tracking-[-0.015em] text-balance md:text-nowrap md:whitespace-nowrap drop-shadow-[0_4px_22px_rgba(0,0,0,0.7)]">
+          <h3 className="font-serif text-[1.45rem] min-[400px]:text-[1.7rem] sm:text-[2rem] md:text-[1.65rem] lg:text-[2.1rem] xl:text-[2.45rem] font-light text-[#FFFCF5] leading-[1.14] tracking-[-0.015em] text-balance max-w-full md:max-w-[min(62vw,42ch)] line-clamp-2 md:line-clamp-1 break-words drop-shadow-[0_4px_22px_rgba(0,0,0,0.7)]">
             {renderStyledHeading(quote)}
           </h3>
         )}

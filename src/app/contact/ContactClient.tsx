@@ -20,11 +20,6 @@ import {
   AlertCircle,
   Check,
 } from "lucide-react";
-import {
-  trackEnquirySubmitted,
-  trackWhatsAppClick,
-  trackPhoneCallClick,
-} from "@/lib/analytics";
 
 const REGION_OPTIONS = [
   "Kerala (Highlights & Classics)",
@@ -267,11 +262,6 @@ export default function ContactClient() {
 
       if (res.ok && data.success) {
         setIsSubmitted(true);
-        trackEnquirySubmitted({
-          fullName: formData.fullName,
-          travelDates: formData.travelMonth,
-          guestsCount: guestsSummary,
-        });
         if (typeof window !== "undefined") {
           window.scrollTo({ top: 140, behavior: "smooth" });
         }
@@ -897,7 +887,6 @@ export default function ContactClient() {
                     <Phone className="w-4 h-4 text-[#8B5E35] shrink-0" />
                     <a
                       href={`tel:${contact.phoneNumber.replace(/[^0-9+]/g, "")}`}
-                      onClick={() => trackPhoneCallClick(contact.phoneNumber, "planner_sidebar")}
                       className="hover:text-[#183D2B] font-medium"
                     >
                       {contact.displayPhone || contact.phoneNumber}
@@ -926,7 +915,6 @@ export default function ContactClient() {
                     href={whatsAppHref}
                     target="_blank"
                     rel="noopener noreferrer"
-                    onClick={() => trackWhatsAppClick("planner_sidebar", "Plan Your Journey")}
                     className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full border border-[#183D2B]/25 hover:bg-[#183D2B] hover:text-white text-[#183D2B] text-xs uppercase tracking-widest font-semibold transition-colors"
                   >
                     <WhatsAppIcon className="w-4 h-4 fill-[#25D366]" />

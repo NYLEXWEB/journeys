@@ -214,11 +214,11 @@ function MobileDeckCard({
         />
 
         {/* Top Badge Row */}
-        <div className="absolute top-4 inset-x-4 z-20 flex items-center justify-between">
-          <span className="px-2.5 py-1 bg-[#183D2B]/85 backdrop-blur-md border border-[#E9E0D2]/30 text-[10px] font-mono tracking-[0.2em] text-[#E9E0D2]">
+        <div className="absolute top-4 inset-x-4 z-20 flex items-center justify-between gap-2">
+          <span className="px-2.5 py-1 bg-[#183D2B]/85 backdrop-blur-md border border-[#E9E0D2]/30 text-[10px] font-mono tracking-[0.2em] text-[#E9E0D2] shrink-0">
             {String(index + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}
           </span>
-          <span className="px-2.5 py-1 bg-black/45 backdrop-blur-md text-[10px] uppercase tracking-[0.16em] text-white/90">
+          <span className="px-2.5 py-1 bg-black/45 backdrop-blur-md text-[10px] uppercase tracking-[0.16em] text-white/90 truncate max-w-[58%]">
             {journey.duration}
           </span>
         </div>
@@ -227,12 +227,12 @@ function MobileDeckCard({
         <div className="absolute inset-x-0 bottom-0 h-[3px] bg-[#C49A58] z-20" />
 
         {/* Card Content */}
-        <div className="absolute inset-x-0 bottom-0 z-20 p-5 flex flex-col justify-end space-y-2">
-          <p className="text-[10px] font-sans text-[#E9E0D2]/90 tracking-[0.16em] uppercase font-medium line-clamp-1">
+        <div className="absolute inset-x-0 bottom-0 z-20 p-5 flex flex-col justify-end space-y-2 min-w-0">
+          <p className="text-[10px] font-sans text-[#E9E0D2]/90 tracking-[0.16em] uppercase font-medium line-clamp-1 break-words">
             {journey.route}
           </p>
 
-          <h3 className="text-2xl font-serif text-white font-normal leading-snug">
+          <h3 className="text-2xl font-serif text-white font-normal leading-snug line-clamp-2 break-words">
             {journey.title}
           </h3>
 
@@ -482,12 +482,12 @@ export default function TravelWithJibu() {
                     {/* Bottom bronze hairline sweep on hover */}
                     <div className="absolute inset-x-0 bottom-0 h-[3px] bg-[#E9E0D2] scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] z-20" />
 
-                    <div className="absolute inset-x-0 bottom-0 z-10 p-5 flex flex-col justify-end space-y-1.5">
-                      <p className="text-[10px] font-sans text-[#E9E0D2]/90 tracking-[0.16em] uppercase font-medium line-clamp-1">
+                    <div className="absolute inset-x-0 bottom-0 z-10 p-5 flex flex-col justify-end space-y-1.5 min-w-0">
+                      <p className="text-[10px] font-sans text-[#E9E0D2]/90 tracking-[0.16em] uppercase font-medium line-clamp-1 break-words">
                         {j.duration} &middot; {j.route}
                       </p>
 
-                      <h3 className="text-xl sm:text-[22px] font-serif text-white font-normal leading-snug group-hover:text-[#E9E0D2] transition-colors">
+                      <h3 className="text-xl sm:text-[22px] font-serif text-white font-normal leading-snug line-clamp-2 break-words group-hover:text-[#E9E0D2] transition-colors">
                         {j.title}
                       </h3>
 

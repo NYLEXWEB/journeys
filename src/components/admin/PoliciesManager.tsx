@@ -76,13 +76,13 @@ export default function PoliciesManager({ initialPolicies, onSaved }: PoliciesMa
       });
       const data = await res.json();
       if (!res.ok) {
-        setSaveMessage({ type: "error", text: data.error || "Failed to save policy." });
+        setSaveMessage({ type: "error", text: data.error || "Could not save right now. Please try again." });
       } else {
-        setSaveMessage({ type: "success", text: `${currentPolicy.label} saved to MongoDB & published live.` });
+        setSaveMessage({ type: "success", text: `${currentPolicy.label} saved and updated on your website.` });
         onSaved?.();
       }
     } catch {
-      setSaveMessage({ type: "error", text: "Network error while saving policy." });
+      setSaveMessage({ type: "error", text: "Connection issue while saving. Please check your internet and try again." });
     } finally {
       setIsSaving(false);
     }
@@ -97,22 +97,22 @@ export default function PoliciesManager({ initialPolicies, onSaved }: PoliciesMa
             <span>Legal &amp; Policy Pages</span>
           </h2>
           <p className="text-xs text-[#242424]/70 font-light mt-0.5">
-            Edit Privacy Policy, Terms &amp; Conditions, Booking Policy, Cancellation &amp; Refund, and Cookie Policy directly.
+            Edit your Privacy Policy, Terms, Booking Rules, Refund Rules, and Cookie Notice here.
           </p>
         </div>
 
         <Link
           href={currentPolicy.href}
           target="_blank"
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-[#183D2B]/25 text-xs font-semibold text-[#183D2B] hover:bg-[#183D2B]/5 transition-colors self-start sm:self-auto"
+          className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full border border-[#183D2B]/25 text-xs font-semibold text-[#183D2B] hover:bg-[#183D2B]/5 transition-colors w-full sm:w-auto"
         >
-          <span>View Live Page</span>
+          <span>View Page on Website</span>
           <ArrowUpRight className="w-3.5 h-3.5" />
         </Link>
       </div>
 
       {/* Policy Tabs */}
-      <div className="flex flex-wrap gap-2">
+      <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 sm:flex-wrap">
         {policies.map((p) => {
           const isSelected = p.id === currentPolicy.id;
           return (
@@ -123,7 +123,7 @@ export default function PoliciesManager({ initialPolicies, onSaved }: PoliciesMa
                 setSelectedId(p.id);
                 setSaveMessage(null);
               }}
-              className={`px-4 py-2 rounded-full text-xs font-semibold transition-all cursor-pointer border ${
+              className={`px-4 py-2 rounded-full text-xs font-semibold transition-all cursor-pointer border whitespace-nowrap shrink-0 ${
                 isSelected
                   ? "bg-[#183D2B] text-[#FFFCF5] border-[#183D2B] shadow-sm"
                   : "bg-[#FFFCF5] text-[#183D2B]/80 border-[#E9E0D2] hover:border-[#8B5E35]"
@@ -149,10 +149,10 @@ export default function PoliciesManager({ initialPolicies, onSaved }: PoliciesMa
       )}
 
       <form onSubmit={handleSave} className="space-y-6">
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 p-5 rounded-2xl bg-[#FFFCF5]/60 border border-[#E9E0D2]">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 p-4 sm:p-5 rounded-2xl bg-[#FFFCF5]/60 border border-[#E9E0D2]">
           <div>
             <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#183D2B] mb-1">
-              Eyebrow
+              Small Top Label
             </label>
             <input
               type="text"
@@ -163,7 +163,7 @@ export default function PoliciesManager({ initialPolicies, onSaved }: PoliciesMa
           </div>
           <div>
             <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#183D2B] mb-1">
-              Heading Lead
+              Page Title
             </label>
             <input
               type="text"
@@ -174,7 +174,7 @@ export default function PoliciesManager({ initialPolicies, onSaved }: PoliciesMa
           </div>
           <div>
             <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#183D2B] mb-1">
-              Heading Accent (Gold)
+              Highlighted Word (Gold)
             </label>
             <input
               type="text"
@@ -185,7 +185,7 @@ export default function PoliciesManager({ initialPolicies, onSaved }: PoliciesMa
           </div>
           <div className="sm:col-span-3">
             <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#183D2B] mb-1">
-              Summary Subtitle
+              Short Summary
             </label>
             <textarea
               rows={2}
@@ -196,13 +196,13 @@ export default function PoliciesManager({ initialPolicies, onSaved }: PoliciesMa
           </div>
           <div className="sm:col-span-3">
             <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#183D2B] mb-1">
-              Draft / Legal Status Notice (Clear to hide banner)
+              Draft / Approval Notice (Clear this box when ready)
             </label>
             <input
               type="text"
               value={currentPolicy.draftNotice || ""}
               onChange={(e) => updateCurrentPolicy({ draftNotice: e.target.value })}
-              placeholder="Leave blank once approved by client"
+              placeholder="Leave blank once approved"
               className="w-full px-3.5 py-2.5 rounded-xl border border-[#E9E0D2] text-xs bg-white focus:border-[#183D2B] outline-none"
             />
           </div>

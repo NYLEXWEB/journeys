@@ -87,6 +87,7 @@ export function invalidateContentCache() {
     revalidatePath("/blog");
     revalidatePath("/blog/[id]", "page");
     revalidatePath("/about");
+    revalidatePath("/reviews");
     revalidatePath("/privacy-policy");
     revalidatePath("/terms-and-conditions");
     revalidatePath("/booking-policy");

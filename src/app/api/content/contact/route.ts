@@ -44,6 +44,8 @@ export async function PUT(req: NextRequest) {
       conciergeTitle,
       conciergeSubtitle,
       conciergeNote,
+      googleBusinessProfileUrl,
+      tripAdvisorUrl,
     } = body;
 
     let contact = await ContactInfoModel.findOne();
@@ -63,6 +65,8 @@ export async function PUT(req: NextRequest) {
     if (conciergeTitle !== undefined && conciergeTitle !== null) contact.conciergeTitle = safeTrim(conciergeTitle);
     if (conciergeSubtitle !== undefined && conciergeSubtitle !== null) contact.conciergeSubtitle = safeTrim(conciergeSubtitle);
     if (conciergeNote !== undefined && conciergeNote !== null) contact.conciergeNote = safeTrim(conciergeNote);
+    if (googleBusinessProfileUrl !== undefined && googleBusinessProfileUrl !== null) contact.googleBusinessProfileUrl = safeTrim(googleBusinessProfileUrl);
+    if (tripAdvisorUrl !== undefined && tripAdvisorUrl !== null) contact.tripAdvisorUrl = safeTrim(tripAdvisorUrl);
 
     await contact.save();
 

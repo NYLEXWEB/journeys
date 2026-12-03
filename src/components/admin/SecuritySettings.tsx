@@ -82,11 +82,11 @@ export default function SecuritySettings() {
       });
       const data = await res.json();
       if (!res.ok) {
-        setStatus({ type: "error", text: data.error || "Unable to update credentials." });
+        setStatus({ type: "error", text: data.error || "Could not update your login details. Please try again." });
       } else {
         setStatus({
           type: "success",
-          text: data.message || "Admin credentials updated securely.",
+          text: data.message || "Your login username and password have been updated.",
         });
         setCurrentPassword("");
         setNewPassword("");
@@ -96,7 +96,7 @@ export default function SecuritySettings() {
         }
       }
     } catch {
-      setStatus({ type: "error", text: "Network error while updating credentials." });
+      setStatus({ type: "error", text: "Connection issue while saving. Please check your internet and try again." });
     } finally {
       setIsSaving(false);
     }
@@ -108,16 +108,16 @@ export default function SecuritySettings() {
         <div>
           <h2 className="text-xl sm:text-2xl font-serif font-bold text-[#183D2B] flex items-center gap-2">
             <KeyRound className="w-5 h-5 text-[#8B5E35]" />
-            <span>Account &amp; Security</span>
+            <span>Login &amp; Security</span>
           </h2>
           <p className="text-xs text-[#242424]/70 font-light mt-0.5">
-            Update your admin login username and password. Requires current password verification.
+            Change your admin username and password anytime. Enter your current password to confirm.
           </p>
         </div>
 
         <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#183D2B]/10 text-[#183D2B] text-[11px] font-semibold self-start sm:self-auto">
           <ShieldCheck className="w-3.5 h-3.5 text-[#8B5E35]" />
-          <span>Bcrypt 12-Round Protected</span>
+          <span>Protected Account</span>
         </span>
       </div>
 
@@ -265,10 +265,10 @@ export default function SecuritySettings() {
           <button
             type="submit"
             disabled={isSaving || passwordsMismatch}
-            className="inline-flex items-center gap-2 px-7 py-3 rounded-full bg-[#183D2B] hover:bg-[#8B5E35] disabled:opacity-55 text-[#FFFCF5] text-xs uppercase tracking-widest font-semibold transition-colors cursor-pointer"
+            className="inline-flex items-center justify-center gap-2 px-7 py-3 rounded-full bg-[#183D2B] hover:bg-[#8B5E35] disabled:opacity-55 text-[#FFFCF5] text-xs uppercase tracking-widest font-semibold transition-colors cursor-pointer w-full sm:w-auto"
           >
             <Save className="w-4 h-4" />
-            <span>{isSaving ? "Updating..." : "Save Credentials"}</span>
+            <span>{isSaving ? "Saving..." : "Save Login Details"}</span>
           </button>
         </div>
       </form>

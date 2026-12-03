@@ -3,7 +3,6 @@ import { Inter, Plus_Jakarta_Sans, Newsreader } from "next/font/google";
 import "./globals.css";
 import { getPublicWebsiteContent } from "@/lib/contentService";
 import { WebsiteContentProvider } from "@/hooks/useWebsiteContent";
-import AnalyticsTracker from "@/components/AnalyticsTracker";
 import AssetPreloader from "@/components/AssetPreloader";
 import NavigationProgressBar from "@/components/NavigationProgressBar";
 import { SITE_URL, BUSINESS_INFO } from "@/lib/seo";
@@ -218,7 +217,6 @@ export default async function RootLayout({
         className="min-h-screen bg-[#FFFCF5] text-[#242424] font-sans font-light selection:bg-[#183D2B] selection:text-[#FFFCF5] tracking-[-0.015em]"
       >
         <NavigationProgressBar />
-        <AnalyticsTracker />
         <WebsiteContentProvider initialContent={initialContent}>
           <AssetPreloader />
           {children}

@@ -12,7 +12,6 @@ import {
   Sparkles,
 } from "lucide-react";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
-import { trackCTAClick, trackWhatsAppClick } from "@/lib/analytics";
 import { useWebsiteContent } from "@/hooks/useWebsiteContent";
 import { EXPERIENCES_DATA, type ExperienceFilterCategory } from "@/data/experiences";
 import {
@@ -216,7 +215,7 @@ export default function ExperiencesClient() {
                     )}
                   </div>
 
-                  <p className="text-sm sm:text-base text-[#242424]/85 font-light leading-relaxed">
+                  <p className="text-sm sm:text-base text-[#242424]/85 font-light leading-relaxed line-clamp-5 break-words">
                     {exp.description}
                   </p>
 
@@ -225,13 +224,22 @@ export default function ExperiencesClient() {
                       What to Expect:
                     </h3>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                      {(exp.highlights || []).map((hl: any, hIdx: number) => (
-                        <div key={hIdx} className="flex items-start gap-2 text-xs text-[#242424]/80">
+                      {(exp.highlights || []).slice(0, 6).map((hl: any, hIdx: number) => (
+                        <div key={hIdx} className="flex items-start gap-2 text-xs text-[#242424]/80 break-words min-w-0">
                           <CheckCircle2 className="w-4 h-4 text-[#8B5E35] shrink-0 mt-0.5" />
                           <span>{hl}</span>
                         </div>
                       ))}
                     </div>
+                    {(exp.highlights?.length || 0) > 6 && (
+                      <Link
+                        href={`/experiences/${exp.id}`}
+                        className="inline-flex items-center gap-1 text-[11px] uppercase tracking-wider font-semibold text-[#8B5E35] hover:text-[#183D2B] transition-colors"
+                      >
+                        <span>+{exp.highlights.length - 6} more highlights in full details</span>
+                        <ArrowUpRight className="w-3.5 h-3.5" />
+                      </Link>
+                    )}
                   </div>
 
                   {(exp.insiderTip || exp.seasonality || exp.bookingNotes || exp.suitability) && (
@@ -275,13 +283,6 @@ export default function ExperiencesClient() {
 
                     <Link
                       href={`/plan-your-journey?experience=${encodeURIComponent(exp.title)}`}
-                      onClick={() =>
-                        trackCTAClick(
-                          "Include in My Journey",
-                          `/plan-your-journey?experience=${exp.title}`,
-                          "experiences_page"
-                        )
-                      }
                       className="inline-flex items-center gap-2 px-5 py-3.5 rounded-full border border-[#183D2B]/30 hover:bg-[#183D2B] hover:text-white text-[#183D2B] text-xs uppercase tracking-widest font-semibold transition-colors"
                     >
                       <span>Include in Journey</span>
@@ -291,7 +292,6 @@ export default function ExperiencesClient() {
                       href={cardWhatsApp}
                       target="_blank"
                       rel="noopener noreferrer"
-                      onClick={() => trackWhatsAppClick("experiences_page_card", exp.title)}
                       className="inline-flex items-center gap-2 px-4 py-3 text-xs uppercase tracking-wider font-semibold text-[#183D2B] hover:text-[#8B5E35] transition-colors"
                     >
                       <WhatsAppIcon className="w-4 h-4 fill-[#25D366]" />

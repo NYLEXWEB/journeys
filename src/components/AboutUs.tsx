@@ -253,10 +253,10 @@ export default function AboutUs() {
                     {about.storyBadge || "Our Story"}
                   </span>
                 </div>
-                <h3 className="text-2xl sm:text-4xl lg:text-[2.65rem] font-serif text-[#183D2B] font-normal leading-[1.18]">
+                <h3 className="text-2xl sm:text-4xl lg:text-[2.65rem] font-serif text-[#183D2B] font-normal leading-[1.18] line-clamp-3 break-words">
                   {about.storyTitle || "Thoughtful journeys away from rushed tour circuits."}
                 </h3>
-                <p className="text-base sm:text-[17px] lg:text-lg text-[#242424]/80 font-light leading-relaxed max-w-2xl">
+                <p className="text-base sm:text-[17px] lg:text-lg text-[#242424]/80 font-light leading-relaxed max-w-2xl line-clamp-5 break-words">
                   {about.storyDescription ||
                     "Travel should be designed around the traveller, not the other way around. As an owner-led boutique travel company based in Calicut (Kozhikode), Journeys by Jibu Thomas specialises in personalised, private, chauffeur-driven journeys across Kerala and South India—shaped around your pace, comfort level, stays across budgets, and genuine local encounters."}
                 </p>
@@ -365,12 +365,12 @@ export default function AboutUs() {
                     Meet Jibu Thomas
                   </span>
                 </div>
-                <h3 className="text-2xl sm:text-4xl lg:text-[2.65rem] font-serif text-[#183D2B] font-normal leading-[1.18]">
+                <h3 className="text-2xl sm:text-4xl lg:text-[2.65rem] font-serif text-[#183D2B] font-normal leading-[1.18] line-clamp-3 break-words">
                   {about.jibuTitle && !/two decades/i.test(about.jibuTitle)
                     ? about.jibuTitle
                     : "Personal oversight from first conversation to departure."}
                 </h3>
-                <p className="text-base sm:text-[17px] lg:text-lg text-[#242424]/80 font-light leading-relaxed max-w-2xl">
+                <p className="text-base sm:text-[17px] lg:text-lg text-[#242424]/80 font-light leading-relaxed max-w-2xl line-clamp-5 break-words">
                   {about.jibuDescription && !/24\/7|two decades|inspects every/i.test(about.jibuDescription)
                     ? about.jibuDescription
                     : "Jibu personally listens to your interests, pace, comfort requirements, and preferred budget before curating a tailored route with an experienced private chauffeur—backed by personalised assistance before, during, and throughout your journey, with dedicated on-trip support."}

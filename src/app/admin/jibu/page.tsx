@@ -1,10 +1,11 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { siteConfig } from "@/config/siteConfig";
 import { MediaUploaderWithPreview } from "@/components/admin/MediaUploaderWithPreview";
+import { GoogleOfficialIcon } from "@/components/GoogleOfficialIcon";
 import {
   Lock,
   User,
@@ -27,16 +28,11 @@ import {
   Inbox,
   MessageSquare,
   RefreshCw,
-  TrendingUp,
   BookOpen,
-  Globe,
   FileText,
   Eye,
   EyeOff,
   KeyRound,
-  Smartphone,
-  Monitor,
-  Upload,
   UserCheck,
   Bed,
   Sparkles,
@@ -44,25 +40,22 @@ import {
   Heart,
   HelpCircle,
   LayoutDashboard,
-  Menu,
   ChevronDown,
   Video,
   Film,
-  CheckCircle2,
   ArrowUpRight,
   GripVertical,
   ArrowUp,
   ArrowDown,
   Loader2,
+  Search,
 } from "lucide-react";
-import AnalyticsDashboard from "@/components/admin/AnalyticsDashboard";
 import StorageMonitor from "@/components/admin/StorageMonitor";
 import PoliciesManager from "@/components/admin/PoliciesManager";
 import SecuritySettings from "@/components/admin/SecuritySettings";
 
 type ActiveTab =
   | "dashboard"
-  | "analytics"
   | "hero"
   | "about"
   | "destinations"
@@ -79,6 +72,52 @@ type ActiveTab =
   | "contact"
   | "footer";
 
+const DIRTY_SECTION_NAMES: Record<string, string> = {
+  "hero-copy": "Home Banner Text",
+  about: "About & Media",
+  contact: "Contact Info",
+  footer: "Footer & Links",
+};
+
+const MODAL_SECTION_LABELS: Record<string, string> = {
+  destination: "Destination",
+  experience: "Experience",
+  journey: "Signature Journey",
+  service: "Travel Style / Service",
+  stay: "Handpicked Stay",
+  review: "Guest Review",
+  hero: "Home Banner Slide",
+  journal: "Travel Story",
+  about: "About Section",
+  faq: "Question (FAQ)",
+  social: "Social Channel Card",
+};
+
+function FieldLimitMeta({
+  value,
+  max,
+  hint,
+}: {
+  value?: string | null;
+  max: number;
+  hint?: string;
+}) {
+  const len = typeof value === "string" ? value.length : 0;
+  const nearLimit = len >= Math.floor(max * 0.85);
+  return (
+    <div className="mt-1 flex items-center justify-between gap-2 text-[10.5px]">
+      <span className="text-[#242424]/55 font-light truncate">{hint || ""}</span>
+      <span
+        className={`tabular-nums shrink-0 font-medium ${
+          nearLimit ? "text-amber-700" : "text-[#8B5E35]/80"
+        }`}
+      >
+        {len} / {max} letters
+      </span>
+    </div>
+  );
+}
+
 export default function AdminPage() {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
   const [username, setUsername] = useState("");
@@ -89,6 +128,9 @@ export default function AdminPage() {
 
   const [activeTab, setActiveTab] = useState<ActiveTab>("dashboard");
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
+  const [listSearch, setListSearch] = useState("");
+  const [googleProfileInput, setGoogleProfileInput] = useState("");
+  const [tripAdvisorInput, setTripAdvisorInput] = useState("");
   const [content, setContent] = useState<any>(null);
   const [isLoadingContent, setIsLoadingContent] = useState(false);
   const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
@@ -108,7 +150,17 @@ export default function AdminPage() {
 
   // Notification Toast & Save Loading states
   const [toast, setToast] = useState<{ type: "success" | "error"; message: string } | null>(null);
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [savingAction, setSavingAction] = useState<string | null>(null);
+
+  const selectTab = (tab: ActiveTab) => {
+    setActiveTab(tab);
+    setListSearch("");
+    setIsMobileNavOpen(false);
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  };
 
   // Default social cards template (used when CMS has not saved custom social cards yet)
   const DEFAULT_SOCIAL_CARDS = [
@@ -228,8 +280,11 @@ export default function AdminPage() {
   } | null>(null);
 
   const showToast = (message: string, type: "success" | "error" = "success") => {
+    if (toastTimerRef.current) {
+      clearTimeout(toastTimerRef.current);
+    }
     setToast({ message, type });
-    setTimeout(() => setToast(null), 4000);
+    toastTimerRef.current = setTimeout(() => setToast(null), 4200);
   };
 
   const handleUploadImageFile = async (
@@ -306,8 +361,10 @@ export default function AdminPage() {
         setCurtainImage(data.about.curtainImage);
         setCurtain2Mode(isVid(data.about.curtainImage) ? "video" : "image");
       }
+      setGoogleProfileInput(data?.contactInfo?.googleBusinessProfileUrl || siteConfig.reviewProfiles.googleBusinessProfileUrl || "");
+      setTripAdvisorInput(data?.contactInfo?.tripAdvisorUrl || siteConfig.reviewProfiles.tripAdvisorUrl || "");
     } catch {
-      showToast("Failed to load website content from database.", "error");
+      showToast("Could not load website details right now. Please try again.", "error");
     } finally {
       setIsLoadingContent(false);
     }
@@ -322,10 +379,10 @@ export default function AdminPage() {
         const data = await res.json();
         setEnquiries(data.enquiries || []);
       } else {
-        showToast("Failed to fetch customer enquiries.", "error");
+        showToast("Could not load guest enquiries.", "error");
       }
     } catch {
-      showToast("Network error while fetching enquiries.", "error");
+      showToast("Connection issue while loading enquiries. Please try again.", "error");
     } finally {
       setIsLoadingEnquiries(false);
     }
@@ -347,31 +404,31 @@ export default function AdminPage() {
         body: JSON.stringify({ status: newStatus }),
       });
       if (res.ok) {
-        showToast(`Enquiry marked as ${newStatus}`);
+        showToast(`Enquiry updated to ${newStatus}.`);
         loadEnquiries(enquiryStatusFilter);
       } else {
-        showToast("Failed to update enquiry status", "error");
+        showToast("Could not update enquiry status.", "error");
       }
     } catch {
-      showToast("Network error updating enquiry", "error");
+      showToast("Connection issue while updating enquiry.", "error");
     }
   };
 
   // Delete Enquiry
   const handleDeleteEnquiry = async (id: string) => {
-    if (!confirm("Are you sure you want to permanently delete this customer enquiry?")) return;
+    if (!confirm("Remove this guest enquiry permanently?")) return;
     try {
       const res = await fetch(`/api/enquiries/${id}`, {
         method: "DELETE",
       });
       if (res.ok) {
-        showToast("Enquiry deleted successfully");
+        showToast("Enquiry removed.");
         loadEnquiries(enquiryStatusFilter);
       } else {
-        showToast("Failed to delete enquiry", "error");
+        showToast("Could not remove enquiry.", "error");
       }
     } catch {
-      showToast("Network error deleting enquiry", "error");
+      showToast("Connection issue while removing enquiry.", "error");
     }
   };
 
@@ -391,15 +448,15 @@ export default function AdminPage() {
       const data = await res.json();
 
       if (!res.ok) {
-        setLoginError(data.error || "Login failed. Check your credentials.");
+        setLoginError(data.error || "Incorrect username or password.");
         return;
       }
 
       setIsAuthenticated(true);
-      showToast("Welcome back, Administrator.");
+      showToast("Welcome back, Jibu.");
       loadContent();
     } catch {
-      setLoginError("Network connection error. Please try again.");
+      setLoginError("Could not connect right now. Please check your internet and try again.");
     } finally {
       setIsLoggingIn(false);
     }
@@ -411,7 +468,7 @@ export default function AdminPage() {
       await fetch("/api/auth/logout", { method: "POST" });
       setIsAuthenticated(false);
       setContent(null);
-      showToast("Logged out successfully.");
+      showToast("Signed out safely.");
     } catch {
       setIsAuthenticated(false);
     }
@@ -524,15 +581,16 @@ export default function AdminPage() {
       const result = await res.json();
 
       if (!res.ok) {
-        showToast(result.error || "Save failed. Please check input values.", "error");
+        showToast(result.error || "Could not save right now. Please check your entries.", "error");
         return;
       }
 
-      showToast(`${section.charAt(0).toUpperCase() + section.slice(1)} saved successfully!`);
+      const prettyName = MODAL_SECTION_LABELS[section] || "Item";
+      showToast(`${prettyName} saved and updated on your website!`);
       setEditModal(null);
       loadContent();
     } catch {
-      showToast("Network error while saving data.", "error");
+      showToast("Connection issue while saving. Please check your internet.", "error");
     } finally {
       setSavingAction(null);
     }
@@ -558,13 +616,13 @@ export default function AdminPage() {
         body: JSON.stringify({ ...item, status: nextStatus }),
       });
       if (!res.ok) {
-        showToast("Failed to update status.", "error");
+        showToast("Could not update visibility.", "error");
         return;
       }
-      showToast(nextStatus === "published" ? "Published to live site." : "Moved to Draft (hidden from public).");
+      showToast(nextStatus === "published" ? "Now visible on your website!" : "Hidden as a draft.");
       loadContent();
     } catch {
-      showToast("Network error updating status.", "error");
+      showToast("Connection issue while updating visibility.", "error");
     }
   };
 
@@ -606,13 +664,13 @@ export default function AdminPage() {
       });
       if (!res.ok) {
         setContent((prev: any) => ({ ...prev, [section]: previousList }));
-        showToast("Failed to save new order.", "error");
+        showToast("Could not save the new order.", "error");
         return;
       }
-      showToast("Display order updated!");
+      showToast("Display order saved!");
     } catch {
       setContent((prev: any) => ({ ...prev, [section]: previousList }));
-      showToast("Network error updating order.", "error");
+      showToast("Connection issue while updating order.", "error");
     } finally {
       setIsReordering(false);
     }
@@ -700,13 +758,13 @@ export default function AdminPage() {
         }),
       });
       if (!res.ok) {
-        showToast("Failed to update social cards.", "error");
+        showToast("Could not update social cards.", "error");
         return;
       }
       showToast(successMsg);
       loadContent();
     } catch {
-      showToast("Network error updating social cards.", "error");
+      showToast("Connection issue while updating social cards.", "error");
     } finally {
       setSavingAction(null);
     }
@@ -743,15 +801,15 @@ export default function AdminPage() {
       const data = await res.json();
 
       if (!res.ok) {
-        showToast(data.error || "Failed to delete item.", "error");
+        showToast(data.error || "Could not remove this item.", "error");
         return;
       }
 
-      showToast("Item deleted successfully.");
+      showToast("Removed from your website.");
       setDeleteModal(null);
       loadContent();
     } catch {
-      showToast("Network error while deleting item.", "error");
+      showToast("Connection issue while removing item.", "error");
     } finally {
       setSavingAction(null);
     }
@@ -768,15 +826,15 @@ export default function AdminPage() {
       });
 
       if (!res.ok) {
-        showToast("Failed to save contact information.", "error");
+        showToast("Could not save contact details.", "error");
         return;
       }
 
       markFormSaved("contact");
-      showToast("Contact details updated successfully!");
+      showToast("Contact details saved!");
       loadContent();
     } catch {
-      showToast("Network error while saving contact.", "error");
+      showToast("Connection issue while saving contact details.", "error");
     } finally {
       setSavingAction(null);
     }
@@ -793,15 +851,15 @@ export default function AdminPage() {
       });
 
       if (!res.ok) {
-        showToast("Failed to save footer information.", "error");
+        showToast("Could not save footer details.", "error");
         return;
       }
 
       markFormSaved("footer");
-      showToast("Footer details updated successfully!");
+      showToast("Footer details saved!");
       loadContent();
     } catch {
-      showToast("Network error while saving footer.", "error");
+      showToast("Connection issue while saving footer details.", "error");
     } finally {
       setSavingAction(null);
     }
@@ -824,7 +882,7 @@ export default function AdminPage() {
       <div className="min-h-screen bg-[#FFFCF5] flex items-center justify-center p-6 text-[#183D2B]">
         <div className="flex flex-col items-center gap-3">
           <div className="w-8 h-8 rounded-full border-2 border-[#183D2B] border-t-transparent animate-spin" />
-          <span className="text-xs uppercase tracking-widest font-semibold">Loading Journeys Atelier...</span>
+          <span className="text-xs uppercase tracking-widest font-semibold">Opening Website Manager...</span>
         </div>
       </div>
     );
@@ -833,9 +891,9 @@ export default function AdminPage() {
   // 2. Unauthenticated: Professional Minimal Admin Login
   if (!isAuthenticated) {
     return (
-      <div className="min-h-screen bg-[#FFFCF5] flex flex-col justify-between p-6 sm:p-10 font-sans text-[#242424]">
+      <div className="min-h-screen bg-[#FFFCF5] flex flex-col justify-between p-5 sm:p-10 font-sans text-[#242424]">
         {/* Top Header */}
-        <div className="flex items-center justify-between max-w-5xl mx-auto w-full">
+        <div className="flex items-center justify-between max-w-5xl mx-auto w-full gap-3">
           <div className="relative h-9 w-36">
             <Image
               src="/images/logo.webp"
@@ -855,17 +913,17 @@ export default function AdminPage() {
         </div>
 
         {/* Login Box */}
-        <div className="max-w-md w-full mx-auto my-12 bg-white rounded-3xl border border-[#E9E0D2] shadow-[0_20px_50px_rgba(24,61,43,0.06)] p-8 sm:p-10">
-          <div className="space-y-2 mb-8 text-center sm:text-left">
+        <div className="max-w-md w-full mx-auto my-8 sm:my-12 bg-white rounded-3xl border border-[#E9E0D2] shadow-[0_20px_50px_rgba(24,61,43,0.06)] p-6 sm:p-10">
+          <div className="space-y-2 mb-7 text-center sm:text-left">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#183D2B]/5 text-[#183D2B] text-[11px] uppercase tracking-wider font-semibold">
               <Lock className="w-3 h-3" />
-              <span>Admin Access &bull; Atelier Jibu</span>
+              <span>Admin Access &bull; Jibu Thomas</span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-serif font-bold text-[#183D2B]">
-              Sign in to Dashboard
+              Sign in to Website Manager
             </h1>
             <p className="text-xs text-[#242424]/70 font-light leading-relaxed">
-              Manage live website content, destinations, experiences, and traveler reviews.
+              Update photos, destinations, handpicked stays, stories, guest reviews, and traveller enquiries.
             </p>
           </div>
 
@@ -930,7 +988,7 @@ export default function AdminPage() {
                   <span>Verifying...</span>
                 </>
               ) : (
-                <span>Sign in to Dashboard</span>
+                <span>Sign In</span>
               )}
             </button>
           </form>
@@ -938,37 +996,157 @@ export default function AdminPage() {
 
         {/* Footer info */}
         <div className="text-center text-[11px] text-[#242424]/50 font-light">
-          &copy; 2026 Journeys by Jibu Thomas &bull; Boutique Destination Management System
+          &copy; 2026 Journeys by Jibu Thomas &bull; Website Content Manager
         </div>
       </div>
     );
   }
 
-  // 3. Authenticated: Professional Clean Admin Hub
+  const newEnquiriesCount = enquiries.filter((e) => e.status === "new").length;
+  const reviewList = Array.isArray(content?.reviews) ? content.reviews : [];
+  const calculatedAvgRating =
+    reviewList.length > 0
+      ? (
+          reviewList.reduce((acc: number, r: any) => acc + (Number(r.rating) || 5), 0) /
+          reviewList.length
+        ).toFixed(1)
+      : null;
+
+  const navItems: {
+    id: ActiveTab;
+    label: string;
+    shortLabel: string;
+    icon: any;
+    badge?: string;
+  }[] = [
+    { id: "dashboard", label: "Home Overview", shortLabel: "Overview", icon: LayoutDashboard },
+    {
+      id: "enquiries",
+      label: "Guest Enquiries",
+      shortLabel: "Enquiries",
+      icon: Inbox,
+      badge: newEnquiriesCount > 0 ? `${newEnquiriesCount} New` : String(enquiries.length),
+    },
+    {
+      id: "destinations",
+      label: "Destinations",
+      shortLabel: "Places",
+      icon: MapPin,
+      badge: String(content?.destinations?.length || 0),
+    },
+    {
+      id: "experiences",
+      label: "Experiences",
+      shortLabel: "Experiences",
+      icon: Waves,
+      badge: String(content?.experiences?.length || 0),
+    },
+    {
+      id: "journeys",
+      label: "Signature Journeys",
+      shortLabel: "Journeys",
+      icon: Compass,
+      badge: String(content?.journeys?.length || 0),
+    },
+    {
+      id: "stays",
+      label: "Handpicked Stays",
+      shortLabel: "Stays",
+      icon: Bed,
+      badge: String(content?.stays?.length || 0),
+    },
+    {
+      id: "reviews",
+      label: "Google Reviews",
+      shortLabel: "Reviews",
+      icon: Star,
+      badge: String(reviewList.length),
+    },
+    {
+      id: "journal",
+      label: "Travel Stories",
+      shortLabel: "Stories",
+      icon: BookOpen,
+      badge: String(content?.journal?.length || 0),
+    },
+    {
+      id: "services",
+      label: "Ways to Travel",
+      shortLabel: "Services",
+      icon: Compass,
+      badge: String(content?.services?.length || 0),
+    },
+    { id: "hero", label: "Home Banner", shortLabel: "Banner", icon: LayoutTemplate },
+    { id: "about", label: "About & Photos", shortLabel: "About", icon: UserCheck },
+    {
+      id: "faq",
+      label: "Questions (FAQ)",
+      shortLabel: "FAQ",
+      icon: HelpCircle,
+      badge: String(content?.faqs?.length || 0),
+    },
+    { id: "policies", label: "Legal & Policies", shortLabel: "Policies", icon: ShieldCheck },
+    { id: "contact", label: "Contact Info", shortLabel: "Contact", icon: Phone },
+    { id: "footer", label: "Footer & Social", shortLabel: "Social", icon: Share2 },
+    { id: "security", label: "Login & Security", shortLabel: "Security", icon: KeyRound },
+  ];
+
+  const activeNav = navItems.find((t) => t.id === activeTab) || navItems[0];
+  const ActiveNavIcon = activeNav.icon;
+  const mobileQuickTabs: ActiveTab[] = [
+    "dashboard",
+    "enquiries",
+    "stays",
+    "reviews",
+    "destinations",
+    "journal",
+  ];
+
+  // 3. Authenticated: Clean, Mobile-First Website Manager
   return (
-    <div className="min-h-screen bg-[#FFFCF5] font-sans text-[#242424] flex flex-col">
-      {/* Toast Notification */}
+    <div className="min-h-screen bg-[#FFFCF5] font-sans text-[#242424] flex flex-col overflow-x-clip">
+      {/* Top Safe Toast Notification (Works reliably across mobile & above modals) */}
       {toast && (
         <div
-          className={`fixed bottom-6 right-6 z-50 px-5 py-3 rounded-2xl shadow-2xl text-xs font-semibold tracking-wide flex items-center gap-2.5 transition-all transform animate-in fade-in slide-in-from-bottom-3 duration-300 ${
-            toast.type === "success"
-              ? "bg-[#183D2B] text-white border border-[#8B5E35]"
-              : "bg-red-700 text-white"
-          }`}
+          role="status"
+          aria-live="polite"
+          className="fixed top-16 sm:top-5 inset-x-3 sm:inset-x-auto sm:right-6 sm:w-full sm:max-w-sm z-[100] pointer-events-none flex justify-center sm:justify-end"
         >
-          {toast.type === "success" ? <Check className="w-4 h-4 text-[#E9E0D2]" /> : <AlertCircle className="w-4 h-4" />}
-          <span>{toast.message}</span>
+          <div
+            className={`pointer-events-auto w-full p-3.5 sm:p-4 rounded-2xl shadow-2xl text-xs font-medium flex items-start justify-between gap-3 border animate-in fade-in slide-in-from-top-3 duration-200 ${
+              toast.type === "success"
+                ? "bg-[#183D2B] text-white border-[#C49A58]/60"
+                : "bg-red-700 text-white border-red-900"
+            }`}
+          >
+            <div className="flex items-start gap-2.5 min-w-0">
+              {toast.type === "success" ? (
+                <Check className="w-4 h-4 text-[#E9E0D2] shrink-0 mt-0.5" />
+              ) : (
+                <AlertCircle className="w-4 h-4 text-white shrink-0 mt-0.5" />
+              )}
+              <span className="leading-relaxed break-words">{toast.message}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setToast(null)}
+              aria-label="Dismiss notification"
+              className="p-1 rounded-lg hover:bg-white/15 text-white/80 hover:text-white shrink-0 cursor-pointer"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
         </div>
       )}
 
       {/* Top Navbar */}
-      <header className="sticky top-0 z-30 bg-[#FFFCF5]/95 backdrop-blur-xl border-b border-[#E9E0D2] px-6 sm:px-10 py-3.5 flex items-center justify-between">
-        <div className="flex items-center gap-4">
-          <Link href="/admin/jibu" className="flex items-center gap-2">
-            <div className="relative h-8 w-32">
+      <header className="sticky top-0 z-30 bg-[#FFFCF5]/95 backdrop-blur-xl border-b border-[#E9E0D2] px-3.5 sm:px-8 py-3 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-3 min-w-0">
+          <Link href="/admin/jibu" className="flex items-center gap-2 shrink-0">
+            <div className="relative h-7 sm:h-8 w-28 sm:w-32">
               <Image
                 src="/images/logo.webp"
-                alt="Journeys"
+                alt="Journeys by Jibu Thomas"
                 fill
                 priority
                 className="object-contain object-left"
@@ -977,143 +1155,138 @@ export default function AdminPage() {
           </Link>
           <span className="hidden sm:inline-block h-4 w-px bg-[#E9E0D2]" />
           <span className="hidden sm:inline-block text-[11px] uppercase tracking-widest font-semibold text-[#8B5E35]">
-          Admin Panel
+            Website Manager
           </span>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 shrink-0">
           <Link
             href="/"
             target="_blank"
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-[#E9E0D2] bg-white hover:bg-[#183D2B] text-[#183D2B] hover:text-white text-xs font-medium transition-all shadow-sm"
+            className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-full border border-[#E9E0D2] bg-white hover:bg-[#183D2B] text-[#183D2B] hover:text-white text-xs font-medium transition-all shadow-sm"
           >
-            <span>Live Site</span>
+            <span>View Site</span>
             <ExternalLink className="w-3.5 h-3.5" />
           </Link>
 
           <button
+            type="button"
             onClick={handleLogout}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-red-50 hover:bg-red-600 text-red-700 hover:text-white text-xs font-medium transition-all"
+            className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-full bg-red-50 hover:bg-red-600 text-red-700 hover:text-white text-xs font-medium transition-all cursor-pointer"
           >
             <LogOut className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Logout</span>
+            <span className="hidden sm:inline">Sign Out</span>
           </button>
         </div>
       </header>
 
       {/* Main Layout */}
-      <div className="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-8 py-8 flex flex-col md:flex-row gap-8 items-start">
-        {/* MOBILE SECTION SELECTOR (Visible on < md) */}
-        <div className="md:hidden w-full bg-white rounded-2xl border border-[#E9E0D2] p-3 shadow-sm">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              {(() => {
-                const current = [
-                  { id: "dashboard", label: "Operations Dashboard", icon: LayoutDashboard },
-                  { id: "analytics", label: "Live Analytics & Visitors", icon: TrendingUp },
-                  { id: "hero", label: "Hero Slideshow", icon: LayoutTemplate },
-                  { id: "about", label: "About Atelier & Media", icon: UserCheck },
-                  { id: "destinations", label: `Destinations (${content?.destinations?.length || 16})`, icon: MapPin },
-                  { id: "experiences", label: `Experiences (${content?.experiences?.length || 8})`, icon: Waves },
-                  { id: "journeys", label: `Signature Journeys (${content?.journeys?.length || 5})`, icon: Compass },
-                  { id: "services", label: `Ways to Travel (${content?.services?.length || 5})`, icon: Compass },
-                  { id: "stays", label: `Handpicked Stays (${content?.stays?.length || 0})`, icon: Bed },
-                  { id: "journal", label: `Blog & Journal (${content?.journal?.length || 2})`, icon: BookOpen },
-                  { id: "reviews", label: `Google Reviews (${content?.reviews?.length || 6})`, icon: Star },
-                  { id: "faq", label: `FAQs (${content?.faqs?.length || 5})`, icon: HelpCircle },
-                  {
-                    id: "enquiries",
-                    label: `Guest Enquiries (${enquiries.filter((e) => e.status === "new").length > 0 ? `${enquiries.filter((e) => e.status === "new").length} New` : enquiries.length})`,
-                    icon: Inbox,
-                  },
-                  { id: "policies", label: `Legal & Policies (${content?.policies?.length || 5})`, icon: ShieldCheck },
-                { id: "policies", label: `Legal & Policies (${content?.policies?.length || 5})`, icon: ShieldCheck },
-              { id: "security", label: "Account & Security", icon: KeyRound },
-              { id: "contact", label: "Contact & Concierge", icon: Phone },
-                  { id: "footer", label: "Footer & Social", icon: Share2 },
-                ].find((t) => t.id === activeTab) || { id: "dashboard", label: "Dashboard", icon: LayoutDashboard };
-                const Icon = current.icon;
-                return (
-                  <>
-                    <div className="w-8 h-8 rounded-xl bg-[#183D2B] text-white flex items-center justify-center">
-                      <Icon className="w-4 h-4 text-[#E9E0D2]" />
-                    </div>
-                    <div>
-                      <span className="text-[10px] uppercase tracking-wider text-[#8B5E35] font-semibold block">
-                        Active Section
-                      </span>
-                      <span className="text-xs font-bold text-[#183D2B]">
-                        {current.label}
-                      </span>
-                    </div>
-                  </>
-                );
-              })()}
+      <div className="flex-1 max-w-[1600px] w-full mx-auto px-2.5 sm:px-6 lg:px-8 py-4 sm:py-8 flex flex-col md:flex-row gap-4 sm:gap-7 items-start">
+        {/* MOBILE FAST SECTION BAR + 2-COLUMN MENU (Visible on < md) */}
+        <div className="md:hidden w-full space-y-2.5">
+          <div className="bg-white rounded-2xl border border-[#E9E0D2] p-3 shadow-sm">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-9 h-9 rounded-xl bg-[#183D2B] text-white flex items-center justify-center shrink-0">
+                  <ActiveNavIcon className="w-4 h-4 text-[#E9E0D2]" />
+                </div>
+                <div className="min-w-0">
+                  <span className="text-[10px] uppercase tracking-wider text-[#8B5E35] font-semibold block">
+                    Current Section
+                  </span>
+                  <span className="text-xs font-bold text-[#183D2B] truncate block">
+                    {activeNav.label}
+                    {activeNav.badge ? ` (${activeNav.badge})` : ""}
+                  </span>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setIsMobileNavOpen((prev) => !prev)}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#E9E0D2] bg-[#FFFCF5] text-xs font-semibold text-[#183D2B] hover:bg-[#183D2B]/5 transition-colors cursor-pointer shrink-0"
+              >
+                <span>All Sections</span>
+                <ChevronDown
+                  className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                    isMobileNavOpen ? "rotate-180" : ""
+                  }`}
+                />
+              </button>
             </div>
 
-            <button
-              type="button"
-              onClick={() => setIsMobileNavOpen(!isMobileNavOpen)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#E9E0D2] bg-[#FFFCF5] text-xs font-semibold text-[#183D2B] hover:bg-[#183D2B]/5 transition-colors cursor-pointer"
-            >
-              <span>Sections</span>
-              <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${isMobileNavOpen ? "rotate-180" : ""}`} />
-            </button>
-          </div>
-
-          {/* Mobile Dropdown Drawer */}
-          {isMobileNavOpen && (
-            <div className="mt-3 pt-3 border-t border-[#E9E0D2] grid grid-cols-1 gap-1 animate-in fade-in slide-in-from-top-2 duration-200">
-              {[
-                { id: "dashboard", label: "Operations Dashboard", icon: LayoutDashboard },
-                { id: "analytics", label: "Live Analytics & Visitors", icon: TrendingUp },
-                { id: "hero", label: "Hero Slideshow", icon: LayoutTemplate },
-                { id: "about", label: "About Atelier & Media", icon: UserCheck },
-                { id: "destinations", label: `Destinations (${content?.destinations?.length || 16})`, icon: MapPin },
-                { id: "experiences", label: `Experiences (${content?.experiences?.length || 8})`, icon: Waves },
-                { id: "journeys", label: `Signature Journeys (${content?.journeys?.length || 5})`, icon: Compass },
-                { id: "services", label: `Ways to Travel (${content?.services?.length || 5})`, icon: Compass },
-                { id: "stays", label: `Handpicked Stays (${content?.stays?.length || 0})`, icon: Bed },
-                { id: "journal", label: `Blog & Journal (${content?.journal?.length || 2})`, icon: BookOpen },
-                { id: "reviews", label: `Google Reviews (${content?.reviews?.length || 6})`, icon: Star },
-                { id: "faq", label: `FAQs (${content?.faqs?.length || 5})`, icon: HelpCircle },
-                {
-                  id: "enquiries",
-                  label: `Guest Enquiries (${enquiries.filter((e) => e.status === "new").length > 0 ? `${enquiries.filter((e) => e.status === "new").length} New` : enquiries.length})`,
-                  icon: Inbox,
-                },
-                { id: "policies", label: `Legal & Policies (${content?.policies?.length || 5})`, icon: ShieldCheck },
-                { id: "policies", label: `Legal & Policies (${content?.policies?.length || 5})`, icon: ShieldCheck },
-              { id: "security", label: "Account & Security", icon: KeyRound },
-              { id: "contact", label: "Contact & Concierge", icon: Phone },
-                { id: "footer", label: "Footer & Social", icon: Share2 },
-              ].map((tab) => {
-                const Icon = tab.icon;
-                const isActive = activeTab === tab.id;
+            {/* 1-Tap Quick-Switch Pills on Mobile */}
+            <div className="mt-2.5 pt-2.5 border-t border-[#E9E0D2]/70 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+              {mobileQuickTabs.map((tId) => {
+                const item = navItems.find((n) => n.id === tId);
+                if (!item) return null;
+                const Icon = item.icon;
+                const isActive = activeTab === item.id;
                 return (
                   <button
-                    key={tab.id}
+                    key={item.id}
                     type="button"
-                    onClick={() => {
-                      setActiveTab(tab.id as ActiveTab);
-                      setIsMobileNavOpen(false);
-                    }}
-                    className={`flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all text-left ${
+                    onClick={() => selectTab(item.id)}
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-semibold whitespace-nowrap shrink-0 cursor-pointer border transition-colors ${
                       isActive
-                        ? "bg-[#183D2B] text-white shadow-sm"
-                        : "text-[#242424]/80 hover:bg-[#183D2B]/5 hover:text-[#183D2B]"
+                        ? "bg-[#183D2B] text-white border-[#183D2B]"
+                        : "bg-[#FFFCF5] text-[#183D2B] border-[#E9E0D2]"
                     }`}
                   >
-                    <div className="flex items-center gap-2.5">
-                      <Icon className={`w-4 h-4 ${isActive ? "text-[#E9E0D2]" : "text-[#8B5E35]"}`} />
-                      <span>{tab.label}</span>
-                    </div>
-                    {isActive && <Check className="w-3.5 h-3.5 text-[#E9E0D2]" />}
+                    <Icon className="w-3.5 h-3.5" />
+                    <span>{item.shortLabel}</span>
+                    {item.id === "enquiries" && newEnquiriesCount > 0 && (
+                      <span className="px-1.5 py-0.2 rounded-full bg-amber-400 text-[#183D2B] text-[9.5px] font-bold">
+                        {newEnquiriesCount}
+                      </span>
+                    )}
                   </button>
                 );
               })}
             </div>
-          )}
+
+            {/* Organized 2-Column Mobile Section Grid Drawer */}
+            {isMobileNavOpen && (
+              <div className="mt-3 pt-3 border-t border-[#E9E0D2] grid grid-cols-2 gap-2 animate-in fade-in slide-in-from-top-2 duration-200">
+                {navItems.map((tab) => {
+                  const Icon = tab.icon;
+                  const isActive = activeTab === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => selectTab(tab.id)}
+                      className={`flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-xs font-semibold transition-all text-left cursor-pointer border ${
+                        isActive
+                          ? "bg-[#183D2B] text-white border-[#183D2B] shadow-sm"
+                          : "bg-[#FFFCF5]/60 text-[#242424]/85 border-[#E9E0D2]/80 hover:border-[#183D2B]"
+                      }`}
+                    >
+                      <div className="flex items-center gap-2 min-w-0">
+                        <Icon
+                          className={`w-4 h-4 shrink-0 ${
+                            isActive ? "text-[#E9E0D2]" : "text-[#8B5E35]"
+                          }`}
+                        />
+                        <span className="truncate">{tab.shortLabel}</span>
+                      </div>
+                      {tab.badge && (
+                        <span
+                          className={`text-[10px] px-1.5 py-0.5 rounded-full shrink-0 ${
+                            isActive
+                              ? "bg-white/20 text-white"
+                              : "bg-[#E9E0D2]/70 text-[#183D2B]"
+                          }`}
+                        >
+                          {tab.badge}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
         </div>
 
         {/* DESKTOP SIDEBAR (Visible on md+) */}
@@ -1122,43 +1295,33 @@ export default function AdminPage() {
             Website Sections
           </span>
           <nav className="flex flex-col space-y-1">
-            {[
-              { id: "dashboard", label: "Operations Dashboard", icon: LayoutDashboard },
-              { id: "analytics", label: "Live Analytics & Visitors", icon: TrendingUp },
-              { id: "hero", label: "Hero Slideshow", icon: LayoutTemplate },
-              { id: "about", label: "About Atelier & Media", icon: UserCheck },
-              { id: "destinations", label: `Destinations (${content?.destinations?.length || 16})`, icon: MapPin },
-              { id: "experiences", label: `Experiences (${content?.experiences?.length || 8})`, icon: Waves },
-              { id: "journeys", label: `Signature Journeys (${content?.journeys?.length || 5})`, icon: Compass },
-              { id: "services", label: `Ways to Travel (${content?.services?.length || 5})`, icon: Compass },
-              { id: "stays", label: `Handpicked Stays (${content?.stays?.length || 0})`, icon: Bed },
-              { id: "journal", label: `Blog & Journal (${content?.journal?.length || 2})`, icon: BookOpen },
-              { id: "reviews", label: `Google Reviews (${content?.reviews?.length || 6})`, icon: Star },
-              { id: "faq", label: `FAQs (${content?.faqs?.length || 5})`, icon: HelpCircle },
-              {
-                id: "enquiries",
-                label: `Guest Enquiries (${enquiries.filter((e) => e.status === "new").length > 0 ? `${enquiries.filter((e) => e.status === "new").length} New` : enquiries.length})`,
-                icon: Inbox,
-              },
-              { id: "policies", label: `Legal & Policies (${content?.policies?.length || 5})`, icon: ShieldCheck },
-              { id: "security", label: "Account & Security", icon: KeyRound },
-              { id: "contact", label: "Contact & Concierge", icon: Phone },
-              { id: "footer", label: "Footer & Social", icon: Share2 },
-            ].map((tab) => {
+            {navItems.map((tab) => {
               const Icon = tab.icon;
               const isActive = activeTab === tab.id;
               return (
                 <button
                   key={tab.id}
-                  onClick={() => setActiveTab(tab.id as ActiveTab)}
-                  className={`flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl text-xs font-semibold tracking-wide transition-all cursor-pointer w-full text-left ${
+                  type="button"
+                  onClick={() => selectTab(tab.id)}
+                  className={`flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl text-xs font-semibold tracking-wide transition-all cursor-pointer w-full text-left ${
                     isActive
                       ? "bg-[#183D2B] text-white shadow-md"
                       : "text-[#242424]/80 hover:bg-[#183D2B]/5 hover:text-[#183D2B] bg-transparent"
                   }`}
                 >
-                  <Icon className={`w-4 h-4 ${isActive ? "text-[#E9E0D2]" : "text-[#8B5E35]"}`} />
-                  <span className="truncate">{tab.label}</span>
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <Icon className={`w-4 h-4 shrink-0 ${isActive ? "text-[#E9E0D2]" : "text-[#8B5E35]"}`} />
+                    <span className="truncate">{tab.label}</span>
+                  </div>
+                  {tab.badge && (
+                    <span
+                      className={`text-[10px] px-2 py-0.5 rounded-full shrink-0 ${
+                        isActive ? "bg-white/20 text-white" : "bg-[#F5EFE4] text-[#8B5E35]"
+                      }`}
+                    >
+                      {tab.badge}
+                    </span>
+                  )}
                 </button>
               );
             })}
@@ -1167,7 +1330,7 @@ export default function AdminPage() {
 
         {/* Content Area */}
         <main
-          className="flex-1 w-full bg-white rounded-3xl border border-[#E9E0D2] p-6 sm:p-8 shadow-sm min-h-[600px]"
+          className="flex-1 w-full min-w-0 bg-white rounded-2xl sm:rounded-3xl border border-[#E9E0D2] p-4 sm:p-6 lg:p-8 shadow-sm min-h-[540px]"
           onInputCapture={(e) => {
             const form = (e.target as HTMLElement)?.closest("form[data-dirty-track]");
             const key = form?.getAttribute("data-dirty-track");
@@ -1180,303 +1343,287 @@ export default function AdminPage() {
           }}
         >
           {hasUnsavedChanges && (
-            <div className="mb-6 px-4 py-3 rounded-2xl bg-amber-50 border border-amber-300 text-amber-900 flex flex-wrap items-center justify-between gap-3 text-xs">
-              <div className="flex items-center gap-2 font-medium">
+            <div className="mb-5 px-4 py-3 rounded-2xl bg-amber-50 border border-amber-300 text-amber-900 flex flex-wrap items-center justify-between gap-3 text-xs">
+              <div className="flex items-center gap-2 font-medium min-w-0">
                 <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
-                <span>
-                  You have unsaved changes ({Object.keys(dirtyForms).join(", ")}). Please click{" "}
-                  <strong>Save</strong> to publish your updates.
+                <span className="break-words">
+                  You have unsaved edits in{" "}
+                  <strong>
+                    {Object.keys(dirtyForms)
+                      .map((k) => DIRTY_SECTION_NAMES[k] || k)
+                      .join(", ")}
+                  </strong>
+                  . Remember to tap <strong>Save</strong> before leaving.
                 </span>
               </div>
               <button
                 type="button"
                 onClick={() => setDirtyForms({})}
-                className="text-[11px] font-semibold text-amber-800 hover:underline cursor-pointer"
+                className="text-[11px] font-semibold text-amber-800 hover:underline cursor-pointer shrink-0"
               >
-                Dismiss
+                Hide Notice
               </button>
             </div>
           )}
           {isLoadingContent ? (
             <div className="py-24 flex flex-col items-center justify-center gap-3 text-[#183D2B]">
               <div className="w-7 h-7 rounded-full border-2 border-[#183D2B] border-t-transparent animate-spin" />
-              <span className="text-xs uppercase tracking-widest font-semibold">Synchronizing with MongoDB...</span>
+              <span className="text-xs uppercase tracking-widest font-semibold">
+                Loading your website details...
+              </span>
             </div>
           ) : (
             <>
-              {/* SECTION: OPERATIONS DASHBOARD (CENTRAL SINGLE-WINDOW HUB) */}
+              {/* SECTION: HOME OVERVIEW */}
               {activeTab === "dashboard" && (
-                <div className="space-y-8">
+                <div className="space-y-6 sm:space-y-8">
                   {/* Dashboard Header */}
-                  <div className="pb-6 border-b border-[#E9E0D2] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                  <div className="pb-5 border-b border-[#E9E0D2] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                     <div>
                       <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#183D2B]/5 text-[#183D2B] text-[11px] uppercase tracking-wider font-semibold mb-2">
                         <LayoutDashboard className="w-3 h-3 text-[#8B5E35]" />
-                        <span>Central Operations Hub</span>
+                        <span>Website Overview</span>
                       </div>
                       <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[#183D2B]">
-                         Overview &amp; Control
+                        Manage Your Website
                       </h2>
                       <p className="text-xs text-[#242424]/70 font-light mt-1 max-w-2xl">
-                        Manage all website content, media assets, visitor inquiries, and bespoke itineraries from this unified operations hub.
+                        Quickly update photos, places, stays, guest reviews, and reply to new trip requests.
                       </p>
                     </div>
 
-                    <div className="flex items-center gap-3 shrink-0">
+                    <div className="flex flex-wrap items-center gap-2.5 shrink-0">
                       <button
                         type="button"
                         onClick={() => {
                           loadContent();
                           loadEnquiries(enquiryStatusFilter);
-                          showToast("Database content refreshed!");
+                          showToast("Website details refreshed!");
                         }}
-                        className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full border border-[#E9E0D2] bg-white hover:bg-[#183D2B]/5 text-[#183D2B] text-xs font-semibold transition-all shadow-sm cursor-pointer"
+                        className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full border border-[#E9E0D2] bg-white hover:bg-[#183D2B]/5 text-[#183D2B] text-xs font-semibold transition-all shadow-sm cursor-pointer flex-1 sm:flex-initial"
                       >
-                        <RefreshCw className={`w-3.5 h-3.5 text-[#8B5E35] ${isLoadingContent || isLoadingEnquiries ? "animate-spin" : ""}`} />
-                        <span>Refresh Data</span>
+                        <RefreshCw
+                          className={`w-3.5 h-3.5 text-[#8B5E35] ${
+                            isLoadingContent || isLoadingEnquiries ? "animate-spin" : ""
+                          }`}
+                        />
+                        <span>Refresh</span>
                       </button>
 
                       <Link
                         href="/"
                         target="_blank"
-                        className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#183D2B] hover:bg-[#8B5E35] text-white text-xs font-semibold transition-all shadow-sm"
+                        className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-[#183D2B] hover:bg-[#8B5E35] text-white text-xs font-semibold transition-all shadow-sm flex-1 sm:flex-initial"
                       >
-                        <span>View Live Website</span>
+                        <span>Open Website</span>
                         <ExternalLink className="w-3.5 h-3.5" />
                       </Link>
                     </div>
                   </div>
 
-                  {/* Live Analytics Hero Banner */}
-                  <div
-                    onClick={() => setActiveTab("analytics")}
-                    className="p-5 sm:p-6 rounded-3xl bg-gradient-to-r from-[#183D2B] via-[#1E4C36] to-[#0E281C] text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4 cursor-pointer hover:shadow-lg transition-all group"
-                  >
-                    <div className="flex items-center gap-3.5">
-                      <div className="w-12 h-12 rounded-2xl bg-white/10 flex items-center justify-center text-[#E9E0D2] group-hover:scale-110 transition-transform shrink-0">
-                        <TrendingUp className="w-6 h-6 text-[#E9E0D2]" />
-                      </div>
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                          <span className="text-[10px] uppercase font-bold tracking-widest text-emerald-300">
-                            Live Analytics Engine Active
-                          </span>
-                        </div>
-                        <h3 className="text-base sm:text-lg font-serif font-bold text-white mt-0.5">
-                          Website Traffic &amp; Conversion Analytics
-                        </h3>
-                        <p className="text-xs text-white/80 font-light">
-                          Track real-time visitors, where they came from, most clicked buttons &amp; lead conversions.
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-[#E9E0D2] text-[#183D2B] font-bold text-xs shrink-0 group-hover:bg-white transition-colors shadow-sm self-start sm:self-auto">
-                      <span>Open Analytics</span>
-                      <ArrowUpRight className="w-4 h-4" />
-                    </div>
-                  </div>
-
-                  {/* Live Infrastructure & Storage Monitor */}
+                  {/* Website Storage & Space Monitor */}
                   <StorageMonitor />
 
-                  {/* 8 Primary Content Metrics Cards */}
+                  {/* Content Overview Cards */}
                   <div>
                     <h3 className="text-xs font-semibold uppercase tracking-wider text-[#8B5E35] mb-3">
-                      Live Website Content Architecture
+                      Your Website Sections
                     </h3>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
                       {/* Metric 1: Destinations */}
                       <div
-                        onClick={() => setActiveTab("destinations")}
-                        className="p-5 rounded-2xl bg-white border border-[#E9E0D2] hover:border-[#183D2B] transition-all shadow-sm hover:shadow-md cursor-pointer group"
+                        onClick={() => selectTab("destinations")}
+                        className="p-4 sm:p-5 rounded-2xl bg-white border border-[#E9E0D2] hover:border-[#183D2B] transition-all shadow-sm hover:shadow-md cursor-pointer group"
                       >
-                        <div className="flex items-center justify-between">
-                          <span className="text-[11px] uppercase tracking-wider text-[#242424]/60 font-semibold">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[11px] uppercase tracking-wider text-[#242424]/60 font-semibold truncate">
                             Destinations
                           </span>
-                          <MapPin className="w-4 h-4 text-[#8B5E35] group-hover:scale-110 transition-transform" />
+                          <MapPin className="w-4 h-4 text-[#8B5E35] shrink-0" />
                         </div>
-                        <div className="mt-3 flex items-baseline gap-2">
-                          <span className="text-3xl font-serif font-bold text-[#183D2B]">
-                            {content?.destinations?.length || 16}
+                        <div className="mt-2.5 flex items-baseline gap-2">
+                          <span className="text-2xl sm:text-3xl font-serif font-bold text-[#183D2B]">
+                            {content?.destinations?.length || 0}
                           </span>
-                          <span className="text-[11px] text-[#242424]/60 font-medium">Locations</span>
+                          <span className="text-[11px] text-[#242424]/60 font-medium">Places</span>
                         </div>
-                        <p className="text-[11px] text-[#242424]/60 mt-1 font-light">
-                          Highlands, waterways, coasts &amp; heritage
+                        <p className="text-[11px] text-[#242424]/60 mt-1 font-light hidden sm:block">
+                          Highlands, backwaters, coasts &amp; heritage
                         </p>
                       </div>
 
                       {/* Metric 2: Signature Journeys */}
                       <div
-                        onClick={() => setActiveTab("journeys")}
-                        className="p-5 rounded-2xl bg-white border border-[#E9E0D2] hover:border-[#183D2B] transition-all shadow-sm hover:shadow-md cursor-pointer group"
+                        onClick={() => selectTab("journeys")}
+                        className="p-4 sm:p-5 rounded-2xl bg-white border border-[#E9E0D2] hover:border-[#183D2B] transition-all shadow-sm hover:shadow-md cursor-pointer group"
                       >
-                        <div className="flex items-center justify-between">
-                          <span className="text-[11px] uppercase tracking-wider text-[#242424]/60 font-semibold">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[11px] uppercase tracking-wider text-[#242424]/60 font-semibold truncate">
                             Journeys
                           </span>
-                          <Compass className="w-4 h-4 text-[#8B5E35] group-hover:scale-110 transition-transform" />
+                          <Compass className="w-4 h-4 text-[#8B5E35] shrink-0" />
                         </div>
-                        <div className="mt-3 flex items-baseline gap-2">
-                          <span className="text-3xl font-serif font-bold text-[#183D2B]">
-                            {content?.journeys?.length || 5}
+                        <div className="mt-2.5 flex items-baseline gap-2">
+                          <span className="text-2xl sm:text-3xl font-serif font-bold text-[#183D2B]">
+                            {content?.journeys?.length || 0}
                           </span>
-                          <span className="text-[11px] text-[#242424]/60 font-medium">Signature Routes</span>
+                          <span className="text-[11px] text-[#242424]/60 font-medium">Routes</span>
                         </div>
-                        <p className="text-[11px] text-[#242424]/60 mt-1 font-light">
-                          Private multi-day curated itineraries
+                        <p className="text-[11px] text-[#242424]/60 mt-1 font-light hidden sm:block">
+                          Private multi-day trip ideas
                         </p>
                       </div>
 
                       {/* Metric 3: Experiences */}
                       <div
-                        onClick={() => setActiveTab("experiences")}
-                        className="p-5 rounded-2xl bg-white border border-[#E9E0D2] hover:border-[#183D2B] transition-all shadow-sm hover:shadow-md cursor-pointer group"
+                        onClick={() => selectTab("experiences")}
+                        className="p-4 sm:p-5 rounded-2xl bg-white border border-[#E9E0D2] hover:border-[#183D2B] transition-all shadow-sm hover:shadow-md cursor-pointer group"
                       >
-                        <div className="flex items-center justify-between">
-                          <span className="text-[11px] uppercase tracking-wider text-[#242424]/60 font-semibold">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[11px] uppercase tracking-wider text-[#242424]/60 font-semibold truncate">
                             Experiences
                           </span>
-                          <Waves className="w-4 h-4 text-[#8B5E35] group-hover:scale-110 transition-transform" />
+                          <Waves className="w-4 h-4 text-[#8B5E35] shrink-0" />
                         </div>
-                        <div className="mt-3 flex items-baseline gap-2">
-                          <span className="text-3xl font-serif font-bold text-[#183D2B]">
-                            {content?.experiences?.length || 8}
+                        <div className="mt-2.5 flex items-baseline gap-2">
+                          <span className="text-2xl sm:text-3xl font-serif font-bold text-[#183D2B]">
+                            {content?.experiences?.length || 0}
                           </span>
-                          <span className="text-[11px] text-[#242424]/60 font-medium">Bespoke Activities</span>
+                          <span className="text-[11px] text-[#242424]/60 font-medium">Activities</span>
                         </div>
-                        <p className="text-[11px] text-[#242424]/60 mt-1 font-light">
-                          Plantation walks, houseboats &amp; spices
+                        <p className="text-[11px] text-[#242424]/60 mt-1 font-light hidden sm:block">
+                          Plantation walks, houseboats &amp; food
                         </p>
                       </div>
 
-                      {/* Metric 4: Services / Ways to Travel */}
+                      {/* Metric 4: Handpicked Stays */}
                       <div
-                        onClick={() => setActiveTab("services")}
-                        className="p-5 rounded-2xl bg-white border border-[#E9E0D2] hover:border-[#183D2B] transition-all shadow-sm hover:shadow-md cursor-pointer group"
+                        onClick={() => selectTab("stays")}
+                        className="p-4 sm:p-5 rounded-2xl bg-white border border-[#E9E0D2] hover:border-[#183D2B] transition-all shadow-sm hover:shadow-md cursor-pointer group"
                       >
-                        <div className="flex items-center justify-between">
-                          <span className="text-[11px] uppercase tracking-wider text-[#242424]/60 font-semibold">
-                            Stays &amp; Styles
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[11px] uppercase tracking-wider text-[#242424]/60 font-semibold truncate">
+                            Handpicked Stays
                           </span>
-                          <Bed className="w-4 h-4 text-[#8B5E35] group-hover:scale-110 transition-transform" />
+                          <Bed className="w-4 h-4 text-[#8B5E35] shrink-0" />
                         </div>
-                        <div className="mt-3 flex items-baseline gap-2">
-                          <span className="text-3xl font-serif font-bold text-[#183D2B]">
-                            {content?.services?.length || 5}
+                        <div className="mt-2.5 flex items-baseline gap-2">
+                          <span className="text-2xl sm:text-3xl font-serif font-bold text-[#183D2B]">
+                            {content?.stays?.length || 0}
                           </span>
-                          <span className="text-[11px] text-[#242424]/60 font-medium">Ways to Travel</span>
+                          <span className="text-[11px] text-[#242424]/60 font-medium">Stays</span>
                         </div>
-                        <p className="text-[11px] text-[#242424]/60 mt-1 font-light">
-                          Heritage bungalows, retreats &amp; chauffeur
+                        <p className="text-[11px] text-[#242424]/60 mt-1 font-light hidden sm:block">
+                          Bungalows, retreats &amp; heritage homes
                         </p>
                       </div>
 
                       {/* Metric 5: Google Reviews */}
                       <div
-                        onClick={() => setActiveTab("reviews")}
-                        className="p-5 rounded-2xl bg-white border border-[#E9E0D2] hover:border-[#183D2B] transition-all shadow-sm hover:shadow-md cursor-pointer group"
+                        onClick={() => selectTab("reviews")}
+                        className="p-4 sm:p-5 rounded-2xl bg-white border border-[#E9E0D2] hover:border-[#183D2B] transition-all shadow-sm hover:shadow-md cursor-pointer group"
                       >
-                        <div className="flex items-center justify-between">
-                          <span className="text-[11px] uppercase tracking-wider text-[#242424]/60 font-semibold">
-                            Google Reviews
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[11px] uppercase tracking-wider text-[#242424]/60 font-semibold truncate">
+                            Guest Reviews
                           </span>
-                          <Star className="w-4 h-4 text-amber-500 fill-amber-500 group-hover:scale-110 transition-transform" />
+                          <Star className="w-4 h-4 text-amber-500 fill-amber-500 shrink-0" />
                         </div>
-                        <div className="mt-3 flex items-baseline gap-2">
-                          <span className="text-3xl font-serif font-bold text-[#183D2B]">
-                            {content?.reviews?.length || 6}
+                        <div className="mt-2.5 flex items-baseline gap-2">
+                          <span className="text-2xl sm:text-3xl font-serif font-bold text-[#183D2B]">
+                            {reviewList.length}
                           </span>
-                          <span className="text-[11px] text-amber-700 font-semibold">★ 4.9 Rating</span>
+                          {calculatedAvgRating && (
+                            <span className="text-[11px] text-amber-700 font-semibold">
+                              ★ {calculatedAvgRating}
+                            </span>
+                          )}
                         </div>
-                        <p className="text-[11px] text-[#242424]/60 mt-1 font-light">
-                          Verified international traveler feedback
+                        <p className="text-[11px] text-[#242424]/60 mt-1 font-light hidden sm:block">
+                          Guest reviews &amp; Google link
                         </p>
                       </div>
 
-                      {/* Metric 6: Journal & Blog */}
+                      {/* Metric 6: Travel Stories */}
                       <div
-                        onClick={() => setActiveTab("journal")}
-                        className="p-5 rounded-2xl bg-white border border-[#E9E0D2] hover:border-[#183D2B] transition-all shadow-sm hover:shadow-md cursor-pointer group"
+                        onClick={() => selectTab("journal")}
+                        className="p-4 sm:p-5 rounded-2xl bg-white border border-[#E9E0D2] hover:border-[#183D2B] transition-all shadow-sm hover:shadow-md cursor-pointer group"
                       >
-                        <div className="flex items-center justify-between">
-                          <span className="text-[11px] uppercase tracking-wider text-[#242424]/60 font-semibold">
-                            Blog &amp; Journal
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[11px] uppercase tracking-wider text-[#242424]/60 font-semibold truncate">
+                            Travel Stories
                           </span>
-                          <BookOpen className="w-4 h-4 text-[#8B5E35] group-hover:scale-110 transition-transform" />
+                          <BookOpen className="w-4 h-4 text-[#8B5E35] shrink-0" />
                         </div>
-                        <div className="mt-3 flex items-baseline gap-2">
-                          <span className="text-3xl font-serif font-bold text-[#183D2B]">
-                            {content?.journal?.length || 2}
+                        <div className="mt-2.5 flex items-baseline gap-2">
+                          <span className="text-2xl sm:text-3xl font-serif font-bold text-[#183D2B]">
+                            {content?.journal?.length || 0}
                           </span>
-                          <span className="text-[11px] text-[#242424]/60 font-medium">Articles</span>
+                          <span className="text-[11px] text-[#242424]/60 font-medium">Stories</span>
                         </div>
-                        <p className="text-[11px] text-[#242424]/60 mt-1 font-light">
-                          Travel stories, routes &amp; insider guides
+                        <p className="text-[11px] text-[#242424]/60 mt-1 font-light hidden sm:block">
+                          Guides, travel notes &amp; tips
                         </p>
                       </div>
 
                       {/* Metric 7: FAQs */}
                       <div
-                        onClick={() => setActiveTab("faq")}
-                        className="p-5 rounded-2xl bg-white border border-[#E9E0D2] hover:border-[#183D2B] transition-all shadow-sm hover:shadow-md cursor-pointer group"
+                        onClick={() => selectTab("faq")}
+                        className="p-4 sm:p-5 rounded-2xl bg-white border border-[#E9E0D2] hover:border-[#183D2B] transition-all shadow-sm hover:shadow-md cursor-pointer group"
                       >
-                        <div className="flex items-center justify-between">
-                          <span className="text-[11px] uppercase tracking-wider text-[#242424]/60 font-semibold">
-                            FAQs Answered
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[11px] uppercase tracking-wider text-[#242424]/60 font-semibold truncate">
+                            Questions
                           </span>
-                          <HelpCircle className="w-4 h-4 text-[#8B5E35] group-hover:scale-110 transition-transform" />
+                          <HelpCircle className="w-4 h-4 text-[#8B5E35] shrink-0" />
                         </div>
-                        <div className="mt-3 flex items-baseline gap-2">
-                          <span className="text-3xl font-serif font-bold text-[#183D2B]">
-                            {content?.faqs?.length || 5}
+                        <div className="mt-2.5 flex items-baseline gap-2">
+                          <span className="text-2xl sm:text-3xl font-serif font-bold text-[#183D2B]">
+                            {content?.faqs?.length || 0}
                           </span>
-                          <span className="text-[11px] text-[#242424]/60 font-medium">Questions</span>
+                          <span className="text-[11px] text-[#242424]/60 font-medium">FAQs</span>
                         </div>
-                        <p className="text-[11px] text-[#242424]/60 mt-1 font-light">
-                          Planning, seasonal advice &amp; logistics
+                        <p className="text-[11px] text-[#242424]/60 mt-1 font-light hidden sm:block">
+                          Common guest questions answered
                         </p>
                       </div>
 
                       {/* Metric 8: Guest Enquiries */}
                       <div
-                        onClick={() => setActiveTab("enquiries")}
-                        className="p-5 rounded-2xl bg-white border border-[#E9E0D2] hover:border-[#183D2B] transition-all shadow-sm hover:shadow-md cursor-pointer group"
+                        onClick={() => selectTab("enquiries")}
+                        className="p-4 sm:p-5 rounded-2xl bg-white border border-[#E9E0D2] hover:border-[#183D2B] transition-all shadow-sm hover:shadow-md cursor-pointer group"
                       >
-                        <div className="flex items-center justify-between">
-                          <span className="text-[11px] uppercase tracking-wider text-[#242424]/60 font-semibold">
-                            Guest Enquiries
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[11px] uppercase tracking-wider text-[#242424]/60 font-semibold truncate">
+                            Enquiries
                           </span>
-                          <Inbox className="w-4 h-4 text-[#8B5E35] group-hover:scale-110 transition-transform" />
+                          <Inbox className="w-4 h-4 text-[#8B5E35] shrink-0" />
                         </div>
-                        <div className="mt-3 flex items-baseline gap-2">
-                          <span className="text-3xl font-serif font-bold text-[#183D2B]">
+                        <div className="mt-2.5 flex items-baseline gap-2">
+                          <span className="text-2xl sm:text-3xl font-serif font-bold text-[#183D2B]">
                             {enquiries.length}
                           </span>
-                          {enquiries.filter((e) => e.status === "new").length > 0 && (
+                          {newEnquiriesCount > 0 && (
                             <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">
-                              {enquiries.filter((e) => e.status === "new").length} New
+                              {newEnquiriesCount} New
                             </span>
                           )}
                         </div>
-                        <p className="text-[11px] text-[#242424]/60 mt-1 font-light">
-                          Active travel inquiries &amp; consultation leads
+                        <p className="text-[11px] text-[#242424]/60 mt-1 font-light hidden sm:block">
+                          Guest trip requests &amp; messages
                         </p>
                       </div>
                     </div>
                   </div>
 
                   {/* Quick Action Shortcuts */}
-                  <div className="p-6 rounded-3xl bg-neutral-50/70 border border-[#E9E0D2] space-y-4">
+                  <div className="p-4 sm:p-6 rounded-2xl sm:rounded-3xl bg-neutral-50/70 border border-[#E9E0D2] space-y-4">
                     <div className="flex items-center gap-2 text-[#8B5E35] font-semibold text-xs uppercase tracking-wider">
                       <Sparkles className="w-4 h-4" />
-                      <span>Quick Creation &amp; Media Management Shortcuts</span>
+                      <span>Quick Add &amp; Shortcuts</span>
                     </div>
 
-                    <div className="flex flex-wrap gap-2.5">
+                    <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2 sm:gap-2.5">
                       <button
                         type="button"
                         onClick={() =>
@@ -1486,18 +1633,36 @@ export default function AdminPage() {
                             data: {
                               state: "Kerala",
                               region: "Highlands",
-                              tags: [],
                               highlights: [],
                               bestTimeToVisit: "October to March",
-                              idealDays: "3-4 Days",
-                              heroBadge: "Bespoke Kerala",
+                              suggestedDuration: "2 to 3 Nights",
                             },
                           })
                         }
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white border border-[#E9E0D2] hover:border-[#183D2B] hover:bg-[#183D2B] hover:text-white text-xs font-semibold text-[#183D2B] transition-all shadow-sm cursor-pointer"
+                        className="inline-flex items-center justify-center sm:justify-start gap-1.5 px-3 sm:px-4 py-2.5 rounded-xl bg-white border border-[#E9E0D2] hover:border-[#183D2B] hover:bg-[#183D2B] hover:text-white text-xs font-semibold text-[#183D2B] transition-all shadow-sm cursor-pointer"
                       >
-                        <Plus className="w-3.5 h-3.5" />
-                        <span>Add New Destination</span>
+                        <Plus className="w-3.5 h-3.5 shrink-0" />
+                        <span className="truncate">Add Destination</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setEditModal({
+                            section: "stay",
+                            isNew: true,
+                            data: {
+                              category: "Heritage Bungalow",
+                              highlights: ["", ""],
+                              status: "published",
+                              order: (content?.stays?.length || 0) + 1,
+                            },
+                          })
+                        }
+                        className="inline-flex items-center justify-center sm:justify-start gap-1.5 px-3 sm:px-4 py-2.5 rounded-xl bg-white border border-[#E9E0D2] hover:border-[#183D2B] hover:bg-[#183D2B] hover:text-white text-xs font-semibold text-[#183D2B] transition-all shadow-sm cursor-pointer"
+                      >
+                        <Plus className="w-3.5 h-3.5 shrink-0" />
+                        <span className="truncate">Add Stay</span>
                       </button>
 
                       <button
@@ -1507,17 +1672,16 @@ export default function AdminPage() {
                             section: "experience",
                             isNew: true,
                             data: {
-                              location: "Kerala",
-                              category: "Cultural",
-                              duration: "Half Day",
+                              locations: "Kerala",
+                              idealDuration: "Half Day",
                               highlights: [],
                             },
                           })
                         }
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white border border-[#E9E0D2] hover:border-[#183D2B] hover:bg-[#183D2B] hover:text-white text-xs font-semibold text-[#183D2B] transition-all shadow-sm cursor-pointer"
+                        className="inline-flex items-center justify-center sm:justify-start gap-1.5 px-3 sm:px-4 py-2.5 rounded-xl bg-white border border-[#E9E0D2] hover:border-[#183D2B] hover:bg-[#183D2B] hover:text-white text-xs font-semibold text-[#183D2B] transition-all shadow-sm cursor-pointer"
                       >
-                        <Plus className="w-3.5 h-3.5" />
-                        <span>Add New Experience</span>
+                        <Plus className="w-3.5 h-3.5 shrink-0" />
+                        <span className="truncate">Add Experience</span>
                       </button>
 
                       <button
@@ -1528,16 +1692,15 @@ export default function AdminPage() {
                             isNew: true,
                             data: {
                               duration: "7 Days / 6 Nights",
-                              idealFor: "Couples & Families",
+                              bestFor: "Couples & Families",
                               highlights: [],
-                              itinerary: [],
                             },
                           })
                         }
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white border border-[#E9E0D2] hover:border-[#183D2B] hover:bg-[#183D2B] hover:text-white text-xs font-semibold text-[#183D2B] transition-all shadow-sm cursor-pointer"
+                        className="inline-flex items-center justify-center sm:justify-start gap-1.5 px-3 sm:px-4 py-2.5 rounded-xl bg-white border border-[#E9E0D2] hover:border-[#183D2B] hover:bg-[#183D2B] hover:text-white text-xs font-semibold text-[#183D2B] transition-all shadow-sm cursor-pointer"
                       >
-                        <Plus className="w-3.5 h-3.5" />
-                        <span>Add Signature Journey</span>
+                        <Plus className="w-3.5 h-3.5 shrink-0" />
+                        <span className="truncate">Add Journey</span>
                       </button>
 
                       <button
@@ -1549,15 +1712,16 @@ export default function AdminPage() {
                             data: {
                               rating: 5,
                               relativeTime: "Recently",
-                              avatarInitial: "J",
-                              avatarColor: "bg-[#183D2B]",
+                              sourceLabel: "Google Review",
+                              isVerifiedGenuine: true,
+                              status: "published",
                             },
                           })
                         }
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white border border-[#E9E0D2] hover:border-[#183D2B] hover:bg-[#183D2B] hover:text-white text-xs font-semibold text-[#183D2B] transition-all shadow-sm cursor-pointer"
+                        className="inline-flex items-center justify-center sm:justify-start gap-1.5 px-3 sm:px-4 py-2.5 rounded-xl bg-white border border-[#E9E0D2] hover:border-[#183D2B] hover:bg-[#183D2B] hover:text-white text-xs font-semibold text-[#183D2B] transition-all shadow-sm cursor-pointer"
                       >
-                        <Plus className="w-3.5 h-3.5" />
-                        <span>Add Google Review</span>
+                        <Plus className="w-3.5 h-3.5 shrink-0" />
+                        <span className="truncate">Add Review</span>
                       </button>
 
                       <button
@@ -1572,66 +1736,48 @@ export default function AdminPage() {
                             },
                           })
                         }
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white border border-[#E9E0D2] hover:border-[#183D2B] hover:bg-[#183D2B] hover:text-white text-xs font-semibold text-[#183D2B] transition-all shadow-sm cursor-pointer"
+                        className="inline-flex items-center justify-center sm:justify-start gap-1.5 px-3 sm:px-4 py-2.5 rounded-xl bg-white border border-[#E9E0D2] hover:border-[#183D2B] hover:bg-[#183D2B] hover:text-white text-xs font-semibold text-[#183D2B] transition-all shadow-sm cursor-pointer"
                       >
-                        <Plus className="w-3.5 h-3.5" />
-                        <span>Add FAQ</span>
+                        <Plus className="w-3.5 h-3.5 shrink-0" />
+                        <span className="truncate">Add Question</span>
                       </button>
 
                       <button
                         type="button"
-                        onClick={() => setActiveTab("hero")}
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white border border-[#E9E0D2] hover:border-[#183D2B] hover:bg-[#183D2B] hover:text-white text-xs font-semibold text-[#183D2B] transition-all shadow-sm cursor-pointer"
+                        onClick={() => selectTab("hero")}
+                        className="inline-flex items-center justify-center sm:justify-start gap-1.5 px-3 sm:px-4 py-2.5 rounded-xl bg-white border border-[#E9E0D2] hover:border-[#183D2B] hover:bg-[#183D2B] hover:text-white text-xs font-semibold text-[#183D2B] transition-all shadow-sm cursor-pointer"
                       >
-                        <Film className="w-3.5 h-3.5" />
-                        <span>Edit Hero Slideshow</span>
+                        <Film className="w-3.5 h-3.5 shrink-0" />
+                        <span className="truncate">Home Banner</span>
                       </button>
 
                       <button
                         type="button"
-                        onClick={() => setActiveTab("about")}
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white border border-[#E9E0D2] hover:border-[#183D2B] hover:bg-[#183D2B] hover:text-white text-xs font-semibold text-[#183D2B] transition-all shadow-sm cursor-pointer"
+                        onClick={() => selectTab("about")}
+                        className="inline-flex items-center justify-center sm:justify-start gap-1.5 px-3 sm:px-4 py-2.5 rounded-xl bg-white border border-[#E9E0D2] hover:border-[#183D2B] hover:bg-[#183D2B] hover:text-white text-xs font-semibold text-[#183D2B] transition-all shadow-sm cursor-pointer"
                       >
-                        <Video className="w-3.5 h-3.5" />
-                        <span>Edit Curtain Videos &amp; Photos</span>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => setActiveTab("contact")}
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white border border-[#E9E0D2] hover:border-[#183D2B] hover:bg-[#183D2B] hover:text-white text-xs font-semibold text-[#183D2B] transition-all shadow-sm cursor-pointer"
-                      >
-                        <Phone className="w-3.5 h-3.5" />
-                        <span>Update Contact &amp; Concierge</span>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => setActiveTab("footer")}
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white border border-[#E9E0D2] hover:border-[#183D2B] hover:bg-[#183D2B] hover:text-white text-xs font-semibold text-[#183D2B] transition-all shadow-sm cursor-pointer"
-                      >
-                        <Share2 className="w-3.5 h-3.5" />
-                        <span>Update Footer &amp; Social</span>
+                        <Video className="w-3.5 h-3.5 shrink-0" />
+                        <span className="truncate">Photos &amp; Videos</span>
                       </button>
                     </div>
                   </div>
 
                   {/* Recent Guest Enquiries & Leads */}
                   <div className="space-y-4">
-                    <div className="flex items-center justify-between pb-2 border-b border-[#E9E0D2]">
-                      <div>
+                    <div className="flex items-center justify-between pb-2 border-b border-[#E9E0D2] gap-3">
+                      <div className="min-w-0">
                         <h3 className="text-base font-serif font-bold text-[#183D2B]">
-                          Recent Guest Consultations &amp; Enquiries
+                          Latest Guest Enquiries
                         </h3>
                         <p className="text-xs text-[#242424]/60 font-light">
-                          Latest 5 inquiries received from the public website consultation form.
+                          Recent trip requests sent by visitors on your website.
                         </p>
                       </div>
 
                       <button
                         type="button"
-                        onClick={() => setActiveTab("enquiries")}
-                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#183D2B] hover:text-[#8B5E35] transition-colors cursor-pointer"
+                        onClick={() => selectTab("enquiries")}
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#183D2B] hover:text-[#8B5E35] transition-colors cursor-pointer shrink-0"
                       >
                         <span>View All ({enquiries.length})</span>
                         <ExternalLink className="w-3.5 h-3.5" />
@@ -1640,22 +1786,25 @@ export default function AdminPage() {
 
                     {enquiries.length === 0 ? (
                       <div className="p-8 rounded-2xl bg-neutral-50 border border-[#E9E0D2] text-center text-xs text-[#242424]/60">
-                        No guest inquiries found. When visitors submit the consultation form on the website, they will appear here.
+                        No guest enquiries yet. When someone sends a trip request, it will appear here right away.
                       </div>
                     ) : (
                       <div className="space-y-3">
                         {enquiries.slice(0, 5).map((enq) => {
                           const id = enq._id || enq.id;
+                          const guestName = enq.fullName || enq.name || "Guest Traveller";
+                          const guestDates = enq.travelDates || enq.dates;
+                          const guestNote = enq.message || enq.notes;
                           const phoneClean = (enq.phone || "").replace(/[^0-9]/g, "");
                           return (
                             <div
                               key={id}
-                              className="p-4 rounded-2xl border border-[#E9E0D2] bg-white hover:border-[#183D2B]/40 transition-all shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4"
+                              className="p-4 rounded-2xl border border-[#E9E0D2] bg-white hover:border-[#183D2B]/40 transition-all shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3.5"
                             >
-                              <div className="space-y-1">
-                                <div className="flex items-center gap-2">
-                                  <span className="text-sm font-bold text-[#183D2B]">
-                                    {enq.name || "Guest Traveler"}
+                              <div className="space-y-1 min-w-0">
+                                <div className="flex items-center gap-2 flex-wrap">
+                                  <span className="text-sm font-bold text-[#183D2B] break-words">
+                                    {guestName}
                                   </span>
                                   <span
                                     className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
@@ -1663,7 +1812,7 @@ export default function AdminPage() {
                                         ? "bg-amber-100 text-amber-800"
                                         : enq.status === "contacted"
                                         ? "bg-blue-100 text-blue-800"
-                                        : enq.status === "converted"
+                                        : enq.status === "confirmed" || enq.status === "converted"
                                         ? "bg-emerald-100 text-emerald-800"
                                         : "bg-neutral-100 text-neutral-700"
                                     }`}
@@ -1671,26 +1820,27 @@ export default function AdminPage() {
                                     {enq.status || "new"}
                                   </span>
                                 </div>
-                                <div className="flex flex-wrap items-center gap-3 text-xs text-[#242424]/70 font-light">
-                                  {enq.email && <span>{enq.email}</span>}
+                                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#242424]/70 font-light">
+                                  {enq.email && <span className="break-all">{enq.email}</span>}
                                   {enq.phone && <span>&bull; {enq.phone}</span>}
-                                  {enq.destination && <span>&bull; Destination: <strong>{enq.destination}</strong></span>}
-                                  {enq.dates && <span>&bull; Dates: {enq.dates}</span>}
+                                  {guestDates && <span>&bull; Dates: {guestDates}</span>}
                                 </div>
-                                {enq.notes && (
-                                  <p className="text-xs text-[#242424]/75 italic mt-1 line-clamp-1">
-                                    &ldquo;{enq.notes}&rdquo;
+                                {guestNote && (
+                                  <p className="text-xs text-[#242424]/75 italic mt-1 line-clamp-1 break-words">
+                                    &ldquo;{guestNote}&rdquo;
                                   </p>
                                 )}
                               </div>
 
-                              <div className="flex items-center gap-2 shrink-0">
+                              <div className="flex items-center gap-2 shrink-0 flex-wrap">
                                 {phoneClean && (
                                   <a
-                                    href={`https://wa.me/${phoneClean}?text=Hello%20${encodeURIComponent(enq.name || "there")}%2C%20thank%20you%20for%20contacting%20Journeys%20by%20Jibu%20Thomas.%20I%20am%20reviewing%20your%20inquiry%20regarding%20${encodeURIComponent(enq.destination || "Kerala")}.`}
+                                    href={`https://wa.me/${phoneClean}?text=Hello%20${encodeURIComponent(
+                                      guestName
+                                    )}%2C%20thank%20you%20for%20contacting%20Journeys%20by%20Jibu%20Thomas.`}
                                     target="_blank"
                                     rel="noreferrer"
-                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-all shadow-sm"
+                                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-all shadow-sm"
                                   >
                                     <MessageSquare className="w-3.5 h-3.5" />
                                     <span>WhatsApp</span>
@@ -1700,12 +1850,13 @@ export default function AdminPage() {
                                 <select
                                   value={enq.status || "new"}
                                   onChange={(e) => handleUpdateEnquiryStatus(id, e.target.value)}
-                                  className="px-2.5 py-1.5 rounded-full border border-[#E9E0D2] bg-white text-xs font-semibold text-[#183D2B] outline-none cursor-pointer"
+                                  className="px-3 py-2 rounded-full border border-[#E9E0D2] bg-white text-xs font-semibold text-[#183D2B] outline-none cursor-pointer"
                                 >
                                   <option value="new">New</option>
+                                  <option value="in-progress">In Progress</option>
                                   <option value="contacted">Contacted</option>
-                                  <option value="converted">Converted</option>
-                                  <option value="closed">Closed</option>
+                                  <option value="confirmed">Confirmed</option>
+                                  <option value="archived">Archived</option>
                                 </select>
                               </div>
                             </div>
@@ -1717,9 +1868,6 @@ export default function AdminPage() {
                 </div>
               )}
 
-              {/* SECTION: LIVE NATIVE ANALYTICS */}
-              {activeTab === "analytics" && <AnalyticsDashboard />}
-
               {/* SECTION: LEGAL & POLICIES */}
               {activeTab === "policies" && (
                 <PoliciesManager
@@ -1728,19 +1876,19 @@ export default function AdminPage() {
                 />
               )}
 
-              {/* SECTION: ACCOUNT & SECURITY */}
+              {/* SECTION: LOGIN & SECURITY */}
               {activeTab === "security" && <SecuritySettings />}
 
-              {/* SECTION: ABOUT ATELIER & FOUNDER JIBU */}
+              {/* SECTION: ABOUT & MEDIA */}
               {activeTab === "about" && (
-                <div className="space-y-8">
+                <div className="space-y-6 sm:space-y-8">
                   <div className="pb-4 border-b border-[#E9E0D2] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
                       <h2 className="text-xl sm:text-2xl font-serif font-bold text-[#183D2B]">
-                        About Atelier &amp; Founder Jibu Thomas
+                        About Story, Founder &amp; Media
                       </h2>
                       <p className="text-xs text-[#242424]/70 font-light">
-                        Manage founder biography, story vision, philosophy pillars, why travel with us, and official photos.
+                        Update your brand story, Jibu Thomas&apos;s portrait &amp; bio, and full-width photo or video banners.
                       </p>
                     </div>
 
@@ -1751,10 +1899,10 @@ export default function AdminPage() {
                         const form = document.getElementById("about-atelier-form") as HTMLFormElement;
                         if (form) form.requestSubmit();
                       }}
-                      className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#183D2B] hover:bg-[#8B5E35] disabled:opacity-60 text-white text-xs uppercase tracking-wider font-semibold transition-all shadow-md active:scale-95 cursor-pointer"
+                      className="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-full bg-[#183D2B] hover:bg-[#8B5E35] disabled:opacity-60 text-white text-xs uppercase tracking-wider font-semibold transition-all shadow-md active:scale-95 cursor-pointer w-full sm:w-auto"
                     >
                       {savingAction === "about" ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-                      <span>{savingAction === "about" ? "Saving..." : "Save About Content"}</span>
+                      <span>{savingAction === "about" ? "Saving..." : "Save About & Media"}</span>
                     </button>
                   </div>
 
@@ -1818,13 +1966,13 @@ export default function AdminPage() {
                         });
                         if (res.ok) {
                           markFormSaved("about");
-                          showToast("About atelier & Founder story saved successfully!");
+                          showToast("About story & media saved!");
                           loadContent();
                         } else {
-                          showToast("Failed to save About section.", "error");
+                          showToast("Could not save About details.", "error");
                         }
                       } catch {
-                        showToast("Network error saving About section.", "error");
+                        showToast("Connection issue while saving About details.", "error");
                       } finally {
                         setSavingAction(null);
                       }
@@ -1945,11 +2093,11 @@ export default function AdminPage() {
                           <input
                             type="hidden"
                             name="jibuImage"
-                            value={aboutJibuImage || content?.about?.jibuImage || "/images/generated/fort-kochi-heritage.webp"}
+                            value={aboutJibuImage || content?.about?.jibuImage || ""}
                           />
                           <MediaUploaderWithPreview
-                            label="Jibu Thomas Official Portrait *"
-                            value={aboutJibuImage || content?.about?.jibuImage || "/images/generated/fort-kochi-heritage.webp"}
+                            label="Jibu Thomas Portrait Photo (optional)"
+                            value={aboutJibuImage || content?.about?.jibuImage || ""}
                             onChange={({ url }) => setAboutJibuImage(url)}
                             onClear={() => setAboutJibuImage("")}
                           />
@@ -2079,26 +2227,32 @@ export default function AdminPage() {
                           <div className="space-y-2 pt-2 border-t border-[#E9E0D2]/60">
                             <input
                               name="curtain1Tag"
+                              maxLength={45}
                               defaultValue={content?.about?.curtain1Tag || "Malabar to the Highlands"}
-                              placeholder="Tag (e.g. Malabar to the Highlands)"
+                              placeholder="Top tag (max 45 letters, e.g. Malabar to the Highlands)"
                               className="w-full px-3 py-1.5 rounded-lg border border-[#E9E0D2] text-[11px] bg-neutral-50/50"
                             />
                             <input
                               name="curtain1Quote"
+                              maxLength={65}
                               defaultValue={content?.about?.curtain1Quote || "Where Every Mile Unfolds Gently"}
-                              placeholder="Heading / Quote"
+                              placeholder="Single-line heading (max 65 letters)"
                               className="w-full px-3 py-1.5 rounded-lg border border-[#E9E0D2] text-[11px] font-medium bg-neutral-50/50"
                             />
                             <textarea
                               name="curtain1SubQuote"
                               rows={2}
+                              maxLength={140}
                               defaultValue={
                                 content?.about?.curtain1SubQuote ||
                                 "Private chauffeur-driven routes linking quiet backwaters, spice-scented hills, and living coastal heritage."
                               }
-                              placeholder="Short description..."
+                              placeholder="Optional note (max 140 letters)..."
                               className="w-full px-3 py-1.5 rounded-lg border border-[#E9E0D2] text-[11px] bg-neutral-50/50"
                             />
+                            <p className="text-[10px] text-[#242424]/50">
+                              Keep top tag within 45 letters and main heading within 65 letters for a clean single line.
+                            </p>
                           </div>
                         </div>
 
@@ -2152,26 +2306,32 @@ export default function AdminPage() {
                           <div className="space-y-2 pt-2 border-t border-[#E9E0D2]/60">
                             <input
                               name="curtain2Tag"
+                              maxLength={45}
                               defaultValue={content?.about?.curtain2Tag || "Western Ghats · Kerala"}
-                              placeholder="Tag (e.g. Western Ghats · Kerala)"
+                              placeholder="Top tag (max 45 letters, e.g. Western Ghats · Kerala)"
                               className="w-full px-3 py-1.5 rounded-lg border border-[#E9E0D2] text-[11px] bg-neutral-50/50"
                             />
                             <input
                               name="curtain2Quote"
+                              maxLength={65}
                               defaultValue={content?.about?.curtain2Quote || "Mornings Above the Mist Line"}
-                              placeholder="Heading / Quote"
+                              placeholder="Single-line heading (max 65 letters)"
                               className="w-full px-3 py-1.5 rounded-lg border border-[#E9E0D2] text-[11px] font-medium bg-neutral-50/50"
                             />
                             <textarea
                               name="curtain2SubQuote"
                               rows={2}
+                              maxLength={140}
                               defaultValue={
                                 content?.about?.curtain2SubQuote ||
                                 "Unhurried hours in tea planters' bungalows, forest trails, and serene hillside sanctuaries."
                               }
-                              placeholder="Short description..."
+                              placeholder="Optional note (max 140 letters)..."
                               className="w-full px-3 py-1.5 rounded-lg border border-[#E9E0D2] text-[11px] bg-neutral-50/50"
                             />
+                            <p className="text-[10px] text-[#242424]/50">
+                              Keep top tag within 45 letters and main heading within 65 letters for a clean single line.
+                            </p>
                           </div>
                         </div>
 
@@ -2225,26 +2385,32 @@ export default function AdminPage() {
                           <div className="space-y-2 pt-2 border-t border-[#E9E0D2]/60">
                             <input
                               name="curtain3Tag"
+                              maxLength={45}
                               defaultValue={content?.about?.curtain3Tag || "Travel, Tailored Around You"}
-                              placeholder="Tag (e.g. Travel, Tailored Around You)"
+                              placeholder="Top tag (max 45 letters, e.g. Travel, Tailored Around You)"
                               className="w-full px-3 py-1.5 rounded-lg border border-[#E9E0D2] text-[11px] bg-neutral-50/50"
                             />
                             <input
                               name="curtain3Quote"
+                              maxLength={65}
                               defaultValue={content?.about?.curtain3Quote || "Crafted Around Your Own Rhythm"}
-                              placeholder="Heading / Quote"
+                              placeholder="Single-line heading (max 65 letters)"
                               className="w-full px-3 py-1.5 rounded-lg border border-[#E9E0D2] text-[11px] font-medium bg-neutral-50/50"
                             />
                             <textarea
                               name="curtain3SubQuote"
                               rows={2}
+                              maxLength={140}
                               defaultValue={
                                 content?.about?.curtain3SubQuote ||
                                 "Personalised assistance before, during, and throughout your journey across Kerala and South India."
                               }
-                              placeholder="Short description..."
+                              placeholder="Optional note (max 140 letters)..."
                               className="w-full px-3 py-1.5 rounded-lg border border-[#E9E0D2] text-[11px] bg-neutral-50/50"
                             />
+                            <p className="text-[10px] text-[#242424]/50">
+                              Keep top tag within 45 letters and main heading within 65 letters for a clean single line.
+                            </p>
                           </div>
                         </div>
                       </div>
@@ -2266,14 +2432,14 @@ export default function AdminPage() {
 
               {/* SECTION: DESTINATIONS */}
               {activeTab === "destinations" && (
-                <div className="space-y-6">
-                  <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-4 border-b border-[#E9E0D2]">
+                <div className="space-y-5">
+                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 pb-4 border-b border-[#E9E0D2]">
                     <div>
                       <h2 className="text-xl sm:text-2xl font-serif font-bold text-[#183D2B]">
                         Destinations Directory
                       </h2>
                       <p className="text-xs text-[#242424]/70 font-light">
-                        Add, edit, and organize all destinations displayed across Kerala, Tamil Nadu, and Karnataka.
+                        Add, edit, or reorder destinations shown across Kerala, Tamil Nadu, and Karnataka.
                       </p>
                     </div>
 
@@ -2293,15 +2459,31 @@ export default function AdminPage() {
                           },
                         })
                       }
-                      className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#183D2B] hover:bg-[#8B5E35] text-white text-xs uppercase tracking-wider font-semibold transition-all shadow-md active:scale-95 cursor-pointer shrink-0"
+                      className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-[#183D2B] hover:bg-[#8B5E35] text-white text-xs uppercase tracking-wider font-semibold transition-all shadow-md active:scale-95 cursor-pointer shrink-0 w-full sm:w-auto"
                     >
                       <Plus className="w-4 h-4" />
                       <span>Add Destination</span>
                     </button>
                   </div>
 
+                  <div className="relative max-w-md">
+                    <Search className="w-4 h-4 text-[#8B5E35] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <input
+                      type="text"
+                      value={listSearch}
+                      onChange={(e) => setListSearch(e.target.value)}
+                      placeholder="Quick search destinations..."
+                      className="w-full pl-10 pr-4 py-2.5 rounded-full border border-[#E9E0D2] bg-[#FFFCF5]/60 focus:bg-white text-xs outline-none focus:border-[#183D2B]"
+                    />
+                  </div>
+
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {content?.destinations?.map((dest: any, idx: number) => (
+                    {(content?.destinations || [])
+                      .filter((dest: any) =>
+                        !listSearch.trim() ||
+                        `${dest.name} ${dest.state} ${dest.region}`.toLowerCase().includes(listSearch.trim().toLowerCase())
+                      )
+                      .map((dest: any, idx: number) => (
                       <div
                         key={dest.id}
                         {...getDragProps("destinations", idx)}
@@ -2378,14 +2560,14 @@ export default function AdminPage() {
 
               {/* SECTION: EXPERIENCES */}
               {activeTab === "experiences" && (
-                <div className="space-y-6">
-                  <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-4 border-b border-[#E9E0D2]">
+                <div className="space-y-5">
+                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 pb-4 border-b border-[#E9E0D2]">
                     <div>
                       <h2 className="text-xl sm:text-2xl font-serif font-bold text-[#183D2B]">
-                        Curated Cultural Experiences
+                        Local Experiences
                       </h2>
                       <p className="text-xs text-[#242424]/70 font-light">
-                        Manage all signature travel experiences, durations, locations, and narrative descriptions.
+                        Add or update curated experiences, durations, places, and story descriptions.
                       </p>
                     </div>
 
@@ -2404,15 +2586,31 @@ export default function AdminPage() {
                           },
                         })
                       }
-                      className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#183D2B] hover:bg-[#8B5E35] text-white text-xs uppercase tracking-wider font-semibold transition-all shadow-md active:scale-95 cursor-pointer shrink-0"
+                      className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-[#183D2B] hover:bg-[#8B5E35] text-white text-xs uppercase tracking-wider font-semibold transition-all shadow-md active:scale-95 cursor-pointer shrink-0 w-full sm:w-auto"
                     >
                       <Plus className="w-4 h-4" />
                       <span>Add Experience</span>
                     </button>
                   </div>
 
+                  <div className="relative max-w-md">
+                    <Search className="w-4 h-4 text-[#8B5E35] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <input
+                      type="text"
+                      value={listSearch}
+                      onChange={(e) => setListSearch(e.target.value)}
+                      placeholder="Quick search experiences..."
+                      className="w-full pl-10 pr-4 py-2.5 rounded-full border border-[#E9E0D2] bg-[#FFFCF5]/60 focus:bg-white text-xs outline-none focus:border-[#183D2B]"
+                    />
+                  </div>
+
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {content?.experiences?.map((exp: any, idx: number) => (
+                    {(content?.experiences || [])
+                      .filter((exp: any) =>
+                        !listSearch.trim() ||
+                        `${exp.title} ${exp.locations}`.toLowerCase().includes(listSearch.trim().toLowerCase())
+                      )
+                      .map((exp: any, idx: number) => (
                       <div
                         key={exp.id}
                         {...getDragProps("experiences", idx)}
@@ -2489,14 +2687,14 @@ export default function AdminPage() {
 
               {/* SECTION: TRAVEL WITH JIBU */}
               {activeTab === "journeys" && (
-                <div className="space-y-6">
-                  <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-4 border-b border-[#E9E0D2]">
+                <div className="space-y-5">
+                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 pb-4 border-b border-[#E9E0D2]">
                     <div>
                       <h2 className="text-xl sm:text-2xl font-serif font-bold text-[#183D2B]">
-                        Signature Journeys & Routes
+                        Signature Journeys &amp; Routes
                       </h2>
                       <p className="text-xs text-[#242424]/70 font-light">
-                        Manage private curated itineraries, durations, routes, and signature stays.
+                        Add, edit, or reorder your private multi-day routes and trip durations.
                       </p>
                     </div>
 
@@ -2516,15 +2714,31 @@ export default function AdminPage() {
                           },
                         })
                       }
-                      className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#183D2B] hover:bg-[#8B5E35] text-white text-xs uppercase tracking-wider font-semibold transition-all shadow-md active:scale-95 cursor-pointer shrink-0"
+                      className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-[#183D2B] hover:bg-[#8B5E35] text-white text-xs uppercase tracking-wider font-semibold transition-all shadow-md active:scale-95 cursor-pointer shrink-0 w-full sm:w-auto"
                     >
                       <Plus className="w-4 h-4" />
                       <span>Add Journey</span>
                     </button>
                   </div>
 
+                  <div className="relative max-w-md">
+                    <Search className="w-4 h-4 text-[#8B5E35] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <input
+                      type="text"
+                      value={listSearch}
+                      onChange={(e) => setListSearch(e.target.value)}
+                      placeholder="Quick search journeys..."
+                      className="w-full pl-10 pr-4 py-2.5 rounded-full border border-[#E9E0D2] bg-[#FFFCF5]/60 focus:bg-white text-xs outline-none focus:border-[#183D2B]"
+                    />
+                  </div>
+
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {content?.journeys?.map((j: any, idx: number) => (
+                    {(content?.journeys || [])
+                      .filter((j: any) =>
+                        !listSearch.trim() ||
+                        `${j.title} ${j.route}`.toLowerCase().includes(listSearch.trim().toLowerCase())
+                      )
+                      .map((j: any, idx: number) => (
                       <div
                         key={j.id}
                         {...getDragProps("journeys", idx)}
@@ -2707,14 +2921,14 @@ export default function AdminPage() {
 
               {/* SECTION: HANDPICKED STAYS */}
               {activeTab === "stays" && (
-                <div className="space-y-6">
+                <div className="space-y-5">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#E9E0D2]">
                     <div>
                       <h2 className="text-xl sm:text-2xl font-serif font-bold text-[#183D2B]">
                         Handpicked Stays &amp; Retreats
                       </h2>
                       <p className="text-xs text-[#242424]/70 font-light">
-                        Manage plantation bungalows, heritage homes, houseboats, and boutique retreats with Published / Draft visibility.
+                        Add bungalows, heritage homes, houseboats, and retreats. Switch between Visible or Hidden anytime.
                       </p>
                     </div>
 
@@ -2730,7 +2944,7 @@ export default function AdminPage() {
                             category: "Heritage Bungalow",
                             shortVibe: "",
                             description: "",
-                            highlights: ["", ""],
+                            highlights: [],
                             image: "",
                             status: "published",
                             relatedDestinations: [],
@@ -2738,12 +2952,25 @@ export default function AdminPage() {
                           },
                         })
                       }
-                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#183D2B] hover:bg-[#8B5E35] text-white text-xs uppercase tracking-wider font-semibold transition-all shadow-md active:scale-95 cursor-pointer"
+                      className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-[#183D2B] hover:bg-[#8B5E35] text-white text-xs uppercase tracking-wider font-semibold transition-all shadow-md active:scale-95 cursor-pointer w-full sm:w-auto"
                     >
                       <Plus className="w-4 h-4" />
                       <span>Add Stay</span>
                     </button>
                   </div>
+
+                  {(content?.stays || []).length > 0 && (
+                    <div className="relative max-w-md">
+                      <Search className="w-4 h-4 text-[#8B5E35] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <input
+                        type="text"
+                        value={listSearch}
+                        onChange={(e) => setListSearch(e.target.value)}
+                        placeholder="Quick search stays by name or location..."
+                        className="w-full pl-10 pr-4 py-2.5 rounded-full border border-[#E9E0D2] bg-[#FFFCF5]/60 focus:bg-white text-xs outline-none focus:border-[#183D2B]"
+                      />
+                    </div>
+                  )}
 
                   {(content?.stays || []).length === 0 ? (
                     <div className="p-10 rounded-2xl bg-[#FFFCF5] border border-[#E9E0D2] text-center space-y-2">
@@ -2752,16 +2979,21 @@ export default function AdminPage() {
                         No Stays Added Yet
                       </h4>
                       <p className="text-xs text-[#242424]/60 max-w-md mx-auto font-light">
-                        Add character properties here to display them under Ways to Travel &amp; Stays and link them directly to Destination and Journey pages.
+                        Add your favourite bungalows, retreats, and homestays here so visitors can explore them on your website.
                       </p>
                     </div>
                   ) : (
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                      {(content?.stays || []).map((stay: any, idx: number) => (
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                      {(content?.stays || [])
+                        .filter((stay: any) =>
+                          !listSearch.trim() ||
+                          `${stay.name} ${stay.location} ${stay.category}`.toLowerCase().includes(listSearch.trim().toLowerCase())
+                        )
+                        .map((stay: any, idx: number) => (
                         <div
                           key={stay.id || stay._id || idx}
                           {...getDragProps("stays", idx)}
-                          className={`rounded-3xl bg-white border border-[#E9E0D2] overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col justify-between ${getDragHighlightClass("stays", idx)}`}
+                          className={`rounded-3xl bg-white border border-[#E9E0D2] overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col justify-between h-full ${getDragHighlightClass("stays", idx)}`}
                         >
                           <div className="relative h-44 w-full bg-neutral-100 overflow-hidden">
                             <img
@@ -2769,33 +3001,33 @@ export default function AdminPage() {
                               alt={stay.name}
                               className="w-full h-full object-cover"
                             />
-                            <div className="absolute top-3 left-3 bg-[#183D2B]/90 backdrop-blur-md px-2.5 py-1 rounded-full text-[10px] uppercase font-semibold text-white tracking-wider">
+                            <div className="absolute top-3 left-3 bg-[#183D2B]/90 backdrop-blur-md px-2.5 py-1 rounded-full text-[10px] uppercase font-semibold text-white tracking-wider max-w-[60%] truncate">
                               {stay.category}
                             </div>
                             <button
                               type="button"
                               onClick={() => handleTogglePublishStatus("stay", stay)}
-                              className={`absolute top-3 right-3 text-[10px] uppercase tracking-wider font-bold px-2.5 py-0.5 rounded-full cursor-pointer ${
+                              className={`absolute top-3 right-3 text-[10px] uppercase tracking-wider font-bold px-2.5 py-1 rounded-full cursor-pointer ${
                                 stay.status === "draft"
                                   ? "bg-amber-100 text-amber-800 border border-amber-300"
                                   : "bg-emerald-100 text-emerald-800 border border-emerald-300"
                               }`}
-                              title="Click to toggle Published / Draft"
+                              title="Tap to show or hide on website"
                             >
-                              {stay.status === "draft" ? "Draft" : "Published"}
+                              {stay.status === "draft" ? "Hidden Draft" : "Visible"}
                             </button>
                           </div>
 
-                          <div className="p-5 flex-1 flex flex-col justify-between space-y-3">
-                            <div>
-                              <span className="text-[10px] uppercase tracking-wider text-[#8B5E35] font-semibold block">
+                          <div className="p-5 flex-1 flex flex-col justify-between space-y-3 min-w-0">
+                            <div className="min-w-0">
+                              <span className="text-[10px] uppercase tracking-wider text-[#8B5E35] font-semibold block truncate">
                                 {stay.location}
                               </span>
-                              <h3 className="text-base font-serif font-bold text-[#183D2B] leading-snug mt-1">
+                              <h3 className="text-base font-serif font-bold text-[#183D2B] leading-snug mt-1 line-clamp-2 break-words">
                                 {stay.name}
                               </h3>
-                              <p className="text-xs text-[#242424]/75 font-light line-clamp-3 mt-1.5 leading-relaxed">
-                                {stay.description || stay.shortVibe}
+                              <p className="text-xs text-[#242424]/75 font-light line-clamp-3 mt-1.5 leading-relaxed break-words">
+                                {stay.overview || stay.description || stay.shortVibe}
                               </p>
                             </div>
 
@@ -2803,11 +3035,15 @@ export default function AdminPage() {
                               {renderReorderControls("stays", idx, content?.stays?.length || 0)}
                               <div className="flex items-center gap-1.5">
                                 <button
+                                  type="button"
                                   onClick={() =>
                                     setEditModal({
                                       section: "stay",
                                       isNew: false,
-                                      data: { ...stay },
+                                      data: {
+                                        ...stay,
+                                        description: stay.overview || stay.description || "",
+                                      },
                                     })
                                   }
                                   className="p-2 rounded-xl text-[#183D2B] hover:bg-[#183D2B]/10 transition-colors cursor-pointer"
@@ -2816,6 +3052,7 @@ export default function AdminPage() {
                                   <Edit2 className="w-4 h-4" />
                                 </button>
                                 <button
+                                  type="button"
                                   onClick={() =>
                                     setDeleteModal({
                                       type: "stay",
@@ -2841,17 +3078,18 @@ export default function AdminPage() {
               {/* SECTION: GOOGLE REVIEWS */}
               {activeTab === "reviews" && (
                 <div className="space-y-6">
-                  <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-4 border-b border-[#E9E0D2]">
+                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 pb-4 border-b border-[#E9E0D2]">
                     <div>
                       <h2 className="text-xl sm:text-2xl font-serif font-bold text-[#183D2B]">
-                        Google Reviews & Testimonials
+                        Google Reviews &amp; Guest Reflections
                       </h2>
                       <p className="text-xs text-[#242424]/70 font-light">
-                        Add, edit, and maintain authentic client testimonials and owner replies.
+                        Add guest reviews and set your direct Google Business Profile link. The top 4 appear on the homepage and all reviews appear on the Reviews page.
                       </p>
                     </div>
 
                     <button
+                      type="button"
                       onClick={() =>
                         setEditModal({
                           section: "review",
@@ -2861,22 +3099,104 @@ export default function AdminPage() {
                             location: "",
                             rating: 5,
                             relativeTime: "Recently",
-                            tripType: "Bespoke Kerala Journey",
+                            tripType: "Private Kerala Journey",
                             text: "",
-                            ownerResponseDate: "Recently",
+                            sourceLabel: "Google Review",
+                            sourceUrl: "",
+                            isVerifiedGenuine: true,
+                            status: "published",
+                            ownerResponseDate: "",
                             ownerResponseText: "",
                           },
                         })
                       }
-                      className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#183D2B] hover:bg-[#8B5E35] text-white text-xs uppercase tracking-wider font-semibold transition-all shadow-md active:scale-95 cursor-pointer shrink-0"
+                      className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-[#183D2B] hover:bg-[#8B5E35] text-white text-xs uppercase tracking-wider font-semibold transition-all shadow-md active:scale-95 cursor-pointer shrink-0 w-full sm:w-auto"
                     >
                       <Plus className="w-4 h-4" />
                       <span>Add Review</span>
                     </button>
                   </div>
 
+                  {/* Direct Google Profile Link Manager Card */}
+                  <div className="p-4 sm:p-5 rounded-2xl bg-[#FFFCF5] border border-[#E9E0D2] space-y-3">
+                    <div className="flex items-center gap-2.5">
+                      <GoogleOfficialIcon className="w-5 h-5 shrink-0" />
+                      <div>
+                        <h3 className="text-xs sm:text-sm font-bold text-[#183D2B]">
+                          Your Google Profile Link
+                        </h3>
+                        <p className="text-[11px] text-[#242424]/65 font-light">
+                          Paste your official Google Business Profile link so the &ldquo;View Google Profile&rdquo; button sends visitors straight to your Google page.
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-col sm:flex-row gap-2.5">
+                      <input
+                        type="url"
+                        value={googleProfileInput}
+                        onChange={(e) => setGoogleProfileInput(e.target.value)}
+                        placeholder="https://g.page/r/... or https://maps.app.goo.gl/..."
+                        className="flex-1 px-3.5 py-2.5 rounded-xl border border-[#E9E0D2] bg-white text-xs focus:border-[#183D2B] outline-none"
+                      />
+                      <button
+                        type="button"
+                        disabled={savingAction === "google-link"}
+                        onClick={async () => {
+                          setSavingAction("google-link");
+                          try {
+                            const res = await fetch("/api/content/contact", {
+                              method: "PUT",
+                              headers: { "Content-Type": "application/json" },
+                              body: JSON.stringify({
+                                googleBusinessProfileUrl: googleProfileInput,
+                                tripAdvisorUrl: tripAdvisorInput,
+                              }),
+                            });
+                            if (res.ok) {
+                              showToast("Google Profile link saved!");
+                              loadContent();
+                            } else {
+                              showToast("Could not save Google Profile link.", "error");
+                            }
+                          } catch {
+                            showToast("Connection issue while saving Google link.", "error");
+                          } finally {
+                            setSavingAction(null);
+                          }
+                        }}
+                        className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#183D2B] hover:bg-[#8B5E35] disabled:opacity-60 text-white text-xs font-semibold transition-colors cursor-pointer shrink-0"
+                      >
+                        {savingAction === "google-link" ? (
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        ) : (
+                          <Save className="w-3.5 h-3.5" />
+                        )}
+                        <span>Save Google Link</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  {reviewList.length > 0 && (
+                    <div className="relative max-w-md">
+                      <Search className="w-4 h-4 text-[#8B5E35] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <input
+                        type="text"
+                        value={listSearch}
+                        onChange={(e) => setListSearch(e.target.value)}
+                        placeholder="Search reviews by guest name or place..."
+                        className="w-full pl-10 pr-4 py-2.5 rounded-full border border-[#E9E0D2] bg-[#FFFCF5]/60 focus:bg-white text-xs outline-none focus:border-[#183D2B]"
+                      />
+                    </div>
+                  )}
+
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {content?.reviews?.map((r: any, idx: number) => (
+                    {reviewList
+                      .filter((r: any) =>
+                        !listSearch.trim() ||
+                        `${r.author} ${r.location} ${r.text}`.toLowerCase().includes(listSearch.trim().toLowerCase())
+                      )
+                      .map((r: any, idx: number) => (
                       <div
                         key={r._id || r.id}
                         {...getDragProps("reviews", idx)}
@@ -2966,10 +3286,10 @@ export default function AdminPage() {
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#E9E0D2]">
                     <div>
                       <h2 className="text-xl sm:text-2xl font-serif font-bold text-[#183D2B]">
-                        Hero Section Headings, Description &amp; Slides
+                        Home Banner Heading, Subtitle &amp; Slides
                       </h2>
                       <p className="text-xs text-[#242424]/70 font-light">
-                        Edit the main Hero headline &amp; supporting description, or add, edit, and delete background slides.
+                        Edit the main home banner headline and subtitle, or add, update, and reorder background slides.
                       </p>
                     </div>
                     <button
@@ -3017,13 +3337,13 @@ export default function AdminPage() {
                         });
                         if (res.ok) {
                           markFormSaved("hero-copy");
-                          showToast("Hero main heading & description saved!");
+                          showToast("Home banner heading & description saved!");
                           loadContent();
                         } else {
-                          showToast("Failed to save Hero copy.", "error");
+                          showToast("Could not save banner heading.", "error");
                         }
                       } catch {
-                        showToast("Network error saving Hero copy.", "error");
+                        showToast("Connection issue while saving banner text.", "error");
                       } finally {
                         setSavingAction(null);
                       }
@@ -3032,16 +3352,17 @@ export default function AdminPage() {
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-semibold uppercase tracking-wider text-[#8B5E35]">
-                        Main Hero Headline &amp; Supporting Copy
+                        Main Home Banner Heading &amp; Subtitle
                       </span>
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div>
                         <label className="block text-xs font-semibold uppercase text-[#183D2B] mb-1">
-                          Headline Line 1
+                          Headline Line 1 (max 70 letters)
                         </label>
                         <input
                           name="heroTitleLead"
+                          maxLength={70}
                           defaultValue={content?.about?.heroTitleLead || "Kerala & South India,"}
                           required
                           className="w-full px-3.5 py-2.5 rounded-xl border border-[#E9E0D2] text-xs bg-white focus:border-[#183D2B] outline-none"
@@ -3049,10 +3370,11 @@ export default function AdminPage() {
                       </div>
                       <div>
                         <label className="block text-xs font-semibold uppercase text-[#183D2B] mb-1">
-                          Headline Line 2 (Italic Accent)
+                          Headline Line 2 — Gold Italic (max 70 letters)
                         </label>
                         <input
                           name="heroTitleAccent"
+                          maxLength={70}
                           defaultValue={content?.about?.heroTitleAccent || "thoughtfully planned around you."}
                           required
                           className="w-full px-3.5 py-2.5 rounded-xl border border-[#E9E0D2] text-xs bg-white focus:border-[#183D2B] outline-none"
@@ -3061,11 +3383,12 @@ export default function AdminPage() {
                     </div>
                     <div>
                       <label className="block text-xs font-semibold uppercase text-[#183D2B] mb-1">
-                        Hero Supporting Description
+                        Supporting Subtitle (max 190 letters)
                       </label>
                       <textarea
                         name="heroDescription"
                         rows={2}
+                        maxLength={190}
                         defaultValue={
                           content?.about?.heroDescription ||
                           "Private, personalised journeys. Handpicked stays. Authentic local experiences. Personally curated by Jibu Thomas."
@@ -3081,7 +3404,7 @@ export default function AdminPage() {
                         className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#183D2B] hover:bg-[#8B5E35] disabled:opacity-60 text-white text-xs uppercase tracking-wider font-semibold transition-all shadow-sm cursor-pointer"
                       >
                         {savingAction === "hero-copy" ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
-                        <span>{savingAction === "hero-copy" ? "Saving..." : "Save Hero Headline & Description"}</span>
+                        <span>{savingAction === "hero-copy" ? "Saving..." : "Save Home Banner Text"}</span>
                       </button>
                     </div>
                   </form>
@@ -3110,7 +3433,7 @@ export default function AdminPage() {
                           </p>
                         </div>
 
-                        <div className="flex items-center gap-2 shrink-0">
+                        <div className="flex flex-wrap items-center gap-2 shrink-0">
                           {renderReorderControls("heroSlides", idx, content?.heroSlides?.length || 0)}
                           <button
                             type="button"
@@ -3481,7 +3804,7 @@ export default function AdminPage() {
 
                     <div className="md:col-span-2">
                       <label className="block text-xs font-semibold uppercase tracking-wider text-[#183D2B] mb-2">
-                        Kerala Atelier Physical Address
+                        Office Address / Home Base
                       </label>
                       <input
                         name="address"
@@ -3492,7 +3815,7 @@ export default function AdminPage() {
 
                     <div className="md:col-span-2">
                       <label className="block text-xs font-semibold uppercase tracking-wider text-[#183D2B] mb-2">
-                        Default WhatsApp Message Preset
+                        Default WhatsApp Greeting Message
                       </label>
                       <input
                         name="whatsappMessage"
@@ -3503,18 +3826,18 @@ export default function AdminPage() {
 
                     <div>
                       <label className="block text-xs font-semibold uppercase tracking-wider text-[#183D2B] mb-2">
-                        Concierge Banner Title
+                        Consultation Heading
                       </label>
                       <input
                         name="conciergeTitle"
-                        defaultValue={content?.contactInfo?.conciergeTitle || "Private Concierge & Direct Atelier Access"}
+                        defaultValue={content?.contactInfo?.conciergeTitle || "Direct Consultation with Jibu Thomas"}
                         className="w-full px-4 py-3 rounded-2xl border border-[#E9E0D2] focus:border-[#183D2B] outline-none text-xs"
                       />
                     </div>
 
                     <div>
                       <label className="block text-xs font-semibold uppercase tracking-wider text-[#183D2B] mb-2">
-                        Concierge Subtitle
+                        Consultation Subheading
                       </label>
                       <input
                         name="conciergeSubtitle"
@@ -3525,11 +3848,11 @@ export default function AdminPage() {
 
                     <div className="md:col-span-2">
                       <label className="block text-xs font-semibold uppercase tracking-wider text-[#183D2B] mb-2">
-                        Concierge Reassurance Note
+                        Short Reply Note
                       </label>
                       <input
                         name="conciergeNote"
-                        defaultValue={content?.contactInfo?.conciergeNote || "Expect a response within 4 hours. No obligation."}
+                        defaultValue={content?.contactInfo?.conciergeNote || "Personalised assistance before, during, and throughout your journey."}
                         className="w-full px-4 py-3 rounded-2xl border border-[#E9E0D2] focus:border-[#183D2B] outline-none text-xs"
                       />
                     </div>
@@ -3899,11 +4222,8 @@ export default function AdminPage() {
                                     : "bg-emerald-100 text-emerald-800 border border-emerald-300"
                                 }`}
                               >
-                                {art.status === "draft" ? "Draft" : "Published"}
+                                {art.status === "draft" ? "Hidden Draft" : "Visible"}
                               </button>
-                              <span className="text-[11px] text-[#242424]/50 font-mono">
-                                {art.id}
-                              </span>
                             </div>
                             <div className="flex items-center gap-1.5">
                               <button
@@ -3999,9 +4319,6 @@ export default function AdminPage() {
                                 {faq.category}
                               </span>
                             )}
-                            <span className="text-[11px] text-[#242424]/40 font-mono">
-                              Order: {faq.order ?? idx + 1}
-                            </span>
                             <button
                               type="button"
                               onClick={() => handleTogglePublishStatus("faq", faq)}
@@ -4011,7 +4328,7 @@ export default function AdminPage() {
                                   : "bg-emerald-100 text-emerald-800 border border-emerald-300"
                               }`}
                             >
-                              {faq.status === "draft" ? "Draft" : "Published"}
+                              {faq.status === "draft" ? "Hidden Draft" : "Visible"}
                             </button>
                           </div>
 
@@ -4064,25 +4381,27 @@ export default function AdminPage() {
         </main>
       </div>
 
-      {/* EDIT / CREATE MODAL */}
+      {/* EDIT / CREATE MODAL (Mobile Bottom-Sheet & Desktop Centered Dialog) */}
       {editModal && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 overflow-hidden">
-          <div className="bg-white rounded-3xl border border-[#E9E0D2] max-w-2xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-6 overflow-hidden">
+          <div className="bg-white rounded-t-3xl sm:rounded-3xl border border-[#E9E0D2] max-w-2xl w-full max-h-[92dvh] flex flex-col shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
             {/* STICKY HEADER - NEVER CUT OFF ON ANY SCREEN */}
-            <div className="flex items-center justify-between p-5 sm:p-6 border-b border-[#E9E0D2] shrink-0 bg-white">
-              <div>
-                <h3 className="text-lg sm:text-xl font-serif font-bold text-[#183D2B]">
-                  {editModal.isNew ? `Add New ${editModal.section}` : `Edit ${editModal.section}`}
+            <div className="flex items-center justify-between p-4 sm:p-6 border-b border-[#E9E0D2] shrink-0 bg-white">
+              <div className="min-w-0 pr-2">
+                <h3 className="text-lg sm:text-xl font-serif font-bold text-[#183D2B] truncate">
+                  {editModal.isNew
+                    ? `Add ${MODAL_SECTION_LABELS[editModal.section] || editModal.section}`
+                    : `Edit ${MODAL_SECTION_LABELS[editModal.section] || editModal.section}`}
                 </h3>
                 <p className="text-[11px] text-[#242424]/60 font-light mt-0.5">
-                  Fill in the details below. Changes reflect on the live website immediately upon saving.
+                  Updates appear on your website right away once you tap Save.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setEditModal(null)}
-                className="p-2 rounded-full text-[#242424]/60 hover:text-[#183D2B] hover:bg-[#183D2B]/5 transition-colors cursor-pointer shrink-0"
-                title="Close modal"
+                className="p-2.5 rounded-full text-[#242424]/60 hover:text-[#183D2B] hover:bg-[#183D2B]/5 transition-colors cursor-pointer shrink-0"
+                title="Close"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -4090,16 +4409,16 @@ export default function AdminPage() {
 
             {/* SCROLLABLE FORM BODY & STICKY FOOTER */}
             <form onSubmit={handleSaveEntity} className="flex flex-col flex-1 min-h-0 overflow-hidden">
-              <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-4">
-              {/* Universal Draft / Published Visibility Bar */}
+              <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4">
+              {/* Universal Visibility Bar */}
               {["destination", "experience", "journey", "stay", "review", "journal", "faq"].includes(editModal.section) && (
                 <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-2xl bg-[#FFFCF5] border border-[#E9E0D2]">
                   <div>
                     <span className="text-[10px] uppercase tracking-widest text-[#8B5E35] font-semibold block">
-                      Publishing Visibility
+                      Website Visibility
                     </span>
                     <span className="text-xs text-[#242424]/75 font-light">
-                      Draft items stay saved in MongoDB but are hidden from public visitors.
+                      Hidden drafts stay saved privately here and will not show on your live site.
                     </span>
                   </div>
                   <div className="flex items-center gap-1.5">
@@ -4115,7 +4434,7 @@ export default function AdminPage() {
                               data: { ...editModal.data, status: st },
                             })
                           }
-                          className={`px-3.5 py-1.5 rounded-full text-[11px] uppercase tracking-wider font-semibold cursor-pointer border transition-colors ${
+                          className={`px-3.5 py-2 rounded-full text-[11px] uppercase tracking-wider font-semibold cursor-pointer border transition-colors ${
                             active
                               ? st === "published"
                                 ? "bg-emerald-700 text-white border-emerald-700"
@@ -4123,7 +4442,7 @@ export default function AdminPage() {
                               : "bg-white text-[#242424]/70 border-[#E9E0D2]"
                           }`}
                         >
-                          {st}
+                          {st === "published" ? "Visible" : "Hidden Draft"}
                         </button>
                       );
                     })}
@@ -4142,6 +4461,7 @@ export default function AdminPage() {
                       <input
                         type="text"
                         required
+                        maxLength={60}
                         value={editModal.data.name || ""}
                         onChange={(e) =>
                           setEditModal({
@@ -4151,6 +4471,7 @@ export default function AdminPage() {
                         }
                         className="w-full px-3.5 py-2.5 rounded-xl border border-[#E9E0D2] text-xs focus:border-[#183D2B] outline-none"
                       />
+                      <FieldLimitMeta value={editModal.data.name} max={60} hint="Keep place names brief" />
                     </div>
 
                     <div>
@@ -4194,11 +4515,12 @@ export default function AdminPage() {
 
                   <div>
                     <label className="block text-xs font-semibold uppercase tracking-wider text-[#183D2B] mb-1.5">
-                      Short Atmosphere Vibe * (1 line)
+                      Short Atmosphere Line * (1 line on cards)
                     </label>
                     <input
                       type="text"
                       required
+                      maxLength={110}
                       value={editModal.data.shortVibe || ""}
                       onChange={(e) =>
                         setEditModal({
@@ -4208,15 +4530,21 @@ export default function AdminPage() {
                       }
                       className="w-full px-3.5 py-2.5 rounded-xl border border-[#E9E0D2] text-xs focus:border-[#183D2B] outline-none"
                     />
+                    <FieldLimitMeta
+                      value={editModal.data.shortVibe}
+                      max={110}
+                      hint="Under 90 letters looks neatest on destination cards"
+                    />
                   </div>
 
                   <div>
                     <label className="block text-xs font-semibold uppercase tracking-wider text-[#183D2B] mb-1.5">
-                      Detailed Narrative Overview *
+                      Full Overview Description *
                     </label>
                     <textarea
                       rows={3}
                       required
+                      maxLength={1200}
                       value={editModal.data.overview || ""}
                       onChange={(e) =>
                         setEditModal({
@@ -4225,6 +4553,11 @@ export default function AdminPage() {
                         })
                       }
                       className="w-full px-3.5 py-2.5 rounded-xl border border-[#E9E0D2] text-xs focus:border-[#183D2B] outline-none"
+                    />
+                    <FieldLimitMeta
+                      value={editModal.data.overview}
+                      max={1200}
+                      hint="Cards show a short preview with a link to the full guide"
                     />
                   </div>
 
@@ -4338,6 +4671,7 @@ export default function AdminPage() {
                     <input
                       type="text"
                       required
+                      maxLength={75}
                       value={editModal.data.title || ""}
                       onChange={(e) =>
                         setEditModal({
@@ -4347,6 +4681,7 @@ export default function AdminPage() {
                       }
                       className="w-full px-3.5 py-2.5 rounded-xl border border-[#E9E0D2] text-xs focus:border-[#183D2B] outline-none"
                     />
+                    <FieldLimitMeta value={editModal.data.title} max={75} hint="Clear, concise title for cards" />
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -4389,11 +4724,12 @@ export default function AdminPage() {
 
                   <div>
                     <label className="block text-xs font-semibold uppercase tracking-wider text-[#183D2B] mb-1.5">
-                      Narrative Description *
+                      Experience Description *
                     </label>
                     <textarea
                       rows={3}
                       required
+                      maxLength={1200}
                       value={editModal.data.description || ""}
                       onChange={(e) =>
                         setEditModal({
@@ -4402,6 +4738,11 @@ export default function AdminPage() {
                         })
                       }
                       className="w-full px-3.5 py-2.5 rounded-xl border border-[#E9E0D2] text-xs focus:border-[#183D2B] outline-none"
+                    />
+                    <FieldLimitMeta
+                      value={editModal.data.description}
+                      max={1200}
+                      hint="Long descriptions neatly link to the full experience page"
                     />
                   </div>
 
@@ -4514,6 +4855,7 @@ export default function AdminPage() {
                     <input
                       type="text"
                       required
+                      maxLength={75}
                       value={editModal.data.title || ""}
                       onChange={(e) =>
                         setEditModal({
@@ -4523,6 +4865,7 @@ export default function AdminPage() {
                       }
                       className="w-full px-3.5 py-2.5 rounded-xl border border-[#E9E0D2] text-xs focus:border-[#183D2B] outline-none"
                     />
+                    <FieldLimitMeta value={editModal.data.title} max={75} hint="Fits cleanly inside journey square cards" />
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -4565,11 +4908,12 @@ export default function AdminPage() {
 
                   <div>
                     <label className="block text-xs font-semibold uppercase tracking-wider text-[#183D2B] mb-1.5">
-                      Short Atmosphere Vibe *
+                      Short Tagline * (1 line)
                     </label>
                     <input
                       type="text"
                       required
+                      maxLength={100}
                       value={editModal.data.shortVibe || ""}
                       onChange={(e) =>
                         setEditModal({
@@ -4579,6 +4923,7 @@ export default function AdminPage() {
                       }
                       className="w-full px-3.5 py-2.5 rounded-xl border border-[#E9E0D2] text-xs focus:border-[#183D2B] outline-none"
                     />
+                    <FieldLimitMeta value={editModal.data.shortVibe} max={100} />
                   </div>
 
                   <div>
@@ -4666,6 +5011,7 @@ export default function AdminPage() {
                       <input
                         type="text"
                         required
+                        maxLength={75}
                         value={editModal.data.name || ""}
                         onChange={(e) =>
                           setEditModal({
@@ -4676,14 +5022,16 @@ export default function AdminPage() {
                         placeholder="e.g. Tea Bungalow Retreat"
                         className="w-full px-3.5 py-2.5 rounded-xl border border-[#E9E0D2] text-xs focus:border-[#183D2B] outline-none"
                       />
+                      <FieldLimitMeta value={editModal.data.name} max={75} />
                     </div>
                     <div>
                       <label className="block text-xs font-semibold uppercase tracking-wider text-[#183D2B] mb-1.5">
-                        Stay Category *
+                        Stay Type *
                       </label>
                       <input
                         type="text"
                         required
+                        maxLength={45}
                         value={editModal.data.category || ""}
                         onChange={(e) =>
                           setEditModal({
@@ -4694,6 +5042,7 @@ export default function AdminPage() {
                         placeholder="e.g. Heritage Bungalow, Backwater Villa"
                         className="w-full px-3.5 py-2.5 rounded-xl border border-[#E9E0D2] text-xs focus:border-[#183D2B] outline-none"
                       />
+                      <FieldLimitMeta value={editModal.data.category} max={45} />
                     </div>
                   </div>
 
@@ -4704,6 +5053,7 @@ export default function AdminPage() {
                     <input
                       type="text"
                       required
+                      maxLength={60}
                       value={editModal.data.location || ""}
                       onChange={(e) =>
                         setEditModal({
@@ -4713,15 +5063,17 @@ export default function AdminPage() {
                       }
                       className="w-full px-3.5 py-2.5 rounded-xl border border-[#E9E0D2] text-xs focus:border-[#183D2B] outline-none"
                     />
+                    <FieldLimitMeta value={editModal.data.location} max={60} />
                   </div>
 
                   <div>
                     <label className="block text-xs font-semibold uppercase tracking-wider text-[#183D2B] mb-1.5">
-                      Short Atmosphere Line *
+                      Short Tagline * (1 line on stay cards)
                     </label>
                     <input
                       type="text"
                       required
+                      maxLength={105}
                       value={editModal.data.shortVibe || ""}
                       onChange={(e) =>
                         setEditModal({
@@ -4729,17 +5081,24 @@ export default function AdminPage() {
                           data: { ...editModal.data, shortVibe: e.target.value },
                         })
                       }
+                      placeholder="e.g. Quiet hilltop colonial house above mist-draped tea gardens"
                       className="w-full px-3.5 py-2.5 rounded-xl border border-[#E9E0D2] text-xs focus:border-[#183D2B] outline-none"
+                    />
+                    <FieldLimitMeta
+                      value={editModal.data.shortVibe}
+                      max={105}
+                      hint="Best kept under 90 letters so all stay cards line up evenly"
                     />
                   </div>
 
                   <div>
                     <label className="block text-xs font-semibold uppercase tracking-wider text-[#183D2B] mb-1.5">
-                      Description *
+                      Full Description *
                     </label>
                     <textarea
                       rows={3}
                       required
+                      maxLength={1000}
                       value={editModal.data.description || ""}
                       onChange={(e) =>
                         setEditModal({
@@ -4747,6 +5106,39 @@ export default function AdminPage() {
                           data: { ...editModal.data, description: e.target.value },
                         })
                       }
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#E9E0D2] text-xs focus:border-[#183D2B] outline-none"
+                    />
+                    <FieldLimitMeta
+                      value={editModal.data.description}
+                      max={1000}
+                      hint="Cards show 3 lines with a 'View Stay Details' popup for longer text"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold uppercase tracking-wider text-[#183D2B] mb-1.5">
+                      Stay Highlights (Optional — separate with commas)
+                    </label>
+                    <input
+                      type="text"
+                      value={
+                        Array.isArray(editModal.data.highlights)
+                          ? editModal.data.highlights.join(", ")
+                          : editModal.data.highlights || ""
+                      }
+                      onChange={(e) =>
+                        setEditModal({
+                          ...editModal,
+                          data: {
+                            ...editModal.data,
+                            highlights: e.target.value
+                              .split(",")
+                              .map((s) => s.trim())
+                              .filter(Boolean),
+                          },
+                        })
+                      }
+                      placeholder="e.g. Veranda Breakfast, Private Estate Walks, Quiet Rooms"
                       className="w-full px-3.5 py-2.5 rounded-xl border border-[#E9E0D2] text-xs focus:border-[#183D2B] outline-none"
                     />
                   </div>
@@ -4783,6 +5175,7 @@ export default function AdminPage() {
                       <input
                         type="text"
                         required
+                        maxLength={100}
                         value={editModal.data.title || ""}
                         onChange={(e) =>
                           setEditModal({
@@ -4792,6 +5185,7 @@ export default function AdminPage() {
                         }
                         className="w-full px-3.5 py-2.5 rounded-xl border border-[#E9E0D2] text-xs focus:border-[#183D2B] outline-none"
                       />
+                      <FieldLimitMeta value={editModal.data.title} max={100} hint="Keep titles clear and scannable" />
                     </div>
 
                     <div>
@@ -4814,11 +5208,12 @@ export default function AdminPage() {
 
                   <div>
                     <label className="block text-xs font-semibold uppercase tracking-wider text-[#183D2B] mb-1.5">
-                      Short Atmosphere Vibe *
+                      Short Tagline * (1 line)
                     </label>
                     <input
                       type="text"
                       required
+                      maxLength={100}
                       value={editModal.data.shortVibe || ""}
                       onChange={(e) =>
                         setEditModal({
@@ -4828,6 +5223,7 @@ export default function AdminPage() {
                       }
                       className="w-full px-3.5 py-2.5 rounded-xl border border-[#E9E0D2] text-xs focus:border-[#183D2B] outline-none"
                     />
+                    <FieldLimitMeta value={editModal.data.shortVibe} max={100} />
                   </div>
 
                   <div>
@@ -4851,11 +5247,12 @@ export default function AdminPage() {
 
                   <div>
                     <label className="block text-xs font-semibold uppercase tracking-wider text-[#183D2B] mb-1.5">
-                      Detailed Description *
+                      Full Description *
                     </label>
                     <textarea
                       rows={3}
                       required
+                      maxLength={700}
                       value={editModal.data.description || ""}
                       onChange={(e) =>
                         setEditModal({
@@ -4864,6 +5261,11 @@ export default function AdminPage() {
                         })
                       }
                       className="w-full px-3.5 py-2.5 rounded-xl border border-[#E9E0D2] text-xs focus:border-[#183D2B] outline-none"
+                    />
+                    <FieldLimitMeta
+                      value={editModal.data.description}
+                      max={700}
+                      hint="Long descriptions neatly show a 'View Full Details' button"
                     />
                   </div>
 
@@ -4900,11 +5302,12 @@ export default function AdminPage() {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label className="block text-xs font-semibold uppercase tracking-wider text-[#183D2B] mb-1.5">
-                        Author Name *
+                        Guest Name *
                       </label>
                       <input
                         type="text"
                         required
+                        maxLength={60}
                         value={editModal.data.author || ""}
                         onChange={(e) =>
                           setEditModal({
@@ -4918,11 +5321,12 @@ export default function AdminPage() {
 
                     <div>
                       <label className="block text-xs font-semibold uppercase tracking-wider text-[#183D2B] mb-1.5">
-                        Location * (e.g. Edinburgh, UK)
+                        City / Country * (e.g. Edinburgh, UK)
                       </label>
                       <input
                         type="text"
                         required
+                        maxLength={60}
                         value={editModal.data.location || ""}
                         onChange={(e) =>
                           setEditModal({
@@ -4938,7 +5342,7 @@ export default function AdminPage() {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label className="block text-xs font-semibold uppercase tracking-wider text-[#183D2B] mb-1.5">
-                        Star Rating (1 to 5)
+                        Star Rating
                       </label>
                       <select
                         value={editModal.data.rating || 5}
@@ -4948,20 +5352,21 @@ export default function AdminPage() {
                             data: { ...editModal.data, rating: Number(e.target.value) },
                           })
                         }
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-[#E9E0D2] text-xs focus:border-[#183D2B] outline-none"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-[#E9E0D2] text-xs focus:border-[#183D2B] outline-none bg-white"
                       >
-                        <option value={5}>5 Stars (Exceptional)</option>
-                        <option value={4}>4 Stars (Very Good)</option>
-                        <option value={3}>3 Stars (Good)</option>
+                        <option value={5}>5 Stars</option>
+                        <option value={4}>4 Stars</option>
+                        <option value={3}>3 Stars</option>
                       </select>
                     </div>
 
                     <div>
                       <label className="block text-xs font-semibold uppercase tracking-wider text-[#183D2B] mb-1.5">
-                        Relative Time (e.g. 2 weeks ago)
+                        Date / Time Shown (e.g. October 2026)
                       </label>
                       <input
                         type="text"
+                        maxLength={40}
                         value={editModal.data.relativeTime || ""}
                         onChange={(e) =>
                           setEditModal({
@@ -4976,11 +5381,12 @@ export default function AdminPage() {
 
                   <div>
                     <label className="block text-xs font-semibold uppercase tracking-wider text-[#183D2B] mb-1.5">
-                      Review Content *
+                      Guest Review Message *
                     </label>
                     <textarea
                       rows={4}
                       required
+                      maxLength={1200}
                       value={editModal.data.text || ""}
                       onChange={(e) =>
                         setEditModal({
@@ -4990,14 +5396,20 @@ export default function AdminPage() {
                       }
                       className="w-full px-3.5 py-2.5 rounded-xl border border-[#E9E0D2] text-xs focus:border-[#183D2B] outline-none"
                     />
+                    <FieldLimitMeta
+                      value={editModal.data.text}
+                      max={1200}
+                      hint="Long reviews neatly show a 'Read full reflection' popup so all cards match"
+                    />
                   </div>
 
                   <div>
                     <label className="block text-xs font-semibold uppercase tracking-wider text-[#183D2B] mb-1.5">
-                      Owner Response (Optional)
+                      Your Reply (Optional)
                     </label>
                     <textarea
                       rows={2}
+                      maxLength={500}
                       value={editModal.data.ownerResponse?.text || editModal.data.ownerResponseText || ""}
                       onChange={(e) =>
                         setEditModal({
@@ -5005,7 +5417,7 @@ export default function AdminPage() {
                           data: { ...editModal.data, ownerResponseText: e.target.value },
                         })
                       }
-                      placeholder="Thank you for your kind feedback..."
+                      placeholder="Thank you for sharing your journey..."
                       className="w-full px-3.5 py-2.5 rounded-xl border border-[#E9E0D2] text-xs focus:border-[#183D2B] outline-none"
                     />
                   </div>
@@ -5014,7 +5426,7 @@ export default function AdminPage() {
                     <label className="flex items-center gap-2.5 cursor-pointer text-xs font-semibold text-[#183D2B]">
                       <input
                         type="checkbox"
-                        checked={Boolean(editModal.data.isVerifiedGenuine)}
+                        checked={editModal.data.isVerifiedGenuine !== false}
                         onChange={(e) =>
                           setEditModal({
                             ...editModal,
@@ -5023,12 +5435,12 @@ export default function AdminPage() {
                         }
                         className="w-4 h-4 rounded text-[#183D2B]"
                       />
-                      <span>Verified Genuine Guest Review (required to show publicly)</span>
+                      <span>Show verified review badge on website</span>
                     </label>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <input
                         type="text"
-                        placeholder="Source label (e.g. Google Review, Email Note)"
+                        placeholder="Where it came from (e.g. Google Review)"
                         value={editModal.data.sourceLabel || ""}
                         onChange={(e) =>
                           setEditModal({
@@ -5036,11 +5448,11 @@ export default function AdminPage() {
                             data: { ...editModal.data, sourceLabel: e.target.value },
                           })
                         }
-                        className="w-full px-3.5 py-2 rounded-xl border border-[#E9E0D2] text-xs outline-none"
+                        className="w-full px-3.5 py-2 rounded-xl border border-[#E9E0D2] text-xs outline-none bg-white"
                       />
                       <input
                         type="url"
-                        placeholder="Source URL (optional)"
+                        placeholder="Direct link to review (optional)"
                         value={editModal.data.sourceUrl || ""}
                         onChange={(e) =>
                           setEditModal({
@@ -5048,7 +5460,7 @@ export default function AdminPage() {
                             data: { ...editModal.data, sourceUrl: e.target.value },
                           })
                         }
-                        className="w-full px-3.5 py-2 rounded-xl border border-[#E9E0D2] text-xs outline-none"
+                        className="w-full px-3.5 py-2 rounded-xl border border-[#E9E0D2] text-xs outline-none bg-white"
                       />
                     </div>
                   </div>
@@ -5066,6 +5478,7 @@ export default function AdminPage() {
                       <input
                         type="text"
                         required
+                        maxLength={24}
                         value={editModal.data.word || ""}
                         onChange={(e) =>
                           setEditModal({
@@ -5075,6 +5488,7 @@ export default function AdminPage() {
                         }
                         className="w-full px-3.5 py-2.5 rounded-xl border border-[#E9E0D2] text-xs focus:border-[#183D2B] outline-none"
                       />
+                      <FieldLimitMeta value={editModal.data.word} max={24} />
                     </div>
 
                     <div>
@@ -5083,6 +5497,7 @@ export default function AdminPage() {
                       </label>
                       <input
                         type="text"
+                        maxLength={28}
                         value={editModal.data.subWord || ""}
                         onChange={(e) =>
                           setEditModal({
@@ -5092,6 +5507,7 @@ export default function AdminPage() {
                         }
                         className="w-full px-3.5 py-2.5 rounded-xl border border-[#E9E0D2] text-xs focus:border-[#183D2B] outline-none"
                       />
+                      <FieldLimitMeta value={editModal.data.subWord} max={28} />
                     </div>
                   </div>
 
@@ -5101,6 +5517,7 @@ export default function AdminPage() {
                     </label>
                     <input
                       type="text"
+                      maxLength={45}
                       value={editModal.data.location || ""}
                       onChange={(e) =>
                         setEditModal({
@@ -5110,6 +5527,7 @@ export default function AdminPage() {
                       }
                       className="w-full px-3.5 py-2.5 rounded-xl border border-[#E9E0D2] text-xs focus:border-[#183D2B] outline-none"
                     />
+                    <FieldLimitMeta value={editModal.data.location} max={45} />
                   </div>
 
                   <div>
@@ -5118,6 +5536,7 @@ export default function AdminPage() {
                     </label>
                     <textarea
                       rows={2}
+                      maxLength={160}
                       value={editModal.data.description || ""}
                       onChange={(e) =>
                         setEditModal({
@@ -5127,6 +5546,7 @@ export default function AdminPage() {
                       }
                       className="w-full px-3.5 py-2.5 rounded-xl border border-[#E9E0D2] text-xs focus:border-[#183D2B] outline-none"
                     />
+                    <FieldLimitMeta value={editModal.data.description} max={160} />
                   </div>
 
                   <div className="space-y-3">
@@ -5215,6 +5635,7 @@ export default function AdminPage() {
                       <input
                         type="text"
                         required
+                        maxLength={100}
                         value={editModal.data.title || ""}
                         onChange={(e) =>
                           setEditModal({
@@ -5224,6 +5645,7 @@ export default function AdminPage() {
                         }
                         className="w-full px-3.5 py-2.5 rounded-xl border border-[#E9E0D2] text-xs focus:border-[#183D2B] outline-none"
                       />
+                      <FieldLimitMeta value={editModal.data.title} max={100} hint="Keep titles clear and scannable" />
                     </div>
 
                     <div className="sm:col-span-2">
@@ -5392,11 +5814,12 @@ export default function AdminPage() {
 
                   <div>
                     <label className="block text-xs font-semibold uppercase tracking-wider text-[#183D2B] mb-1.5">
-                      Editorial Summary *
+                      Short Story Summary *
                     </label>
                     <textarea
                       rows={3}
                       required
+                      maxLength={280}
                       value={editModal.data.summary || ""}
                       onChange={(e) =>
                         setEditModal({
@@ -5406,6 +5829,7 @@ export default function AdminPage() {
                       }
                       className="w-full px-3.5 py-2.5 rounded-xl border border-[#E9E0D2] text-xs focus:border-[#183D2B] outline-none"
                     />
+                    <FieldLimitMeta value={editModal.data.summary} max={280} hint="Shown as preview text on story cards" />
                   </div>
 
                   <div>
@@ -5528,6 +5952,7 @@ export default function AdminPage() {
                     <input
                       type="text"
                       required
+                      maxLength={140}
                       value={editModal.data.question || ""}
                       onChange={(e) =>
                         setEditModal({
@@ -5538,6 +5963,7 @@ export default function AdminPage() {
                       placeholder="e.g. How does private chauffeur-driven travel work?"
                       className="w-full px-3.5 py-2.5 rounded-xl border border-[#E9E0D2] text-xs focus:border-[#183D2B] outline-none font-medium text-[#183D2B]"
                     />
+                    <FieldLimitMeta value={editModal.data.question} max={140} />
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -5547,6 +5973,7 @@ export default function AdminPage() {
                       </label>
                       <input
                         type="text"
+                        maxLength={40}
                         value={editModal.data.category || ""}
                         onChange={(e) =>
                           setEditModal({
@@ -5557,6 +5984,7 @@ export default function AdminPage() {
                         placeholder="e.g. Logistics & Transport, Planning & Pacing"
                         className="w-full px-3.5 py-2.5 rounded-xl border border-[#E9E0D2] text-xs focus:border-[#183D2B] outline-none"
                       />
+                      <FieldLimitMeta value={editModal.data.category} max={40} />
                     </div>
 
                     <div>
@@ -5584,6 +6012,7 @@ export default function AdminPage() {
                     <textarea
                       rows={5}
                       required
+                      maxLength={650}
                       value={editModal.data.answer || ""}
                       onChange={(e) =>
                         setEditModal({
@@ -5594,6 +6023,7 @@ export default function AdminPage() {
                       placeholder="Enter the complete, thoughtful answer for your guests..."
                       className="w-full px-3.5 py-2.5 rounded-xl border border-[#E9E0D2] text-xs focus:border-[#183D2B] outline-none leading-relaxed"
                     />
+                    <FieldLimitMeta value={editModal.data.answer} max={650} />
                   </div>
                 </>
               )}
@@ -5608,6 +6038,7 @@ export default function AdminPage() {
                       <input
                         type="text"
                         required
+                        maxLength={32}
                         placeholder="e.g. Instagram, Facebook, YouTube"
                         value={editModal.data.platform || ""}
                         onChange={(e) =>
@@ -5618,6 +6049,7 @@ export default function AdminPage() {
                         }
                         className="w-full px-3.5 py-2.5 rounded-xl border border-[#E9E0D2] text-xs focus:border-[#183D2B] outline-none"
                       />
+                      <FieldLimitMeta value={editModal.data.platform} max={32} />
                     </div>
 
                     <div>
@@ -5650,6 +6082,7 @@ export default function AdminPage() {
                       </label>
                       <input
                         type="text"
+                        maxLength={50}
                         placeholder="e.g. @journeysbyjibuthomas"
                         value={editModal.data.handle || ""}
                         onChange={(e) =>
@@ -5660,6 +6093,7 @@ export default function AdminPage() {
                         }
                         className="w-full px-3.5 py-2.5 rounded-xl border border-[#E9E0D2] text-xs focus:border-[#183D2B] outline-none"
                       />
+                      <FieldLimitMeta value={editModal.data.handle} max={50} />
                     </div>
 
                     <div>
@@ -5668,6 +6102,7 @@ export default function AdminPage() {
                       </label>
                       <input
                         type="text"
+                        maxLength={30}
                         placeholder="e.g. Follow Stories, Visit Page"
                         value={editModal.data.cta || ""}
                         onChange={(e) =>
@@ -5678,12 +6113,13 @@ export default function AdminPage() {
                         }
                         className="w-full px-3.5 py-2.5 rounded-xl border border-[#E9E0D2] text-xs focus:border-[#183D2B] outline-none"
                       />
+                      <FieldLimitMeta value={editModal.data.cta} max={30} />
                     </div>
                   </div>
 
                   <div>
                     <label className="block text-xs font-semibold uppercase tracking-wider text-[#183D2B] mb-1.5">
-                      Profile URL (leave blank until profile is live)
+                      Profile Link (leave blank until profile is live)
                     </label>
                     <input
                       type="url"
@@ -5706,6 +6142,7 @@ export default function AdminPage() {
                     <textarea
                       rows={3}
                       required
+                      maxLength={220}
                       placeholder="Describe what guests see on this channel..."
                       value={editModal.data.caption || ""}
                       onChange={(e) =>
@@ -5715,6 +6152,11 @@ export default function AdminPage() {
                         })
                       }
                       className="w-full px-3.5 py-2.5 rounded-xl border border-[#E9E0D2] text-xs focus:border-[#183D2B] outline-none"
+                    />
+                    <FieldLimitMeta
+                      value={editModal.data.caption}
+                      max={220}
+                      hint="Long descriptions automatically show a Read more popup"
                     />
                   </div>
 
@@ -5769,14 +6211,14 @@ export default function AdminPage() {
               <Trash2 className="w-5 h-5" />
             </div>
 
-            <div>
-              <h3 className="text-lg font-serif font-bold text-[#183D2B]">
-                Delete {deleteModal.type}?
-              </h3>
-              <p className="text-xs text-[#242424]/70 font-light mt-1">
-                Are you sure you want to remove &ldquo;{deleteModal.title}&rdquo;? This change will immediately be reflected on the live website.
-              </p>
-            </div>
+              <div>
+                <h3 className="text-lg font-serif font-bold text-[#183D2B]">
+                  Remove {MODAL_SECTION_LABELS[deleteModal.type] || deleteModal.type}?
+                </h3>
+                <p className="text-xs text-[#242424]/70 font-light mt-1 leading-relaxed">
+                  Are you sure you want to remove &ldquo;{deleteModal.title}&rdquo;? It will be removed from your live website right away.
+                </p>
+              </div>
 
             <div className="flex items-center justify-end gap-3 pt-3">
               <button

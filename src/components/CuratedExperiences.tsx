@@ -189,13 +189,13 @@ export default function CuratedExperiences() {
                     <div className="spotlight-sheen absolute inset-0 z-10" />
                     <div className="pointer-events-none absolute inset-3.5 rounded-lg border border-white/0 scale-[1.02] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:border-white/30 group-hover:scale-100 z-10" />
 
-                    <div className="absolute inset-x-0 bottom-0 z-20 p-5 sm:p-7 flex flex-col justify-end space-y-2">
-                      <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.18em] text-[#E9E0D2]/90 font-medium">
-                        <span>{String(idx + 1).padStart(2, "0")}</span>
+                    <div className="absolute inset-x-0 bottom-0 z-20 p-5 sm:p-7 flex flex-col justify-end space-y-2 min-w-0">
+                      <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.18em] text-[#E9E0D2]/90 font-medium min-w-0">
+                        <span className="shrink-0">{String(idx + 1).padStart(2, "0")}</span>
                         {exp.idealDuration && (
                           <>
-                            <span className="text-white/40">&mdash;</span>
-                            <span>{exp.idealDuration}</span>
+                            <span className="text-white/40 shrink-0">&mdash;</span>
+                            <span className="truncate">{exp.idealDuration}</span>
                           </>
                         )}
                       </div>
@@ -204,7 +204,7 @@ export default function CuratedExperiences() {
                           {exp.locations}
                         </p>
                       )}
-                      <h3 className="font-serif text-xl sm:text-2xl lg:text-[26px] text-white font-normal leading-snug group-hover:text-[#E9E0D2] transition-colors">
+                      <h3 className="font-serif text-xl sm:text-2xl lg:text-[26px] text-white font-normal leading-snug line-clamp-2 break-words group-hover:text-[#E9E0D2] transition-colors">
                         {exp.title}
                       </h3>
                       <div className="pt-0.5 overflow-hidden">

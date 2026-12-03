@@ -31,6 +31,7 @@ const ABOUT_LINKS = [
   { label: "Meet Jibu Thomas", href: "/about#jibu" },
   { label: "Our Story", href: "/about#story" },
   { label: "Travel Philosophy", href: "/about#philosophy" },
+  { label: "Guest Reviews", href: "/reviews" },
   { label: "FAQs", href: "/#faq" },
 ];
 

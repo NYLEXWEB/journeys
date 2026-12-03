@@ -71,11 +71,11 @@ export default function FAQ() {
                         isOpen ? "scale-y-100" : "scale-y-0 group-hover:scale-y-100"
                       }`}
                     />
-                    <div className="flex items-baseline gap-4 sm:gap-6">
+                    <div className="flex items-baseline gap-4 sm:gap-6 min-w-0 flex-1">
                       <span className="font-serif italic text-sm text-[#8B5E35] shrink-0">
                         {itemNumber}
                       </span>
-                      <h3 className="font-serif text-lg sm:text-2xl font-normal text-[#183D2B] group-hover:text-[#8B5E35] transition-colors leading-snug">
+                      <h3 className="font-serif text-lg sm:text-2xl font-normal text-[#183D2B] group-hover:text-[#8B5E35] transition-colors leading-snug break-words min-w-0">
                         {faq.question}
                       </h3>
                     </div>
@@ -100,7 +100,7 @@ export default function FAQ() {
                         transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
                         className="overflow-hidden"
                       >
-                        <div className="pt-3 pb-1 pl-8 sm:pl-11 text-[#242424]/80 text-xs sm:text-sm md:text-[15px] font-light leading-relaxed max-w-3xl">
+                        <div className="pt-3 pb-1 pl-8 sm:pl-11 text-[#242424]/80 text-xs sm:text-sm md:text-[15px] font-light leading-relaxed max-w-3xl break-words whitespace-pre-line">
                           <p>{faq.answer}</p>
                         </div>
                       </motion.div>

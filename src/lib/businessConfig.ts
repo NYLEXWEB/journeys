@@ -15,6 +15,8 @@ export interface ResolvedContactInfo {
   conciergeSubtitle: string;
   conciergeNote: string;
   consultationNote: string;
+  googleBusinessProfileUrl: string;
+  tripAdvisorUrl: string;
 }
 
 export interface ResolvedSocialLink {
@@ -75,6 +77,14 @@ export function resolveContactInfo(cmsContact?: any): ResolvedContactInfo {
       c.consultationNote ||
       c.conciergeNote ||
       "Connect directly with Jibu Thomas to discuss routes, travel seasons, and stays.",
+    googleBusinessProfileUrl:
+      c.googleBusinessProfileUrl ||
+      siteConfig.reviewProfiles.googleBusinessProfileUrl ||
+      "",
+    tripAdvisorUrl:
+      c.tripAdvisorUrl ||
+      siteConfig.reviewProfiles.tripAdvisorUrl ||
+      "",
   };
 }
 

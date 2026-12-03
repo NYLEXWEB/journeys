@@ -95,7 +95,7 @@ export function MediaUploaderWithPreview({
       }
       const compressed = await compressImageForUpload(file, {
         maxDimension: 1920,
-        quality: 0.84,
+        quality: 0.85,
       });
       preparedFile = compressed.file;
 
@@ -104,7 +104,11 @@ export function MediaUploaderWithPreview({
           ((compressed.originalSize - compressed.compressedSize) / compressed.originalSize) * 100
         );
         setCompressionStats(
-          `${formatBytes(compressed.originalSize)} → ${formatBytes(compressed.compressedSize)} (-${savedPct}%)`
+          `Reduced ${formatBytes(compressed.originalSize)} → ${formatBytes(compressed.compressedSize)} (${savedPct}% smaller)`
+        );
+      } else if (compressed.skippedSmallFile) {
+        setCompressionStats(
+          `Direct upload (${formatBytes(compressed.originalSize)} — under 600 KB)`
         );
       } else {
         setCompressionStats(null);
@@ -113,9 +117,9 @@ export function MediaUploaderWithPreview({
       setCompressionStats(null);
     }
 
-    // Validate final upload size limit against UploadThing allowance
+      // Validate final upload size limit against UploadThing allowance
     if (preparedFile.size > effectiveMaxMb * 1024 * 1024) {
-      setUploadError(`File exceeds maximum size limit of ${effectiveMaxMb} MB.`);
+      setUploadError(`File is larger than the ${effectiveMaxMb} MB limit. Please choose a smaller file.`);
       return;
     }
 
@@ -179,7 +183,7 @@ export function MediaUploaderWithPreview({
       });
 
       if (!res || res.length === 0) {
-        throw new Error("No response received from cloud storage.");
+        throw new Error("Could not finish uploading. Please try again.");
       }
 
       const uploaded = res[0];
@@ -188,7 +192,7 @@ export function MediaUploaderWithPreview({
         (uploaded as any).url ||
         `https://utfs.io/f/${uploaded.key}`;
 
-      // If user had previously uploaded a file during this session, purge it to avoid orphaned clutter
+      // If user had previously uploaded a file during this session, remove the old un-saved file
       if (uploadedUrlRef.current && uploadedUrlRef.current !== cloudUrl) {
         deleteRemoteAsset(uploadedUrlRef.current);
       }
@@ -208,7 +212,7 @@ export function MediaUploaderWithPreview({
       console.error("[MediaUploader] Upload error:", err);
       setLocalPreview(null);
       setUploadError(
-        err.message || "Upload failed. Please check your network and try again."
+        err.message || "Upload could not complete. Please check your internet connection and try again."
       );
     } finally {
       setIsUploading(false);
@@ -290,8 +294,8 @@ export function MediaUploaderWithPreview({
                   style={{ width: `${uploadProgress}%` }}
                 />
               </div>
-              <span className="text-xs font-mono tracking-wider">
-                Uploading to Cloud: {uploadProgress}%
+              <span className="text-xs font-medium tracking-wide">
+                Uploading {mediaType === "video" ? "video" : "photo"}... {uploadProgress}%
               </span>
             </div>
           )}
@@ -302,18 +306,18 @@ export function MediaUploaderWithPreview({
               {uploadSuccess && (
                 <div className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-700 text-white text-[11px] font-medium shadow-sm">
                   <CheckCircle2 className="w-3.5 h-3.5" />
-                  <span>Cloud Synced</span>
+                  <span>Uploaded</span>
                 </div>
               )}
               <button
                 type="button"
                 onClick={() => !disabled && fileInputRef.current?.click()}
                 disabled={disabled}
-                className="flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-white/95 hover:bg-white text-[#183D2B] border border-[#E9E0D2] shadow-sm text-xs font-medium hover:border-[#183D2B] transition-colors cursor-pointer"
-                title="Replace Photo"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/95 hover:bg-white text-[#183D2B] border border-[#E9E0D2] shadow-sm text-xs font-medium hover:border-[#183D2B] transition-colors cursor-pointer"
+                title={mediaType === "video" ? "Replace Video" : "Replace Photo"}
               >
                 <RefreshCw className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Replace</span>
+                <span>Replace</span>
               </button>
               {onClear && (
                 <button
@@ -321,14 +325,15 @@ export function MediaUploaderWithPreview({
                   onClick={() => {
                     const toDelete = uploadedUrlRef.current || value;
                     setLocalPreview(null);
+                    setCompressionStats(null);
                     onClear();
                     if (toDelete && (toDelete.includes("utfs.io") || toDelete.includes("ufs.sh"))) {
                       deleteRemoteAsset(toDelete);
                     }
                   }}
                   disabled={disabled}
-                  className="p-1.5 rounded-full bg-white/95 hover:bg-red-50 text-red-600 border border-red-200 shadow-sm transition-colors cursor-pointer"
-                  title="Remove Photo"
+                  className="p-2 rounded-full bg-white/95 hover:bg-red-50 text-red-600 border border-red-200 shadow-sm transition-colors cursor-pointer"
+                  title={mediaType === "video" ? "Remove Video" : "Remove Photo"}
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -336,17 +341,17 @@ export function MediaUploaderWithPreview({
             </div>
           )}
 
-          {/* Cloud Asset Badge indicator */}
-          <div className="absolute bottom-2 left-2.5 z-10 flex items-center gap-1.5">
-            <span className="px-2 py-0.5 rounded-full bg-black/60 backdrop-blur-md text-[10px] text-white/90 font-mono tracking-wide">
+          {/* Saved Asset Badge indicator */}
+          <div className="absolute bottom-2 left-2.5 right-2.5 z-10 flex flex-wrap items-center gap-1.5">
+            <span className="px-2.5 py-0.5 rounded-full bg-black/65 backdrop-blur-md text-[10px] text-white/95 font-medium tracking-wide">
               {displayUrl.includes("utfs.io") || displayUrl.includes("ufs.sh")
-                ? "UploadThing Cloud CDN"
+                ? "Uploaded Media"
                 : displayUrl.startsWith("blob:")
-                ? "Pending Upload..."
-                : "Curated Asset"}
+                ? "Preparing Upload..."
+                : "Website Photo"}
             </span>
             {compressionStats && (
-              <span className="px-2 py-0.5 rounded-full bg-emerald-900/80 backdrop-blur-md text-[10px] text-emerald-100 font-mono tracking-wide">
+              <span className="px-2.5 py-0.5 rounded-full bg-emerald-900/85 backdrop-blur-md text-[10px] text-emerald-100 font-medium tracking-wide">
                 {compressionStats}
               </span>
             )}
@@ -358,7 +363,7 @@ export function MediaUploaderWithPreview({
           onDragOver={handleDragOver}
           onDragLeave={handleDragLeave}
           onDrop={handleDrop}
-          className={`border-2 border-dashed rounded-2xl p-6 sm:p-8 flex flex-col items-center justify-center cursor-pointer transition-all duration-200 text-center ${
+          className={`border-2 border-dashed rounded-2xl p-5 sm:p-8 flex flex-col items-center justify-center cursor-pointer transition-all duration-200 text-center ${
             isDragging
               ? "border-[#183D2B] bg-[#FAF4E6]"
               : "border-[#183D2B]/25 hover:border-[#183D2B] bg-[#FFFCF5] hover:bg-[#FAF4E6]/50"
@@ -368,10 +373,12 @@ export function MediaUploaderWithPreview({
             <Upload className="w-5 h-5" />
           </div>
           <p className="text-sm font-medium text-[#183D2B] mb-1">
-            Click to upload or drag & drop photo
+            Tap or drag to choose a {mediaType === "video" ? "video" : "photo"}
           </p>
-          <p className="text-xs text-neutral-500 max-w-xs">
-            Direct high-speed cloud upload to UploadThing CDN (up to {effectiveMaxMb}MB)
+          <p className="text-xs text-neutral-500 max-w-xs leading-relaxed">
+            {mediaType === "video"
+              ? `MP4 or WebM video (up to ${effectiveMaxMb} MB)`
+              : `Photos over 600 KB are automatically shrunk without losing quality. Small photos under 600 KB upload directly (max ${effectiveMaxMb} MB).`}
           </p>
         </div>
       )}

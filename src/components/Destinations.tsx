@@ -160,8 +160,8 @@ export default function Destinations() {
       {/* Architectural inner inset hairline border that draws softly on hover */}
       <div className="pointer-events-none absolute inset-3 rounded-lg border border-white/0 scale-[1.02] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:border-white/35 group-hover:scale-100 z-10" />
 
-      <div className="absolute inset-x-0 bottom-0 z-10 p-5 sm:p-6 flex flex-col justify-end space-y-1.5">
-        <span className="text-[10px] uppercase tracking-[0.2em] text-[#E9E0D2]/90 font-medium">
+      <div className="absolute inset-x-0 bottom-0 z-10 p-5 sm:p-6 flex flex-col justify-end space-y-1.5 min-w-0">
+        <span className="text-[10px] uppercase tracking-[0.2em] text-[#E9E0D2]/90 font-medium line-clamp-1 break-words">
           {dest.state} &middot; {dest.region}
         </span>
 

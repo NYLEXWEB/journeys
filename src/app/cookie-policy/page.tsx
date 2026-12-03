@@ -8,7 +8,7 @@ export const revalidate = 60;
 export const metadata: Metadata = {
   title: "Cookie Policy | Journeys by Jibu Thomas",
   description:
-    "Overview of essential cookies and lightweight local analytics used on the Journeys by Jibu Thomas website.",
+    "Overview of essential cookies and browser storage used on the Journeys by Jibu Thomas website.",
   alternates: { canonical: "/cookie-policy" },
 };
 

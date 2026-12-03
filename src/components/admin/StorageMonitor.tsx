@@ -70,41 +70,41 @@ export default function StorageMonitor() {
 
   return (
     <div className="space-y-3">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-2">
         <h3 className="text-xs font-semibold uppercase tracking-wider text-[#8B5E35]">
-          Live Infrastructure &amp; Storage Quota
+          Website Storage &amp; Space
         </h3>
         <button
           type="button"
           onClick={() => fetchStorage(true)}
           disabled={refreshing}
-          className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#183D2B]/80 hover:text-[#183D2B] transition-colors cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full hover:bg-[#183D2B]/5 text-[11px] font-medium text-[#183D2B]/80 hover:text-[#183D2B] transition-colors cursor-pointer"
         >
           <RefreshCw className={`w-3 h-3 ${refreshing ? "animate-spin" : ""}`} />
-          <span>{refreshing ? "Checking..." : "Refresh Usage"}</span>
+          <span>{refreshing ? "Checking..." : "Refresh Space"}</span>
         </button>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {/* Cloud Media Storage (UploadThing - 2 GB) */}
-        <div className="p-5 rounded-2xl bg-white border border-[#E9E0D2] shadow-sm space-y-3">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4">
+        {/* Photos & Videos Space (2 GB) */}
+        <div className="p-4 sm:p-5 rounded-2xl bg-white border border-[#E9E0D2] shadow-sm space-y-3">
           <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-[#183D2B]/10 flex items-center justify-center text-[#183D2B]">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-9 h-9 rounded-xl bg-[#183D2B]/10 flex items-center justify-center text-[#183D2B] shrink-0">
                 <Cloud className="w-4 h-4" />
               </div>
-              <div>
-                <p className="text-xs font-bold text-[#183D2B]">
-                  Cloud Media Storage (UploadThing)
+              <div className="min-w-0">
+                <p className="text-xs font-bold text-[#183D2B] truncate">
+                  Photos &amp; Videos
                 </p>
-                <p className="text-[11px] text-[#242424]/60">
+                <p className="text-[11px] text-[#242424]/60 truncate">
                   {loading
-                    ? "Loading live usage..."
-                    : `${data?.cloud.filesUploaded ?? 0} uploaded cloud files`}
+                    ? "Checking space..."
+                    : `${data?.cloud.filesUploaded ?? 0} uploaded files`}
                 </p>
               </div>
             </div>
-            <span className="text-xs font-bold text-[#183D2B] tabular-nums">
+            <span className="text-xs font-bold text-[#183D2B] tabular-nums shrink-0">
               {loading
                 ? "..."
                 : data?.cloud.totalGb && data.cloud.totalGb >= 0.1
@@ -124,36 +124,36 @@ export default function StorageMonitor() {
           </div>
 
           <div className="flex items-center justify-between text-[11px] text-[#242424]/65">
-            <span>{cloudPct}% of 2 GB quota used</span>
+            <span>{cloudPct}% of available photo &amp; video space used</span>
             {data?.cloud.isCritical && (
               <span className="inline-flex items-center gap-1 text-red-600 font-semibold">
-                <AlertTriangle className="w-3 h-3" /> Near Limit
+                <AlertTriangle className="w-3 h-3" /> Nearly Full
               </span>
             )}
           </div>
         </div>
 
-        {/* MongoDB Database Storage (512 MB) */}
-        <div className="p-5 rounded-2xl bg-white border border-[#E9E0D2] shadow-sm space-y-3">
+        {/* Website Content & Text Space (512 MB) */}
+        <div className="p-4 sm:p-5 rounded-2xl bg-white border border-[#E9E0D2] shadow-sm space-y-3">
           <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-[#8B5E35]/10 flex items-center justify-center text-[#8B5E35]">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-9 h-9 rounded-xl bg-[#8B5E35]/10 flex items-center justify-center text-[#8B5E35] shrink-0">
                 <Database className="w-4 h-4" />
               </div>
-              <div>
-                <p className="text-xs font-bold text-[#183D2B]">
-                  MongoDB Database Storage
+              <div className="min-w-0">
+                <p className="text-xs font-bold text-[#183D2B] truncate">
+                  Pages, Details &amp; Enquiries
                 </p>
-                <p className="text-[11px] text-[#242424]/60">
+                <p className="text-[11px] text-[#242424]/60 truncate">
                   {loading
-                    ? "Reading db.stats()..."
+                    ? "Checking space..."
                     : data?.mongodb.connected
-                    ? `${data.mongodb.collections} collections · ${data.mongodb.objects} documents`
-                    : "Database disconnected"}
+                    ? `${data.mongodb.objects} saved entries & settings`
+                    : "Temporarily offline"}
                 </p>
               </div>
             </div>
-            <span className="text-xs font-bold text-[#183D2B] tabular-nums">
+            <span className="text-xs font-bold text-[#183D2B] tabular-nums shrink-0">
               {loading ? "..." : `${data?.mongodb.totalUsedMb ?? 0} MB`}{" "}
               <span className="font-normal text-[#242424]/50">
                 / {data?.mongodb.limitMb ?? 512} MB
@@ -169,10 +169,10 @@ export default function StorageMonitor() {
           </div>
 
           <div className="flex items-center justify-between text-[11px] text-[#242424]/65">
-            <span>{mongoPct}% of 512 MB database quota used</span>
+            <span>{mongoPct}% of website storage used</span>
             {data?.mongodb.connected && (
               <span className="text-emerald-700 font-medium">
-                Live db.stats()
+                Active &amp; Ready
               </span>
             )}
           </div>

@@ -209,25 +209,25 @@ export default function TravelJournal() {
               </div>
 
               {/* Right: Editorial Broadsheet Copy */}
-              <div className="lg:col-span-5 p-6 sm:p-8 lg:p-10 flex flex-col justify-between space-y-6 bg-[#FFFCF5]/45 relative">
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="text-[11px] uppercase tracking-[0.2em] text-[#8B5E35] font-semibold">
+              <div className="lg:col-span-5 p-6 sm:p-8 lg:p-10 flex flex-col justify-between space-y-6 bg-[#FFFCF5]/45 relative min-w-0">
+                <div className="space-y-4 min-w-0">
+                  <div className="flex items-center justify-between gap-3 min-w-0">
+                    <span className="text-[11px] uppercase tracking-[0.2em] text-[#8B5E35] font-semibold truncate">
                       {leadStory.category}
                     </span>
                     {leadStory.readTime && (
-                      <span className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.16em] text-[#242424]/70">
+                      <span className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.16em] text-[#242424]/70 shrink-0">
                         <Clock className="w-3.5 h-3.5 text-[#8B5E35]" />
                         {leadStory.readTime}
                       </span>
                     )}
                   </div>
 
-                  <h3 className="text-2xl sm:text-3xl lg:text-[2.15rem] font-serif text-[#183D2B] font-normal leading-[1.18] tracking-[-0.015em] group-hover:text-[#8B5E35] transition-colors duration-300">
+                  <h3 className="text-2xl sm:text-3xl lg:text-[2.15rem] font-serif text-[#183D2B] font-normal leading-[1.18] tracking-[-0.015em] line-clamp-2 break-words group-hover:text-[#8B5E35] transition-colors duration-300">
                     {leadStory.title}
                   </h3>
 
-                  <p className="text-sm sm:text-[15px] text-[#242424]/75 font-light leading-relaxed line-clamp-3">
+                  <p className="text-sm sm:text-[15px] text-[#242424]/75 font-light leading-relaxed line-clamp-3 break-words">
                     {leadStory.summary}
                   </p>
                 </div>
@@ -280,11 +280,11 @@ export default function TravelJournal() {
 
                         {/* Top Issue & Read Time Row */}
                         <div className="absolute top-4 inset-x-4 z-20 flex items-center justify-between gap-2">
-                          <span className="px-2.5 py-1 bg-[#FFFCF5]/95 text-[#183D2B] text-[10px] font-mono tracking-[0.18em] font-semibold">
+                          <span className="px-2.5 py-1 bg-[#FFFCF5]/95 text-[#183D2B] text-[10px] font-mono tracking-[0.18em] font-semibold shrink-0">
                             {displayNum}
                           </span>
                           {article.readTime && (
-                            <span className="px-2.5 py-1 bg-black/50 backdrop-blur-sm text-[10px] uppercase tracking-[0.14em] text-[#E9E0D2]">
+                            <span className="px-2.5 py-1 bg-black/50 backdrop-blur-sm text-[10px] uppercase tracking-[0.14em] text-[#E9E0D2] truncate max-w-[120px]">
                               {article.readTime}
                             </span>
                           )}
@@ -294,12 +294,12 @@ export default function TravelJournal() {
                         <div className="absolute inset-x-0 bottom-0 h-[3px] bg-[#C49A58] scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] z-20" />
 
                         {/* Bottom Copy & Unfolding Teaser */}
-                        <div className="absolute inset-x-0 bottom-0 z-20 p-5 flex flex-col justify-end space-y-2">
-                          <span className="text-[10px] uppercase tracking-[0.18em] text-[#E9E0D2]/90 font-medium">
+                        <div className="absolute inset-x-0 bottom-0 z-20 p-5 flex flex-col justify-end space-y-2 min-w-0">
+                          <span className="text-[10px] uppercase tracking-[0.18em] text-[#E9E0D2]/90 font-medium truncate">
                             {article.category}
                           </span>
 
-                          <h3 className="text-xl font-serif text-white font-normal leading-snug group-hover:text-[#E9E0D2] transition-colors line-clamp-3">
+                          <h3 className="text-xl font-serif text-white font-normal leading-snug group-hover:text-[#E9E0D2] transition-colors line-clamp-3 break-words">
                             {article.title}
                           </h3>
 

@@ -11,6 +11,8 @@ export interface IContactInfo extends Document {
   conciergeTitle: string;
   conciergeSubtitle: string;
   conciergeNote: string;
+  googleBusinessProfileUrl?: string;
+  tripAdvisorUrl?: string;
 }
 
 const ContactInfoSchema = new Schema<IContactInfo>(
@@ -30,6 +32,8 @@ const ContactInfoSchema = new Schema<IContactInfo>(
       type: String,
       default: "Personalised assistance before, during, and throughout your journey from Calicut (Kozhikode), Kerala.",
     },
+    googleBusinessProfileUrl: { type: String, default: siteConfig.reviewProfiles.googleBusinessProfileUrl },
+    tripAdvisorUrl: { type: String, default: siteConfig.reviewProfiles.tripAdvisorUrl },
   },
   { timestamps: true }
 );

@@ -20,7 +20,6 @@ import {
   isPubliclyPublished,
   resolveContactInfo,
 } from "@/lib/businessConfig";
-import { trackCTAClick, trackWhatsAppClick } from "@/lib/analytics";
 
 const STATIC_JOURNEY_MAP = new globalThis.Map(SIGNATURE_JOURNEYS.map((j) => [j.id, j]));
 
@@ -235,7 +234,7 @@ export default function JourneysClient() {
                     <span className="text-[10px] uppercase tracking-widest text-[#E9E0D2] font-semibold block mb-1">
                       Sample Route
                     </span>
-                    <p className="text-xs text-white/95 font-serif leading-snug">
+                    <p className="text-xs text-white/95 font-serif leading-snug line-clamp-2 break-words">
                       {Array.isArray(journey.route)
                         ? journey.route.join(" → ")
                         : journey.route || ""}
@@ -250,17 +249,17 @@ export default function JourneysClient() {
                       <span>&bull;</span>
                       <span>Pace: {journey.pace || "Unhurried"}</span>
                     </div>
-                    <h2 className="text-2xl sm:text-4xl font-serif text-[#183D2B] font-light leading-snug">
+                    <h2 className="text-2xl sm:text-4xl font-serif text-[#183D2B] font-light leading-snug break-words">
                       {journey.title}
                     </h2>
                     {(journey.subtitle || journey.shortVibe) && (
-                      <p className="font-serif italic text-sm text-[#8B5E35] mt-2">
+                      <p className="font-serif italic text-sm text-[#8B5E35] mt-2 line-clamp-2 break-words">
                         &ldquo;{journey.subtitle || journey.shortVibe}&rdquo;
                       </p>
                     )}
                   </div>
 
-                  <p className="text-sm sm:text-base text-[#242424]/85 font-light leading-relaxed">
+                  <p className="text-sm sm:text-base text-[#242424]/85 font-light leading-relaxed line-clamp-5 break-words">
                     {journey.overview}
                   </p>
 
@@ -269,15 +268,24 @@ export default function JourneysClient() {
                       What your journey could include:
                     </h3>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                      {(Array.isArray(journey.highlights) ? journey.highlights : []).map(
-                        (hl: any, hIdx: number) => (
-                          <div key={hIdx} className="flex items-start gap-2 text-xs text-[#242424]/80">
+                      {(Array.isArray(journey.highlights) ? journey.highlights : [])
+                        .slice(0, 6)
+                        .map((hl: any, hIdx: number) => (
+                          <div key={hIdx} className="flex items-start gap-2 text-xs text-[#242424]/80 break-words min-w-0">
                             <CheckCircle2 className="w-4 h-4 text-[#8B5E35] shrink-0 mt-0.5" />
                             <span>{hl}</span>
                           </div>
-                        )
-                      )}
+                        ))}
                     </div>
+                    {Array.isArray(journey.highlights) && journey.highlights.length > 6 && (
+                      <Link
+                        href={`/journeys/${journey.id}`}
+                        className="inline-flex items-center gap-1 text-[11px] uppercase tracking-wider font-semibold text-[#8B5E35] hover:text-[#183D2B] transition-colors"
+                      >
+                        <span>+{journey.highlights.length - 6} more highlights in full route</span>
+                        <ArrowUpRight className="w-3.5 h-3.5" />
+                      </Link>
+                    )}
                   </div>
 
                   <div className="p-4 rounded-xl bg-white border border-[#E9E0D2] grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
@@ -310,13 +318,6 @@ export default function JourneysClient() {
 
                     <Link
                       href={`/plan-your-journey?journey=${encodeURIComponent(journey.title)}`}
-                      onClick={() =>
-                        trackCTAClick(
-                          "Tailor This Journey",
-                          `/plan-your-journey?journey=${journey.title}`,
-                          "journeys_page"
-                        )
-                      }
                       className="inline-flex items-center gap-2 px-5 py-3.5 rounded-full border border-[#183D2B]/30 hover:bg-[#183D2B] hover:text-white text-[#183D2B] text-xs uppercase tracking-widest font-semibold transition-colors"
                     >
                       <span>Tailor This Journey</span>
@@ -326,7 +327,6 @@ export default function JourneysClient() {
                       href={cardWhatsApp}
                       target="_blank"
                       rel="noopener noreferrer"
-                      onClick={() => trackWhatsAppClick("journeys_page_card", journey.title)}
                       className="inline-flex items-center gap-2 px-4 py-3 text-xs uppercase tracking-wider font-semibold text-[#183D2B] hover:text-[#8B5E35] transition-colors"
                     >
                       <WhatsAppIcon className="w-4 h-4 fill-[#25D366]" />

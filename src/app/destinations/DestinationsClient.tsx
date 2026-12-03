@@ -6,6 +6,7 @@ import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import FloatingWhatsApp from "@/components/FloatingWhatsApp";
+import HandpickedStays from "@/components/HandpickedStays";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { DESTINATIONS_DATA, DestinationCategory } from "@/components/Destinations";
 import { useWebsiteContent } from "@/hooks/useWebsiteContent";
@@ -216,7 +217,7 @@ export default function DestinationsClient() {
                       </span>
                     </div>
 
-                    <p className="text-sm sm:text-base text-[#242424]/85 font-light leading-relaxed">
+                    <p className="text-sm sm:text-base text-[#242424]/85 font-light leading-relaxed line-clamp-5 break-words">
                       {dest.overview}
                     </p>
 
@@ -225,16 +226,25 @@ export default function DestinationsClient() {
                         Highlights in {dest.name}
                       </span>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                        {(dest.highlights || []).map((highlight: any, hIdx: number) => (
+                        {(dest.highlights || []).slice(0, 6).map((highlight: any, hIdx: number) => (
                           <div
                             key={hIdx}
-                            className="flex items-start gap-2.5 p-3 rounded-xl bg-white border border-[#E9E0D2] text-xs text-[#242424]/85"
+                            className="flex items-start gap-2.5 p-3 rounded-xl bg-white border border-[#E9E0D2] text-xs text-[#242424]/85 break-words min-w-0"
                           >
                             <Check className="w-4 h-4 text-[#8B5E35] shrink-0 mt-0.5" />
                             <span>{highlight}</span>
                           </div>
                         ))}
                       </div>
+                      {(dest.highlights?.length || 0) > 6 && (
+                        <Link
+                          href={`/destinations/${dest.id}`}
+                          className="inline-flex items-center gap-1 text-[11px] uppercase tracking-wider font-semibold text-[#8B5E35] hover:text-[#183D2B] transition-colors"
+                        >
+                          <span>+{dest.highlights.length - 6} more highlights in full guide</span>
+                          <ArrowUpRight className="w-3.5 h-3.5" />
+                        </Link>
+                      )}
                     </div>
 
                     <div className="pt-3 flex flex-wrap items-center gap-3">
@@ -268,44 +278,15 @@ export default function DestinationsClient() {
           })}
         </section>
 
-        {/* Handpicked Stays Section if published in CMS */}
+        {/* Redesigned Handpicked Stays Section if published in CMS */}
         {staysData.length > 0 && (
-          <section id="stays" className="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-16 border-t border-[#E9E0D2]">
-            <div className="mb-8 space-y-2">
-              <span className="text-[11px] font-mono tracking-[0.25em] uppercase text-[#8B5E35] font-semibold block">
-                ACCOMMODATION &bull; SELECTED STAYS
-              </span>
-              <h2 className="text-2xl sm:text-4xl font-serif text-[#183D2B] font-light">
-                Character Retreats Across South India
-              </h2>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {staysData.map((stay: any) => (
-                <div
-                  key={stay.id}
-                  className="rounded-2xl overflow-hidden bg-white border border-[#E9E0D2] flex flex-col"
-                >
-                  <div className="relative h-52 bg-[#183D2B]">
-                    <Image
-                      src={stay.image || "/images/WAYS TO TRAVEL & STAYS/30.jpg"}
-                      alt={stay.name}
-                      fill
-                      sizes="(max-width: 768px) 100vw, 33vw"
-                      className="object-cover"
-                    />
-                  </div>
-                  <div className="p-6 space-y-2">
-                    <span className="text-[10px] uppercase tracking-widest text-[#8B5E35] font-semibold">
-                      {stay.category} &bull; {stay.location}
-                    </span>
-                    <h3 className="font-serif text-xl text-[#183D2B]">{stay.name}</h3>
-                    <p className="text-xs text-[#242424]/75 font-light leading-relaxed">
-                      {stay.description || stay.shortVibe}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
+          <section className="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-16 border-t border-[#E9E0D2]">
+            <HandpickedStays
+              stays={staysData}
+              contact={contact}
+              maxInitialCount={9}
+              variant="standalone"
+            />
           </section>
         )}
 

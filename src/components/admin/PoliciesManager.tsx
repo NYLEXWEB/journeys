@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { ShieldCheck, Plus, Trash2, Save, ArrowUpRight, CheckCircle2 } from "lucide-react";
+import { ShieldCheck, Plus, Trash2, Save, ArrowUpRight, CheckCircle2, Loader2 } from "lucide-react";
 import { INITIAL_POLICIES, type PolicyDocumentData } from "@/data/policies";
 
 interface PoliciesManagerProps {
@@ -305,7 +305,7 @@ export default function PoliciesManager({ initialPolicies, onSaved }: PoliciesMa
             disabled={isSaving}
             className="inline-flex items-center gap-2 px-7 py-3 rounded-full bg-[#183D2B] hover:bg-[#8B5E35] disabled:opacity-60 text-[#FFFCF5] text-xs uppercase tracking-widest font-semibold transition-colors cursor-pointer"
           >
-            <Save className="w-4 h-4" />
+            {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
             <span>{isSaving ? "Saving Policy..." : `Save ${currentPolicy.label}`}</span>
           </button>
         </div>

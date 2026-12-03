@@ -6,6 +6,7 @@ import Link from "next/link";
 import { ArrowUpRight, Clock } from "lucide-react";
 import { useWebsiteContent } from "@/hooks/useWebsiteContent";
 import { isPubliclyPublished } from "@/lib/businessConfig";
+import { INITIAL_JOURNAL } from "@/lib/seedData";
 import {
   SectionHeader,
   PhotoReveal,
@@ -23,91 +24,47 @@ export interface JournalArticle {
   subtitle?: string;
   summary: string;
   image: string;
+  mediaType?: "image" | "video";
   readTime?: string;
   date?: string;
+  author?: string;
+  publishedDate?: string;
+  updatedDate?: string;
   content?: string[];
   fullContent?: string[];
   takeaways?: string[];
 }
 
-export const JOURNAL_ARTICLES: JournalArticle[] = [
-  {
-    id: "best-time-to-visit-kerala",
-    issueNumber: "Dispatch 01",
-    category: "Seasonality & Climate",
-    categoryKey: "planning",
-    title: "When to Visit Kerala: Monsoons, Winter Mist & Coastal Breeze",
-    summary:
-      "A clear, honest guide to Kerala's three distinct seasons—from cool dry highland mornings in December to lush monsoon Ayurveda retreats.",
-    image: "/images/TRAVEL WITH JIBU/24.jpg",
-    readTime: "4 min read",
-  },
-  {
-    id: "houseboats-alleppey-vs-kumarakom",
-    issueNumber: "Dispatch 02",
-    category: "Waterways & Stays",
-    categoryKey: "waterways",
-    title: "Alleppey vs. Kumarakom: Choosing Your Backwater Experience",
-    summary:
-      "Should you drift past lively village canals on a private kettuvallam or unwind beside the tranquil shores of Vembanad Lake?",
-    image: "/images/CURATED EXPERIENCES/17.jpg",
-    readTime: "5 min read",
-  },
-  {
-    id: "munnar-tea-highlands-guide",
-    issueNumber: "Dispatch 03",
-    category: "Highland Trails",
-    categoryKey: "highlands",
-    title: "Morning Mist in Munnar: Exploring Beyond the Viewpoints",
-    summary:
-      "Stepping onto quiet plantation ridges at dawn, discovering restored colonial bungalows, and tasting fresh highland tea away from crowds.",
-    image: "/images/DESTINATIONS/1.jpg",
-    readTime: "4 min read",
-  },
-  {
-    id: "malabar-flavours-and-spice-routes",
-    issueNumber: "Dispatch 04",
-    category: "Culinary Heritage",
-    categoryKey: "cuisine",
-    title: "Along the Malabar Coast: Spices, Kitchens & Warm Hospitality",
-    summary:
-      "From historic port lanes in Fort Kochi to aromatic Malabar kitchens in Kozhikode—exploring South India through food and local hosts.",
-    image: "/images/CURATED EXPERIENCES/22.jpg",
-    readTime: "6 min read",
-  },
-  {
-    id: "slow-travel-south-india-pacing",
-    issueNumber: "Dispatch 05",
-    category: "Journey Philosophy",
-    categoryKey: "planning",
-    title: "Why Slow Travel Matters Across Kerala & Tamil Nadu",
-    summary:
-      "How realistic road times, two-night minimum stays, and private chauffeur flexibility transform a rushed itinerary into a restorative holiday.",
-    image: "/images/DESTINATIONS/6.jpg",
-    readTime: "5 min read",
-  },
-];
+export function isVideoJournalMedia(url?: string, mediaType?: string): boolean {
+  if (mediaType === "video") return true;
+  if (!url) return false;
+  if (/\.(webp|jpg|jpeg|png|avif|gif|svg)(\?|$)/i.test(url)) return false;
+  return /\.(mp4|webm|mov|m4v)(\?|$)/i.test(url) || url.includes("/video/");
+}
+
+export const JOURNAL_ARTICLES: JournalArticle[] = INITIAL_JOURNAL;
 
 export default function TravelJournal() {
   const content = useWebsiteContent();
 
-  const articles: JournalArticle[] = useMemo(() => {
+  const { allArticles, visibleArticles } = useMemo(() => {
     const publishedCms =
       content.journal && content.journal.length > 0
         ? content.journal.filter((a: any) => isPubliclyPublished(a))
         : [];
 
-    if (publishedCms.length >= 5) {
-      return publishedCms.slice(0, 5);
-    }
-
     const existingIds = new Set(publishedCms.map((a: any) => a.id));
     const supplements = JOURNAL_ARTICLES.filter((a) => !existingIds.has(a.id));
-    return [...publishedCms, ...supplements].slice(0, 5);
+    const combined = publishedCms.length >= 5 ? publishedCms : [...publishedCms, ...supplements];
+
+    return {
+      allArticles: combined,
+      visibleArticles: combined.slice(0, 5),
+    };
   }, [content.journal]);
 
-  const leadStory = articles[0];
-  const galleryStories = articles.slice(1, 5);
+  const leadStory = visibleArticles[0];
+  const galleryStories = visibleArticles.slice(1, 5);
 
   if (!leadStory) return null;
 
@@ -189,7 +146,7 @@ export default function TravelJournal() {
       <div className="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Section Header */}
         <SectionHeader
-          eyebrow={`Travel Journal · ${articles.length} Dispatches`}
+          eyebrow={`Travel Journal · ${allArticles.length} Dispatches`}
           heading={
             <>
               Reflections from South India,{" "}
@@ -199,10 +156,10 @@ export default function TravelJournal() {
           rightSlot={
             <Link
               prefetch={true}
-              href="/journal"
+              href="/blog"
               className="editorial-link text-xs uppercase tracking-[0.18em] font-medium text-[#183D2B] hover:text-[#8B5E35] transition-colors pb-1"
             >
-              <span>All Stories ({articles.length})</span>
+              <span>All Stories ({allArticles.length})</span>
               <ArrowUpRight className="w-3.5 h-3.5" />
             </Link>
           }
@@ -216,24 +173,36 @@ export default function TravelJournal() {
               href={`/blog/${leadStory.id}`}
               className="grid grid-cols-1 lg:grid-cols-12 items-stretch bg-white border border-[#E9E0D2] shadow-[0_16px_45px_rgba(24,61,43,0.06)] hover:shadow-[0_24px_60px_rgba(24,61,43,0.12)] transition-shadow duration-500 overflow-hidden"
             >
-              {/* Left: Crisp Landscape Photo */}
-              <div className="lg:col-span-7 relative h-64 sm:h-80 lg:h-[390px] overflow-hidden bg-[#E9E0D2]/40">
+              {/* Left: Crisp Landscape Photo or Video */}
+              <div className="lg:col-span-7 relative h-64 sm:h-80 lg:h-[390px] overflow-hidden bg-[#183D2B]">
                 <PhotoReveal className="w-full h-full">
                   <ParallaxPhoto className="w-full h-full relative">
-                    <Image
-                      src={leadStory.image}
-                      alt={`${leadStory.title} - Kerala travel journal`}
-                      fill
-                      sizes="(max-width: 1024px) 100vw, 58vw"
-                      className="object-cover media-film-hover"
-                    />
+                    {isVideoJournalMedia(leadStory.image, leadStory.mediaType) ? (
+                      <video
+                        src={leadStory.image}
+                        autoPlay
+                        muted
+                        loop
+                        playsInline
+                        preload="metadata"
+                        className="w-full h-full object-cover media-film-hover"
+                      />
+                    ) : (
+                      <Image
+                        src={leadStory.image}
+                        alt={`${leadStory.title} - Kerala travel journal`}
+                        fill
+                        sizes="(max-width: 1024px) 100vw, 58vw"
+                        className="object-cover media-film-hover"
+                      />
+                    )}
                   </ParallaxPhoto>
                 </PhotoReveal>
                 <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent pointer-events-none" />
                 <div className="spotlight-sheen absolute inset-0 z-10" />
 
                 <div className="absolute top-4 left-4 z-20 inline-flex items-center gap-2 px-3.5 py-1 bg-[#FFFCF5]/95 border border-[#E9E0D2] text-[10px] uppercase tracking-[0.2em] text-[#183D2B] font-semibold">
-                  <span className="text-[#8B5E35]">{leadStory.issueNumber || "Dispatch 01"}</span>
+                  <span className="text-[#8B5E35]">Dispatch 01</span>
                   <span className="text-[#242424]/30">&middot;</span>
                   <span>Lead Story</span>
                 </div>
@@ -277,7 +246,7 @@ export default function TravelJournal() {
           {/* TIER 2: 4-Column Portrait Dispatch Gallery (Stories 02 – 05) */}
           {galleryStories.length > 0 && (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
-              {galleryStories.map((article, idx) => {
+              {galleryStories.map((article: any, idx: number) => {
                 const displayNum = String(idx + 2).padStart(2, "0");
                 return (
                   <StaggerItem key={article.id} index={idx}>
@@ -286,13 +255,25 @@ export default function TravelJournal() {
                         href={`/blog/${article.id}`}
                         className="group relative aspect-[4/5] w-full overflow-hidden bg-[#183D2B] border border-[#E9E0D2] block shadow-[0_12px_32px_rgba(24,61,43,0.08)] hover:shadow-[0_22px_50px_rgba(24,61,43,0.2)] transition-shadow duration-500"
                       >
-                        <Image
-                          src={article.image}
-                          alt={`${article.title} - Kerala travel story`}
-                          fill
-                          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                          className="object-cover media-film-hover"
-                        />
+                        {isVideoJournalMedia(article.image, article.mediaType) ? (
+                          <video
+                            src={article.image}
+                            autoPlay
+                            muted
+                            loop
+                            playsInline
+                            preload="metadata"
+                            className="w-full h-full object-cover media-film-hover"
+                          />
+                        ) : (
+                          <Image
+                            src={article.image}
+                            alt={`${article.title} - Kerala travel story`}
+                            fill
+                            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                            className="object-cover media-film-hover"
+                          />
+                        )}
 
                         <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-black/10 transition-opacity duration-500 group-hover:from-black/95" />
                         <div className="spotlight-sheen absolute inset-0 z-10" />

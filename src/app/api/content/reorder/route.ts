@@ -56,6 +56,7 @@ export async function POST(req: NextRequest) {
 
     const ops = orderedIds.map((rawId, idx) => {
       const orderValue = idx + 1;
+      const padded = String(orderValue).padStart(2, "0");
       let filter: Record<string, any>;
 
       if (idField === "slideId") {
@@ -71,10 +72,17 @@ export async function POST(req: NextRequest) {
           : { id: String(rawId) };
       }
 
+      const updateFields: Record<string, any> = { order: orderValue };
+      if (section === "experiences" || section === "journeys" || section === "services") {
+        updateFields.number = padded;
+      } else if (section === "journal") {
+        updateFields.issueNumber = `Dispatch ${padded}`;
+      }
+
       return {
         updateOne: {
           filter,
-          update: { $set: { order: orderValue } },
+          update: { $set: updateFields },
         },
       };
     });

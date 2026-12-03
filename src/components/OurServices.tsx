@@ -25,7 +25,7 @@ export const SERVICES_DATA: ServiceItem[] = [
     id: "private-chauffeur",
     number: "01",
     title: "Private Chauffeur-Driven Journeys",
-    shortVibe: "Comfortable air-conditioned vehicles with experienced local drivers.",
+    shortVibe: "Comfortable air-conditioned vehicles with experienced local chauffeurs.",
     image: "/images/WAYS TO TRAVEL & STAYS/29.jpg",
     description:
       "Travel across South India in a dedicated air-conditioned vehicle matched to your group size. Experienced chauffeurs familiar with mountain ghats and rural roads handle navigation so you can pause freely for scenic views or tea stops.",
@@ -88,7 +88,7 @@ export const SERVICES_DATA: ServiceItem[] = [
     shortVibe: "Seamless arrivals, local support & direct guidance from Jibu.",
     image: "/images/WAYS TO TRAVEL & STAYS/33.jpg",
     description:
-      "From airport pickup in Kochi, Thiruvananthapuram, Madurai, or Bengaluru through to departures, our logistics team coordinates drivers, stays, and local experiences while Jibu stays accessible for direct guidance.",
+      "From airport pickup in Kochi, Thiruvananthapuram, Madurai, or Bengaluru through to departures, our logistics team coordinates chauffeurs, stays, and local experiences while Jibu stays accessible for direct guidance.",
     points: [
       "Coordinated airport pickups and smooth regional hotel transfers",
       "Advance scheduling for houseboat boarding, local guides, and activities",
@@ -190,7 +190,7 @@ export default function OurServices() {
                   <div className="flex-1 min-h-0 flex flex-col justify-center overflow-y-auto no-scrollbar pr-1 space-y-4">
                     <div className="flex items-center gap-2.5 shrink-0">
                       <span className="font-serif italic text-base text-[#8B5E35]">
-                        {currentService.number}
+                        {String(Math.max(0, rawServices.findIndex((s) => s.id === currentService.id)) + 1).padStart(2, "0")}
                       </span>
                       <span className="h-[1px] w-6 bg-[#8B5E35]/40" />
                       <span className="text-[11px] font-sans uppercase tracking-[0.2em] text-[#8B5E35] font-medium">
@@ -307,7 +307,7 @@ export default function OurServices() {
                             : "text-[#8B5E35]"
                         }`}
                       >
-                        {item.number}
+                        {String(idx + 1).padStart(2, "0")}
                       </span>
 
                       <div className="min-w-0 flex-1 space-y-0.5">

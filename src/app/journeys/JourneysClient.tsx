@@ -13,7 +13,8 @@ import {
 } from "lucide-react";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { useWebsiteContent } from "@/hooks/useWebsiteContent";
-import { SIGNATURE_JOURNEYS } from "@/data/journeys";
+import { SIGNATURE_JOURNEYS, type JourneyFilterCategory } from "@/data/journeys";
+import { resolveFounderPortrait } from "@/config/siteConfig";
 import {
   buildWhatsAppUrl,
   isPubliclyPublished,
@@ -21,14 +22,45 @@ import {
 } from "@/lib/businessConfig";
 import { trackCTAClick, trackWhatsAppClick } from "@/lib/analytics";
 
+const STATIC_JOURNEY_MAP = new globalThis.Map(SIGNATURE_JOURNEYS.map((j) => [j.id, j]));
+
+const JOURNEY_FILTER_TABS: { id: JourneyFilterCategory; label: string }[] = [
+  { id: "all", label: "All Journeys" },
+  { id: "classic", label: "Classic" },
+  { id: "couples", label: "Couples" },
+  { id: "family", label: "Family" },
+  { id: "senior", label: "Senior" },
+  { id: "solo", label: "Solo" },
+  { id: "nature", label: "Nature" },
+  { id: "heritage", label: "Heritage" },
+  { id: "slow-travel", label: "Slow Travel" },
+  { id: "short-breaks", label: "Short Breaks" },
+];
+
 export default function JourneysClient() {
-  const [selectedCategory, setSelectedCategory] = useState<string>("all");
+  const [selectedCategory, setSelectedCategory] = useState<JourneyFilterCategory>("all");
   const content = useWebsiteContent();
   const contact = resolveContactInfo(content.contactInfo);
+  const founderPortrait = resolveFounderPortrait(content.about?.jibuImage);
 
   const journeysData = useMemo(() => {
     const raw = content.journeys?.length ? content.journeys : SIGNATURE_JOURNEYS;
-    return raw.filter((j: any) => isPubliclyPublished(j));
+    return raw
+      .filter((j: any) => isPubliclyPublished(j))
+      .map((j: any) => {
+        const lookupId = j.id === "nature-wildlife-circuit" ? "nature-wildlife" : j.id;
+        const fallback = STATIC_JOURNEY_MAP.get(lookupId);
+        return {
+          ...fallback,
+          ...j,
+          bestFor: j.bestFor || fallback?.bestFor,
+          stayStyle: j.stayStyle || fallback?.stayStyle,
+          pace: j.pace || fallback?.pace,
+          categories: Array.isArray(j.categories) && j.categories.length > 0
+            ? j.categories
+            : fallback?.categories || [],
+        };
+      });
   }, [content.journeys]);
 
   useEffect(() => {
@@ -48,27 +80,28 @@ export default function JourneysClient() {
     }
   }, [journeysData]);
 
+  const matchesJourneyCategory = (j: any, catId: JourneyFilterCategory) => {
+    if (catId === "all") return true;
+    if (Array.isArray(j.categories) && j.categories.includes(catId)) return true;
+    return j.category === catId;
+  };
+
   const categories = useMemo(
     () =>
-      [
-        { id: "all", label: `All Journeys (${journeysData.length})` },
-        { id: "classic", label: "Classic Kerala" },
-        { id: "slow", label: "Slow & Romantic" },
-        { id: "nature", label: "Highlands & Wildlife" },
-        { id: "south-india", label: "Kerala & Tamil Nadu" },
-        { id: "culture", label: "Cuisine & Culture" },
-      ].filter(
-        (tab) =>
-          tab.id === "all" ||
-          journeysData.some((j: any) => j.category === tab.id)
-      ),
+      JOURNEY_FILTER_TABS.map((tab) => ({
+        ...tab,
+        count:
+          tab.id === "all"
+            ? journeysData.length
+            : journeysData.filter((j: any) => matchesJourneyCategory(j, tab.id)).length,
+      })).filter((tab) => tab.id === "all" || tab.count > 0),
     [journeysData]
   );
 
   const filteredJourneys =
     selectedCategory === "all"
       ? journeysData
-      : journeysData.filter((j: any) => j.category === selectedCategory);
+      : journeysData.filter((j: any) => matchesJourneyCategory(j, selectedCategory));
 
   const jibuGeneralWhatsApp = buildWhatsAppUrl(
     contact,
@@ -104,14 +137,31 @@ export default function JourneysClient() {
 
         {/* Founder Quote Strip */}
         <div className="mt-8 p-6 rounded-2xl bg-white border border-[#E9E0D2] flex flex-col sm:flex-row items-start sm:items-center gap-5">
-          <div className="relative w-16 h-16 rounded-full overflow-hidden shrink-0 border border-[#E9E0D2]">
-            <Image
-              src={content.about?.jibuImage || "/images/generated/fort-kochi-heritage.webp"}
-              alt="Jibu Thomas - Founder"
-              fill
-              className="object-cover object-top"
-            />
-          </div>
+          {founderPortrait ? (
+            <div className="relative w-16 h-16 rounded-full overflow-hidden shrink-0 border border-[#E9E0D2] bg-[#183D2B]">
+              {founderPortrait.toLowerCase().endsWith(".svg") ? (
+                <img
+                  src={founderPortrait}
+                  alt="Jibu Thomas — Founder of Journeys by Jibu Thomas"
+                  className="w-full h-full object-cover object-top"
+                />
+              ) : (
+                <Image
+                  src={founderPortrait}
+                  alt="Jibu Thomas — Founder of Journeys by Jibu Thomas"
+                  fill
+                  className="object-cover object-top"
+                />
+              )}
+            </div>
+          ) : (
+            <div
+              className="w-16 h-16 rounded-full shrink-0 border border-[#E9E0D2] bg-[#183D2B] text-[#FFFCF5] flex items-center justify-center font-serif text-lg tracking-wider"
+              aria-hidden="true"
+            >
+              JT
+            </div>
+          )}
           <div className="space-y-1.5">
             <p className="font-serif italic text-base sm:text-lg text-[#183D2B] leading-snug">
               &ldquo;The biggest mistake people make in Kerala is rushing between destinations. South India is best absorbed slowly—one highland morning and one quiet canal at a time.&rdquo;
@@ -139,7 +189,7 @@ export default function JourneysClient() {
                 : "bg-white border-[#E9E0D2] text-[#242424]/75 hover:border-[#183D2B] hover:text-[#183D2B]"
             }`}
           >
-            {tab.label}
+            {tab.label} ({tab.count})
           </button>
         ))}
       </div>
@@ -196,7 +246,7 @@ export default function JourneysClient() {
                 <div className={`lg:col-span-7 space-y-6 ${isEven ? "lg:order-1" : ""}`}>
                   <div>
                     <div className="flex items-center gap-3 text-xs uppercase tracking-widest text-[#8B5E35] font-semibold mb-2">
-                      <span>Journey {journey.number || String(idx + 1).padStart(2, "0")}</span>
+                      <span>{`Journey ${String(idx + 1).padStart(2, "0")}`}</span>
                       <span>&bull;</span>
                       <span>Pace: {journey.pace || "Unhurried"}</span>
                     </div>

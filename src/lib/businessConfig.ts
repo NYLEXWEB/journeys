@@ -1,3 +1,4 @@
+import { siteConfig } from "@/config/siteConfig";
 import { INITIAL_CONTACT_INFO, INITIAL_FOOTER_CONTENT } from "./seedData";
 
 export interface ResolvedContactInfo {
@@ -37,17 +38,22 @@ export interface ResolvedFooterContent {
  */
 export function resolveContactInfo(cmsContact?: any): ResolvedContactInfo {
   const c = cmsContact || {};
-  const whatsappNumber = (c.whatsappNumber || INITIAL_CONTACT_INFO.whatsappNumber || "919847030110").replace(
-    /[^0-9]/g,
-    ""
-  );
-  const phoneNumber = c.phoneNumber || INITIAL_CONTACT_INFO.phoneNumber || "+919847030110";
-  const phoneDisplay = c.phoneDisplay || c.displayPhone || INITIAL_CONTACT_INFO.phoneDisplay || "+91 98470 30110";
+  const whatsappNumber = (
+    c.whatsappNumber ||
+    INITIAL_CONTACT_INFO.whatsappNumber ||
+    siteConfig.contact.whatsappNumber
+  ).replace(/[^0-9]/g, "");
+  const phoneNumber = c.phoneNumber || INITIAL_CONTACT_INFO.phoneNumber || siteConfig.contact.phoneNumber;
+  const phoneDisplay =
+    c.phoneDisplay ||
+    c.displayPhone ||
+    INITIAL_CONTACT_INFO.phoneDisplay ||
+    siteConfig.contact.phoneDisplay;
   const whatsappMessage =
     c.whatsappMessage ||
     c.whatsappPrefill ||
     INITIAL_CONTACT_INFO.whatsappMessage ||
-    "Hello Jibu, I would like to enquire about planning a journey to Kerala.";
+    siteConfig.contact.whatsappMessage;
 
   return {
     whatsappNumber,
@@ -56,10 +62,10 @@ export function resolveContactInfo(cmsContact?: any): ResolvedContactInfo {
     phoneNumber,
     phoneDisplay,
     displayPhone: phoneDisplay,
-    email: c.email || INITIAL_CONTACT_INFO.email || "contact@journeysbyjibuthomas.com",
-    address: c.address || INITIAL_CONTACT_INFO.address || "Calicut (Kozhikode), Kerala, India",
-    officeHours: c.officeHours || "Mon – Sat · 09:00 – 19:00 IST",
-    conciergeTitle: c.conciergeTitle || "Personal Support from Jibu Thomas",
+    email: c.email || INITIAL_CONTACT_INFO.email || siteConfig.contact.email,
+    address: c.address || INITIAL_CONTACT_INFO.address || siteConfig.contact.address,
+    officeHours: c.officeHours || siteConfig.contact.consultationHours,
+    conciergeTitle: c.conciergeTitle || "Direct Personal Support",
     conciergeSubtitle: c.conciergeSubtitle || "Personalised South India travel planning",
     conciergeNote:
       c.conciergeNote ||

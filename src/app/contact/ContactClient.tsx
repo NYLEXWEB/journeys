@@ -137,10 +137,26 @@ export default function ContactClient() {
         .filter(Boolean)
         .join(" ");
 
-      if (presetNotes) {
+      const matchedInterests = new Set<string>();
+      const expText = `${experience || ""} ${journey || ""}`.toLowerCase();
+      if (/backwater|houseboat/.test(expText)) matchedInterests.add("Backwaters & Houseboats");
+      if (/hill|tea|plantation|scenic|photography/.test(expText)) matchedInterests.add("Tea & Hill Country");
+      if (/nature|wildlife/.test(expText)) matchedInterests.add("Nature & Wildlife");
+      if (/culture|heritage|art|performance|market|theyyam/.test(expText)) matchedInterests.add("Culture & Heritage");
+      if (/beach|coastal/.test(expText)) matchedInterests.add("Beaches & Coastal Stays");
+      if (/culinary|food|malabar/.test(expText)) matchedInterests.add("Food & Local Cuisine");
+      if (/village|community/.test(expText)) matchedInterests.add("Village & Community Visits");
+      if (/wellness|ayurveda/.test(expText)) matchedInterests.add("Ayurveda & Wellness");
+      if (/family|senior/.test(expText)) matchedInterests.add("Family & Multi-Generational Comfort");
+
+      if (presetNotes || matchedInterests.size > 0) {
         setFormData((prev) => ({
           ...prev,
           message: prev.message || presetNotes,
+          specialInterests:
+            matchedInterests.size > 0
+              ? Array.from(new Set([...prev.specialInterests, ...matchedInterests]))
+              : prev.specialInterests,
         }));
       }
     }
@@ -804,6 +820,14 @@ export default function ContactClient() {
                             ))}
                           </div>
                         </div>
+
+                        <p className="text-xs text-[#242424]/70 leading-relaxed pt-2">
+                          By sending this request, your details are used only to prepare your bespoke journey suggestion in line with our{" "}
+                          <Link href="/privacy-policy" className="underline text-[#183D2B] hover:text-[#8B5E35]">
+                            Privacy Policy
+                          </Link>
+                          .
+                        </p>
                       </div>
                     )}
 

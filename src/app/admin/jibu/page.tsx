@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useCallback } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { siteConfig } from "@/config/siteConfig";
 import { MediaUploaderWithPreview } from "@/components/admin/MediaUploaderWithPreview";
 import {
   Lock,
@@ -52,6 +53,7 @@ import {
   GripVertical,
   ArrowUp,
   ArrowDown,
+  Loader2,
 } from "lucide-react";
 import AnalyticsDashboard from "@/components/admin/AnalyticsDashboard";
 import StorageMonitor from "@/components/admin/StorageMonitor";
@@ -104,8 +106,79 @@ export default function AdminPage() {
   const [isLoadingEnquiries, setIsLoadingEnquiries] = useState(false);
   const [enquiryStatusFilter, setEnquiryStatusFilter] = useState("all");
 
-  // Notification Toast state
+  // Notification Toast & Save Loading states
   const [toast, setToast] = useState<{ type: "success" | "error"; message: string } | null>(null);
+  const [savingAction, setSavingAction] = useState<string | null>(null);
+
+  // Default social cards template (used when CMS has not saved custom social cards yet)
+  const DEFAULT_SOCIAL_CARDS = [
+    {
+      id: "instagram",
+      platform: "Instagram",
+      handle: "@journeysbyjibu",
+      caption: "Visual dispatches from misty tea ridges, quiet canals, and coastal hideaways.",
+      cta: "Follow Stories",
+      iconKey: "instagram",
+      url: siteConfig.social.instagramUrl || "",
+      active: true,
+    },
+    {
+      id: "facebook",
+      platform: "Facebook",
+      handle: "Journeys by Jibu Thomas",
+      caption: "Guest travel reflections, seasonal route highlights, and regional updates.",
+      cta: "Visit Page",
+      iconKey: "facebook",
+      url: siteConfig.social.facebookUrl || "",
+      active: true,
+    },
+    {
+      id: "youtube",
+      platform: "YouTube",
+      handle: "Journeys by Jibu",
+      caption: "Slow travel films across Kerala's Western Ghats, houseboats, and heritage towns.",
+      cta: "Watch Films",
+      iconKey: "youtube",
+      url: siteConfig.social.youtubeUrl || "",
+      active: true,
+    },
+    {
+      id: "x",
+      platform: "X",
+      handle: "@journeysbyjibu",
+      caption: "Monsoon notes, route advisories, and quiet observations from the road.",
+      cta: "Follow Updates",
+      iconKey: "x",
+      url: "",
+      active: true,
+    },
+    {
+      id: "threads",
+      platform: "Threads",
+      handle: "@journeysbyjibu",
+      caption: "Daily moments from plantation stays, spice trails, and local kitchens.",
+      cta: "Join Thread",
+      iconKey: "threads",
+      url: "",
+      active: true,
+    },
+  ];
+
+  const getEditableSocialCards = () => {
+    const raw = Array.isArray(content?.footerContent?.socialLinks) && content.footerContent.socialLinks.length > 0
+      ? content.footerContent.socialLinks
+      : DEFAULT_SOCIAL_CARDS;
+    return raw.map((card: any, idx: number) => ({
+      id: card.id || card._id || `${String(card.platform || "social").toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${idx}`,
+      platform: card.platform || "Social",
+      handle: card.handle || "",
+      caption: card.caption || "",
+      cta: card.cta || "Visit Profile",
+      iconKey: card.iconKey || String(card.platform || "globe").toLowerCase(),
+      url: card.url || "",
+      active: card.active !== undefined ? Boolean(card.active) : true,
+    }));
+  };
 
   // Unsaved changes tracker across Admin forms
   const [dirtyForms, setDirtyForms] = useState<Record<string, boolean>>({});
@@ -134,7 +207,7 @@ export default function AdminPage() {
 
   // Delete modal state
   const [deleteModal, setDeleteModal] = useState<{
-    type: "destination" | "experience" | "journey" | "service" | "stay" | "review" | "journal" | "faq" | "hero";
+    type: "destination" | "experience" | "journey" | "service" | "stay" | "review" | "journal" | "faq" | "hero" | "social";
     id: string;
     title: string;
   } | null>(null);
@@ -149,7 +222,7 @@ export default function AdminPage() {
 
   // Modal edit/create forms
   const [editModal, setEditModal] = useState<{
-    section: "destination" | "experience" | "journey" | "service" | "stay" | "review" | "hero" | "journal" | "about" | "faq";
+    section: "destination" | "experience" | "journey" | "service" | "stay" | "review" | "hero" | "journal" | "about" | "faq" | "social";
     isNew: boolean;
     data: any;
   } | null>(null);
@@ -347,14 +420,72 @@ export default function AdminPage() {
   // Generic Save / Update Handler
   const handleSaveEntity = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!editModal) return;
+    if (!editModal || savingAction === "modal") return;
 
     const { section, isNew, data } = editModal;
 
-    if (["destination", "experience", "journey", "service", "journal", "stay"].includes(section) && !data.image && data.status !== "draft") {
+    if (["destination", "experience", "journey", "service", "stay"].includes(section) && !data.image && data.status !== "draft") {
       showToast("Please upload a photo before saving.", "error");
       return;
     }
+    if (section === "journal" && !data.image && data.status !== "draft") {
+      showToast("Please upload a cover photo or video before saving.", "error");
+      return;
+    }
+
+    if (section === "social") {
+      const currentCards = getEditableSocialCards();
+      const cardPayload = {
+        id:
+          data.id ||
+          String(data.platform || "social")
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, "-") +
+            "-" +
+            Date.now().toString().slice(-4),
+        platform: String(data.platform || "").trim() || "Social",
+        handle: String(data.handle || "").trim(),
+        caption: String(data.caption || "").trim(),
+        cta: String(data.cta || "").trim() || "Visit Profile",
+        iconKey: String(data.iconKey || "globe").trim(),
+        url: String(data.url || "").trim(),
+        active: data.active !== undefined ? Boolean(data.active) : true,
+      };
+      const nextCards = isNew
+        ? [...currentCards, cardPayload]
+        : currentCards.map((c: any, idx: number) =>
+            idx === data._index || c.id === cardPayload.id ? cardPayload : c
+          );
+
+      setSavingAction("modal");
+      try {
+        const res = await fetch("/api/content/footer", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            brandName: content?.footerContent?.brandName || siteConfig.brand.name,
+            tagline: content?.footerContent?.tagline || siteConfig.brand.tagline,
+            atelierDescription: content?.footerContent?.atelierDescription || siteConfig.brand.description,
+            copyrightText: content?.footerContent?.copyrightText || "© 2026 Journeys by Jibu Thomas. All rights reserved.",
+            socialLinks: nextCards,
+          }),
+        });
+        const result = await res.json();
+        if (!res.ok) {
+          showToast(result.error || "Failed to save social card.", "error");
+          return;
+        }
+        showToast("Social card saved successfully!");
+        setEditModal(null);
+        loadContent();
+      } catch {
+        showToast("Network error while saving social card.", "error");
+      } finally {
+        setSavingAction(null);
+      }
+      return;
+    }
+
     let url = "";
     let method = isNew ? "POST" : "PUT";
 
@@ -382,6 +513,7 @@ export default function AdminPage() {
       method = isNew ? "POST" : "PUT";
     }
 
+    setSavingAction("modal");
     try {
       const res = await fetch(url, {
         method,
@@ -401,6 +533,8 @@ export default function AdminPage() {
       loadContent();
     } catch {
       showToast("Network error while saving data.", "error");
+    } finally {
+      setSavingAction(null);
     }
   };
 
@@ -551,10 +685,46 @@ export default function AdminPage() {
     </div>
   );
 
+  const handleUpdateSocialCards = async (nextCards: any[], successMsg = "Social cards updated!") => {
+    setSavingAction("social-cards");
+    try {
+      const res = await fetch("/api/content/footer", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          brandName: content?.footerContent?.brandName || siteConfig.brand.name,
+          tagline: content?.footerContent?.tagline || siteConfig.brand.tagline,
+          atelierDescription: content?.footerContent?.atelierDescription || siteConfig.brand.description,
+          copyrightText: content?.footerContent?.copyrightText || "© 2026 Journeys by Jibu Thomas. All rights reserved.",
+          socialLinks: nextCards,
+        }),
+      });
+      if (!res.ok) {
+        showToast("Failed to update social cards.", "error");
+        return;
+      }
+      showToast(successMsg);
+      loadContent();
+    } catch {
+      showToast("Network error updating social cards.", "error");
+    } finally {
+      setSavingAction(null);
+    }
+  };
+
   // Delete Handler
   const confirmDelete = async () => {
     if (!deleteModal) return;
     const { type, id } = deleteModal;
+
+    if (type === "social") {
+      const currentCards = getEditableSocialCards();
+      const nextCards = currentCards.filter((c: any) => c.id !== id);
+      setDeleteModal(null);
+      await handleUpdateSocialCards(nextCards, "Social card deleted.");
+      return;
+    }
+
     let url = "";
 
     if (type === "destination") url = `/api/content/destinations/${id}`;
@@ -567,6 +737,7 @@ export default function AdminPage() {
     if (type === "faq") url = `/api/content/faq/${id}`;
     if (type === "hero") url = `/api/content/hero?slideId=${id}`;
 
+    setSavingAction("delete");
     try {
       const res = await fetch(url, { method: "DELETE" });
       const data = await res.json();
@@ -581,11 +752,14 @@ export default function AdminPage() {
       loadContent();
     } catch {
       showToast("Network error while deleting item.", "error");
+    } finally {
+      setSavingAction(null);
     }
   };
 
   // Contact Info Save
   const handleSaveContact = async (contactData: any) => {
+    setSavingAction("contact");
     try {
       const res = await fetch("/api/content/contact", {
         method: "PUT",
@@ -603,11 +777,14 @@ export default function AdminPage() {
       loadContent();
     } catch {
       showToast("Network error while saving contact.", "error");
+    } finally {
+      setSavingAction(null);
     }
   };
 
   // Footer & Social Save
   const handleSaveFooter = async (footerData: any) => {
+    setSavingAction("footer");
     try {
       const res = await fetch("/api/content/footer", {
         method: "PUT",
@@ -621,10 +798,12 @@ export default function AdminPage() {
       }
 
       markFormSaved("footer");
-      showToast("Footer and social links updated successfully!");
+      showToast("Footer details updated successfully!");
       loadContent();
     } catch {
       showToast("Network error while saving footer.", "error");
+    } finally {
+      setSavingAction(null);
     }
   };
 
@@ -1567,14 +1746,15 @@ export default function AdminPage() {
 
                     <button
                       type="button"
+                      disabled={savingAction === "about"}
                       onClick={() => {
                         const form = document.getElementById("about-atelier-form") as HTMLFormElement;
                         if (form) form.requestSubmit();
                       }}
-                      className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#183D2B] hover:bg-[#8B5E35] text-white text-xs uppercase tracking-wider font-semibold transition-all shadow-md active:scale-95 cursor-pointer"
+                      className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#183D2B] hover:bg-[#8B5E35] disabled:opacity-60 text-white text-xs uppercase tracking-wider font-semibold transition-all shadow-md active:scale-95 cursor-pointer"
                     >
-                      <Save className="w-4 h-4" />
-                      <span>Save About Content</span>
+                      {savingAction === "about" ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+                      <span>{savingAction === "about" ? "Saving..." : "Save About Content"}</span>
                     </button>
                   </div>
 
@@ -1583,6 +1763,7 @@ export default function AdminPage() {
                     data-dirty-track="about"
                     onSubmit={async (e) => {
                       e.preventDefault();
+                      setSavingAction("about");
                       const form = e.target as HTMLFormElement;
                       const formData = new FormData(form);
 
@@ -1644,6 +1825,8 @@ export default function AdminPage() {
                         }
                       } catch {
                         showToast("Network error saving About section.", "error");
+                      } finally {
+                        setSavingAction(null);
                       }
                     }}
                     className="space-y-8"
@@ -2070,10 +2253,11 @@ export default function AdminPage() {
                     <div className="pt-2">
                       <button
                         type="submit"
-                        className="inline-flex items-center gap-2 px-8 py-3 rounded-full bg-[#183D2B] hover:bg-[#8B5E35] text-white text-xs uppercase tracking-widest font-semibold transition-all shadow-md active:scale-95 cursor-pointer"
+                        disabled={savingAction === "about"}
+                        className="inline-flex items-center gap-2 px-8 py-3 rounded-full bg-[#183D2B] hover:bg-[#8B5E35] disabled:opacity-60 text-white text-xs uppercase tracking-widest font-semibold transition-all shadow-md active:scale-95 cursor-pointer"
                       >
-                        <Save className="w-4 h-4" />
-                        <span>Save All About Content &amp; Photos</span>
+                        {savingAction === "about" ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+                        <span>{savingAction === "about" ? "Saving About Content..." : "Save All About Content & Photos"}</span>
                       </button>
                     </div>
                   </form>
@@ -2237,7 +2421,7 @@ export default function AdminPage() {
                         <div className="space-y-2">
                           <div className="flex items-center justify-between gap-2">
                             <span className="text-[10px] uppercase tracking-wider font-semibold px-2 py-0.5 rounded-md bg-[#183D2B]/10 text-[#183D2B]">
-                              #{exp.number} &bull; {exp.idealDuration}
+                              #{String(idx + 1).padStart(2, "0")} &bull; {exp.idealDuration}
                             </span>
                             <button
                               type="button"
@@ -2349,7 +2533,7 @@ export default function AdminPage() {
                         <div className="space-y-2">
                           <div className="flex items-center justify-between gap-2">
                             <span className="text-[10px] uppercase tracking-wider font-semibold px-2 py-0.5 rounded-md bg-[#8B5E35]/15 text-[#8B5E35]">
-                              #{j.number} &bull; {j.duration}
+                              #{String(idx + 1).padStart(2, "0")} &bull; {j.duration}
                             </span>
                             <button
                               type="button"
@@ -2466,7 +2650,7 @@ export default function AdminPage() {
                             className="w-full h-full object-cover"
                           />
                           <div className="absolute top-3 left-3 bg-[#183D2B]/90 backdrop-blur-md px-2.5 py-1 rounded-full text-[10px] uppercase font-semibold text-white tracking-wider">
-                            Service {srv.number || `0${idx + 1}`}
+                            Service {String(idx + 1).padStart(2, "0")}
                           </div>
                         </div>
 
@@ -2817,6 +3001,7 @@ export default function AdminPage() {
                     data-dirty-track="hero-copy"
                     onSubmit={async (e) => {
                       e.preventDefault();
+                      setSavingAction("hero-copy");
                       const formEl = e.currentTarget;
                       const formData = new FormData(formEl);
                       const payload = {
@@ -2839,6 +3024,8 @@ export default function AdminPage() {
                         }
                       } catch {
                         showToast("Network error saving Hero copy.", "error");
+                      } finally {
+                        setSavingAction(null);
                       }
                     }}
                     className="p-6 rounded-3xl bg-neutral-50/70 border border-[#E9E0D2] space-y-4"
@@ -2890,10 +3077,11 @@ export default function AdminPage() {
                     <div>
                       <button
                         type="submit"
-                        className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#183D2B] hover:bg-[#8B5E35] text-white text-xs uppercase tracking-wider font-semibold transition-all shadow-sm cursor-pointer"
+                        disabled={savingAction === "hero-copy"}
+                        className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#183D2B] hover:bg-[#8B5E35] disabled:opacity-60 text-white text-xs uppercase tracking-wider font-semibold transition-all shadow-sm cursor-pointer"
                       >
-                        <Save className="w-3.5 h-3.5" />
-                        <span>Save Hero Headline &amp; Description</span>
+                        {savingAction === "hero-copy" ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
+                        <span>{savingAction === "hero-copy" ? "Saving..." : "Save Hero Headline & Description"}</span>
                       </button>
                     </div>
                   </form>
@@ -3274,7 +3462,7 @@ export default function AdminPage() {
                       <input
                         name="phoneNumber"
                         defaultValue={content?.contactInfo?.phoneNumber || ""}
-                        placeholder="+919847030110"
+                        placeholder={siteConfig.contact.phoneNumber}
                         className="w-full px-4 py-3 rounded-2xl border border-[#E9E0D2] focus:border-[#183D2B] outline-none text-xs"
                       />
                     </div>
@@ -3349,10 +3537,11 @@ export default function AdminPage() {
                     <div className="md:col-span-2 pt-4">
                       <button
                         type="submit"
-                        className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#183D2B] hover:bg-[#8B5E35] text-white text-xs uppercase tracking-widest font-semibold transition-all shadow-md active:scale-95 cursor-pointer"
+                        disabled={savingAction === "contact"}
+                        className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#183D2B] hover:bg-[#8B5E35] disabled:opacity-60 text-white text-xs uppercase tracking-widest font-semibold transition-all shadow-md active:scale-95 cursor-pointer"
                       >
-                        <Save className="w-4 h-4" />
-                        <span>Save Contact Details</span>
+                        {savingAction === "contact" ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+                        <span>{savingAction === "contact" ? "Saving Contact..." : "Save Contact Details"}</span>
                       </button>
                     </div>
                   </form>
@@ -3378,45 +3567,12 @@ export default function AdminPage() {
                       const form = e.target as HTMLFormElement;
                       const formData = new FormData(form);
 
-                      const socialLinks = [
-                        {
-                          platform: "WhatsApp",
-                          url: formData.get("social_whatsapp") as string,
-                          active: formData.get("social_whatsapp_active") === "on",
-                        },
-                        {
-                          platform: "Instagram",
-                          url: formData.get("social_instagram") as string,
-                          active: formData.get("social_instagram_active") === "on",
-                        },
-                        {
-                          platform: "Facebook",
-                          url: formData.get("social_facebook") as string,
-                          active: formData.get("social_facebook_active") === "on",
-                        },
-                        {
-                          platform: "YouTube",
-                          url: formData.get("social_youtube") as string,
-                          active: formData.get("social_youtube_active") === "on",
-                        },
-                        {
-                          platform: "X",
-                          url: formData.get("social_x") as string,
-                          active: formData.get("social_x_active") === "on",
-                        },
-                        {
-                          platform: "Threads",
-                          url: formData.get("social_threads") as string,
-                          active: formData.get("social_threads_active") === "on",
-                        },
-                      ];
-
                       handleSaveFooter({
                         brandName: formData.get("brandName"),
                         tagline: formData.get("tagline"),
                         atelierDescription: formData.get("atelierDescription"),
                         copyrightText: formData.get("copyrightText"),
-                        socialLinks,
+                        socialLinks: getEditableSocialCards(),
                       });
                     }}
                     className="space-y-6"
@@ -3446,7 +3602,7 @@ export default function AdminPage() {
 
                       <div className="md:col-span-2">
                         <label className="block text-xs font-semibold uppercase tracking-wider text-[#183D2B] mb-2">
-                          Atelier Description
+                          Company Description
                         </label>
                         <textarea
                           rows={2}
@@ -3468,55 +3624,167 @@ export default function AdminPage() {
                       </div>
                     </div>
 
-                    <div className="space-y-4 pt-4 border-t border-[#E9E0D2]">
-                      <h3 className="text-sm font-semibold uppercase tracking-wider text-[#183D2B]">
-                        Social Media Channels
-                      </h3>
-
-                      {[
-                        { platform: "WhatsApp", field: "social_whatsapp", defaultUrl: "https://wa.me/919847030110" },
-                        { platform: "Instagram", field: "social_instagram", defaultUrl: "https://instagram.com/journeysbyjibu" },
-                        { platform: "Facebook", field: "social_facebook", defaultUrl: "https://facebook.com/journeysbyjibu" },
-                        { platform: "YouTube", field: "social_youtube", defaultUrl: "https://youtube.com/@journeysbyjibu" },
-                        { platform: "X", field: "social_x", defaultUrl: "https://x.com/journeysbyjibu" },
-                        { platform: "Threads", field: "social_threads", defaultUrl: "https://www.threads.net/@journeysbyjibu" },
-                      ].map((item) => {
-                        const existingLink = content?.footerContent?.socialLinks?.find(
-                          (s: any) => s.platform.toLowerCase() === item.platform.toLowerCase()
-                        );
-                        return (
-                          <div key={item.platform} className="flex items-center gap-4">
-                            <span className="w-24 text-xs font-semibold text-[#183D2B]">{item.platform}</span>
-                            <input
-                              name={item.field}
-                              defaultValue={existingLink ? existingLink.url : item.defaultUrl}
-                              placeholder="https://..."
-                              className="flex-1 px-4 py-2.5 rounded-2xl border border-[#E9E0D2] focus:border-[#183D2B] outline-none text-xs"
-                            />
-                            <label className="flex items-center gap-2 cursor-pointer text-xs text-[#242424]/75 shrink-0">
-                              <input
-                                type="checkbox"
-                                name={`${item.field}_active`}
-                                defaultChecked={existingLink ? existingLink.active : true}
-                                className="w-4 h-4 rounded text-[#183D2B] focus:ring-[#183D2B]"
-                              />
-                              <span>Active</span>
-                            </label>
-                          </div>
-                        );
-                      })}
-                    </div>
-
-                    <div className="pt-4">
+                    <div>
                       <button
                         type="submit"
-                        className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#183D2B] hover:bg-[#8B5E35] text-white text-xs uppercase tracking-widest font-semibold transition-all shadow-md active:scale-95 cursor-pointer"
+                        disabled={savingAction === "footer"}
+                        className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#183D2B] hover:bg-[#8B5E35] disabled:opacity-60 text-white text-xs uppercase tracking-widest font-semibold transition-all shadow-md active:scale-95 cursor-pointer"
                       >
-                        <Save className="w-4 h-4" />
-                        <span>Save Footer &amp; Social Links</span>
+                        {savingAction === "footer" ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+                        <span>{savingAction === "footer" ? "Saving Footer..." : "Save Footer Details"}</span>
                       </button>
                     </div>
                   </form>
+
+                  {/* FULL CRUD + DISPLAY ORDER FOR FOLLOW OUR JOURNEYS SOCIAL CARDS */}
+                  <div className="space-y-5 pt-6 border-t border-[#E9E0D2]">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                      <div>
+                        <h3 className="text-lg font-serif font-bold text-[#183D2B]">
+                          Follow Our Journeys — Social Media Cards ({getEditableSocialCards().length})
+                        </h3>
+                        <p className="text-xs text-[#242424]/70 font-light">
+                          Add, edit, delete, toggle visibility, or change display order of the homepage social media cards.
+                        </p>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setEditModal({
+                            section: "social",
+                            isNew: true,
+                            data: {
+                              id: `social-${Date.now().toString().slice(-4)}`,
+                              platform: "",
+                              handle: "",
+                              caption: "",
+                              cta: "Follow Us",
+                              iconKey: "instagram",
+                              url: "",
+                              active: true,
+                            },
+                          })
+                        }
+                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#183D2B] hover:bg-[#8B5E35] text-white text-xs uppercase tracking-wider font-semibold transition-all shadow-md active:scale-95 cursor-pointer shrink-0"
+                      >
+                        <Plus className="w-4 h-4" />
+                        <span>Add Social Card</span>
+                      </button>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                      {getEditableSocialCards().map((card: any, idx: number, arr: any[]) => (
+                        <div
+                          key={card.id || idx}
+                          className={`p-5 rounded-2xl border border-[#E9E0D2] bg-[#FFFCF5]/60 hover:bg-[#FFFCF5] transition-all flex flex-col justify-between space-y-4 ${
+                            card.active ? "" : "opacity-65"
+                          }`}
+                        >
+                          <div className="space-y-2">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-[10px] uppercase tracking-wider font-semibold px-2 py-0.5 rounded-md bg-[#183D2B]/10 text-[#183D2B]">
+                                #{String(idx + 1).padStart(2, "0")} &bull; {card.iconKey || card.platform}
+                              </span>
+                              <button
+                                type="button"
+                                disabled={savingAction === "social-cards"}
+                                onClick={() => {
+                                  const next = arr.map((c: any, i: number) =>
+                                    i === idx ? { ...c, active: !c.active } : c
+                                  );
+                                  handleUpdateSocialCards(next, card.active ? "Card hidden from homepage." : "Card enabled on homepage.");
+                                }}
+                                className={`text-[10px] uppercase tracking-wider font-bold px-2.5 py-0.5 rounded-full cursor-pointer ${
+                                  card.active
+                                    ? "bg-emerald-100 text-emerald-800 border border-emerald-300"
+                                    : "bg-amber-100 text-amber-800 border border-amber-300"
+                                }`}
+                              >
+                                {card.active ? "Active" : "Hidden"}
+                              </button>
+                            </div>
+
+                            <h4 className="text-base font-serif font-bold text-[#183D2B]">{card.platform}</h4>
+                            <p className="text-[11px] font-medium text-[#8B5E35]">
+                              {card.handle || "No handle set"}
+                            </p>
+                            <p className="text-xs text-[#242424]/75 font-light line-clamp-2 leading-relaxed">
+                              {card.caption || "No description"}
+                            </p>
+                            <p className="text-[11px] text-[#242424]/55 truncate">
+                              URL: {card.url || "Coming Soon (not linked yet)"}
+                            </p>
+                          </div>
+
+                          <div className="pt-3 border-t border-[#E9E0D2] flex items-center justify-between gap-2">
+                            <div className="inline-flex items-center gap-1 rounded-lg border border-[#E9E0D2] bg-white px-1.5 py-0.5">
+                              <span className="text-[10px] font-mono text-[#8B5E35] px-1">
+                                #{idx + 1}
+                              </span>
+                              <button
+                                type="button"
+                                disabled={idx === 0 || savingAction === "social-cards"}
+                                onClick={() => {
+                                  const next = [...arr];
+                                  [next[idx - 1], next[idx]] = [next[idx], next[idx - 1]];
+                                  handleUpdateSocialCards(next, "Social card order updated!");
+                                }}
+                                className="p-0.5 rounded text-[#183D2B] hover:bg-[#183D2B]/10 disabled:opacity-25 cursor-pointer"
+                                title="Move Up"
+                              >
+                                <ArrowUp className="w-3.5 h-3.5" />
+                              </button>
+                              <button
+                                type="button"
+                                disabled={idx === arr.length - 1 || savingAction === "social-cards"}
+                                onClick={() => {
+                                  const next = [...arr];
+                                  [next[idx], next[idx + 1]] = [next[idx + 1], next[idx]];
+                                  handleUpdateSocialCards(next, "Social card order updated!");
+                                }}
+                                className="p-0.5 rounded text-[#183D2B] hover:bg-[#183D2B]/10 disabled:opacity-25 cursor-pointer"
+                                title="Move Down"
+                              >
+                                <ArrowDown className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+
+                            <div className="flex items-center gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setEditModal({
+                                    section: "social",
+                                    isNew: false,
+                                    data: { ...card, _index: idx },
+                                  })
+                                }
+                                className="p-1.5 rounded-lg text-[#183D2B] hover:bg-[#183D2B]/10 transition-colors cursor-pointer"
+                                title="Edit Social Card"
+                              >
+                                <Edit2 className="w-4 h-4" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setDeleteModal({
+                                    type: "social",
+                                    id: card.id,
+                                    title: card.platform,
+                                  })
+                                }
+                                className="p-1.5 rounded-lg text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
+                                title="Delete Social Card"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
                 </div>
               )}
 
@@ -3529,7 +3797,7 @@ export default function AdminPage() {
                         Blog &amp; Travel Journal Articles
                       </h2>
                       <p className="text-xs text-[#242424]/70 font-light">
-                        Publish editorial essays, slow-travel dispatches, and insider guides. Changes sync immediately to the live site.
+                        Publish editorial stories with photo or video covers. Top 5 published items in display order appear on the homepage; all published stories appear on /blog and /journal.
                       </p>
                     </div>
 
@@ -3540,14 +3808,15 @@ export default function AdminPage() {
                           isNew: true,
                           data: {
                             id: `dispatch-${Date.now().toString().slice(-4)}`,
-                            issueNumber: `Dispatch 0${(content?.journal?.length || 0) + 1}`,
+                            issueNumber: `Dispatch ${String((content?.journal?.length || 0) + 1).padStart(2, "0")}`,
                             title: "",
                             subtitle: "",
                             category: "Destination Guides",
                             categoryKey: "guides",
                             readTime: "5 min read",
-                            date: "Kerala Atelier • Guide",
+                            date: "Kerala · Travel Guide",
                             image: "",
+                            mediaType: "image",
                             summary: "",
                             fullContent: [],
                             takeaways: [],
@@ -3563,20 +3832,42 @@ export default function AdminPage() {
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {(content?.journal || []).map((art: any, idx: number) => (
+                    {(content?.journal || []).map((art: any, idx: number) => {
+                      const isVideoArt =
+                        art.mediaType === "video" ||
+                        (/\.(mp4|webm|mov|m4v)(\?|$)/i.test(String(art.image || "")) || String(art.image || "").includes("/video/"));
+                      return (
                       <div
                         key={art.id || art._id || idx}
                         {...getDragProps("journal", idx)}
                         className={`rounded-3xl bg-white border border-[#E9E0D2] overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col justify-between ${getDragHighlightClass("journal", idx)}`}
                       >
-                        <div className="relative h-44 w-full bg-neutral-100 overflow-hidden">
-                          <img
-                            src={art.image || "/images/generated/tea-plantation-approach.webp"}
-                            alt={art.title}
-                            className="w-full h-full object-cover"
-                          />
-                          <div className="absolute top-3 left-3 bg-[#183D2B]/90 backdrop-blur-md px-2.5 py-1 rounded-full text-[10px] uppercase font-semibold text-white tracking-wider">
-                            {art.issueNumber || "Dispatch"}
+                        <div className="relative h-44 w-full bg-[#183D2B] overflow-hidden">
+                          {isVideoArt ? (
+                            <video
+                              src={art.image}
+                              autoPlay
+                              muted
+                              loop
+                              playsInline
+                              className="w-full h-full object-cover"
+                            />
+                          ) : (
+                            <img
+                              src={art.image || "/images/generated/tea-plantation-approach.webp"}
+                              alt={art.title}
+                              className="w-full h-full object-cover"
+                            />
+                          )}
+                          <div className="absolute top-3 left-3 flex items-center gap-1.5">
+                            <span className="bg-[#183D2B]/90 backdrop-blur-md px-2.5 py-1 rounded-full text-[10px] uppercase font-semibold text-white tracking-wider">
+                              Dispatch {String(idx + 1).padStart(2, "0")}
+                            </span>
+                            {isVideoArt && (
+                              <span className="bg-[#8B5E35]/95 px-2 py-0.5 rounded-full text-[9px] uppercase font-bold text-white tracking-wider">
+                                VIDEO
+                              </span>
+                            )}
                           </div>
                           <div className="absolute top-3 right-3 bg-black/60 backdrop-blur-md px-2 py-0.5 rounded-full text-[10px] text-white">
                             {art.readTime || "5 min read"}
@@ -3620,7 +3911,10 @@ export default function AdminPage() {
                                   setEditModal({
                                     section: "journal",
                                     isNew: false,
-                                    data: { ...art },
+                                    data: {
+                                      ...art,
+                                      mediaType: isVideoArt ? "video" : "image",
+                                    },
                                   })
                                 }
                                 className="p-2 rounded-xl text-[#183D2B] hover:bg-[#183D2B]/10 transition-colors cursor-pointer"
@@ -5031,14 +5325,58 @@ export default function AdminPage() {
                       />
                     </div>
 
-                    <div className="sm:col-span-2">
+                    <div className="sm:col-span-2 space-y-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-semibold uppercase tracking-wider text-[#183D2B]">
+                          Cover Media Type *
+                        </span>
+                        <div className="inline-flex rounded-full border border-[#E9E0D2] bg-neutral-50 p-1">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setEditModal({
+                                ...editModal,
+                                data: { ...editModal.data, mediaType: "image" },
+                              })
+                            }
+                            className={`px-3 py-1 rounded-full text-[11px] font-semibold cursor-pointer transition-colors ${
+                              editModal.data.mediaType !== "video"
+                                ? "bg-[#183D2B] text-white"
+                                : "text-[#242424]/70 hover:text-[#183D2B]"
+                            }`}
+                          >
+                            Photo Cover
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setEditModal({
+                                ...editModal,
+                                data: { ...editModal.data, mediaType: "video" },
+                              })
+                            }
+                            className={`px-3 py-1 rounded-full text-[11px] font-semibold cursor-pointer transition-colors ${
+                              editModal.data.mediaType === "video"
+                                ? "bg-[#183D2B] text-white"
+                                : "text-[#242424]/70 hover:text-[#183D2B]"
+                            }`}
+                          >
+                            Video Cover
+                          </button>
+                        </div>
+                      </div>
                       <MediaUploaderWithPreview
-                        label="Article Cover Photo *"
+                        label={editModal.data.mediaType === "video" ? "Article Cover Video (MP4 / WebM) *" : "Article Cover Photo *"}
+                        mediaType={editModal.data.mediaType === "video" ? "video" : "image"}
                         value={editModal.data.image || ""}
-                        onChange={({ url }) =>
+                        onChange={({ url, type }) =>
                           setEditModal({
                             ...editModal,
-                            data: { ...editModal.data, image: url },
+                            data: {
+                              ...editModal.data,
+                              image: url,
+                              mediaType: type || (editModal.data.mediaType === "video" ? "video" : "image"),
+                            },
                           })
                         }
                         onClear={() =>
@@ -5259,22 +5597,162 @@ export default function AdminPage() {
                 </>
               )}
 
+              {editModal.section === "social" && (
+                <>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-xs font-semibold uppercase tracking-wider text-[#183D2B] mb-1.5">
+                        Platform Name *
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        placeholder="e.g. Instagram, Facebook, YouTube"
+                        value={editModal.data.platform || ""}
+                        onChange={(e) =>
+                          setEditModal({
+                            ...editModal,
+                            data: { ...editModal.data, platform: e.target.value },
+                          })
+                        }
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-[#E9E0D2] text-xs focus:border-[#183D2B] outline-none"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-semibold uppercase tracking-wider text-[#183D2B] mb-1.5">
+                        Icon Style
+                      </label>
+                      <select
+                        value={editModal.data.iconKey || "globe"}
+                        onChange={(e) =>
+                          setEditModal({
+                            ...editModal,
+                            data: { ...editModal.data, iconKey: e.target.value },
+                          })
+                        }
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-[#E9E0D2] text-xs focus:border-[#183D2B] outline-none bg-white"
+                      >
+                        <option value="instagram">Instagram</option>
+                        <option value="facebook">Facebook</option>
+                        <option value="youtube">YouTube</option>
+                        <option value="whatsapp">WhatsApp</option>
+                        <option value="x">X (Twitter)</option>
+                        <option value="threads">Threads</option>
+                        <option value="globe">Website / Other</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-semibold uppercase tracking-wider text-[#183D2B] mb-1.5">
+                        Handle / Subtitle
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="e.g. @journeysbyjibuthomas"
+                        value={editModal.data.handle || ""}
+                        onChange={(e) =>
+                          setEditModal({
+                            ...editModal,
+                            data: { ...editModal.data, handle: e.target.value },
+                          })
+                        }
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-[#E9E0D2] text-xs focus:border-[#183D2B] outline-none"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-semibold uppercase tracking-wider text-[#183D2B] mb-1.5">
+                        Button Label
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="e.g. Follow Stories, Visit Page"
+                        value={editModal.data.cta || ""}
+                        onChange={(e) =>
+                          setEditModal({
+                            ...editModal,
+                            data: { ...editModal.data, cta: e.target.value },
+                          })
+                        }
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-[#E9E0D2] text-xs focus:border-[#183D2B] outline-none"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold uppercase tracking-wider text-[#183D2B] mb-1.5">
+                      Profile URL (leave blank until profile is live)
+                    </label>
+                    <input
+                      type="url"
+                      placeholder="https://instagram.com/journeysbyjibuthomas"
+                      value={editModal.data.url || ""}
+                      onChange={(e) =>
+                        setEditModal({
+                          ...editModal,
+                          data: { ...editModal.data, url: e.target.value },
+                        })
+                      }
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#E9E0D2] text-xs focus:border-[#183D2B] outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold uppercase tracking-wider text-[#183D2B] mb-1.5">
+                      Card Description *
+                    </label>
+                    <textarea
+                      rows={3}
+                      required
+                      placeholder="Describe what guests see on this channel..."
+                      value={editModal.data.caption || ""}
+                      onChange={(e) =>
+                        setEditModal({
+                          ...editModal,
+                          data: { ...editModal.data, caption: e.target.value },
+                        })
+                      }
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#E9E0D2] text-xs focus:border-[#183D2B] outline-none"
+                    />
+                  </div>
+
+                  <label className="inline-flex items-center gap-2 cursor-pointer text-xs font-medium text-[#183D2B]">
+                    <input
+                      type="checkbox"
+                      checked={editModal.data.active !== false}
+                      onChange={(e) =>
+                        setEditModal({
+                          ...editModal,
+                          data: { ...editModal.data, active: e.target.checked },
+                        })
+                      }
+                      className="w-4 h-4 rounded text-[#183D2B]"
+                    />
+                    <span>Show card on Homepage (&ldquo;Follow Our Journeys&rdquo;)</span>
+                  </label>
+                </>
+              )}
+
               </div>
 
               {/* STICKY FOOTER - ALWAYS ACCESSIBLE */}
               <div className="flex items-center justify-end gap-3 p-4 sm:p-5 border-t border-[#E9E0D2] bg-neutral-50/80 shrink-0">
                 <button
                   type="button"
+                  disabled={savingAction === "modal"}
                   onClick={() => setEditModal(null)}
-                  className="px-4 py-2 rounded-full border border-[#E9E0D2] bg-white text-xs font-semibold text-[#242424]/70 hover:bg-neutral-100 transition-colors cursor-pointer"
+                  className="px-4 py-2 rounded-full border border-[#E9E0D2] bg-white text-xs font-semibold text-[#242424]/70 hover:bg-neutral-100 transition-colors cursor-pointer disabled:opacity-50"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-6 py-2.5 rounded-full bg-[#183D2B] hover:bg-[#8B5E35] text-white text-xs uppercase tracking-wider font-semibold transition-all shadow-md active:scale-95 cursor-pointer"
+                  disabled={isUploadingPhoto || savingAction === "modal"}
+                  className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#183D2B] hover:bg-[#8B5E35] disabled:opacity-60 text-white text-xs uppercase tracking-wider font-semibold transition-all shadow-md active:scale-95 cursor-pointer"
                 >
-                  Save Changes
+                  {savingAction === "modal" && <Loader2 className="w-4 h-4 animate-spin" />}
+                  <span>{savingAction === "modal" ? "Saving..." : "Save Changes"}</span>
                 </button>
               </div>
             </form>
@@ -5302,17 +5780,20 @@ export default function AdminPage() {
             <div className="flex items-center justify-end gap-3 pt-3">
               <button
                 type="button"
+                disabled={savingAction === "delete"}
                 onClick={() => setDeleteModal(null)}
-                className="px-4 py-2 rounded-full border border-[#E9E0D2] text-xs font-semibold text-[#242424]/70 hover:bg-black/5 transition-colors cursor-pointer"
+                className="px-4 py-2 rounded-full border border-[#E9E0D2] text-xs font-semibold text-[#242424]/70 hover:bg-black/5 transition-colors cursor-pointer disabled:opacity-50"
               >
                 Cancel
               </button>
               <button
                 type="button"
+                disabled={savingAction === "delete"}
                 onClick={confirmDelete}
-                className="px-5 py-2 rounded-full bg-red-600 hover:bg-red-700 text-white text-xs uppercase tracking-wider font-semibold transition-all shadow-md active:scale-95 cursor-pointer"
+                className="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-red-600 hover:bg-red-700 disabled:opacity-60 text-white text-xs uppercase tracking-wider font-semibold transition-all shadow-md active:scale-95 cursor-pointer"
               >
-                Confirm Delete
+                {savingAction === "delete" && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                <span>{savingAction === "delete" ? "Deleting..." : "Confirm Delete"}</span>
               </button>
             </div>
           </div>

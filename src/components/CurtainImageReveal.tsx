@@ -20,7 +20,7 @@ interface CurtainImageRevealProps {
 export default function CurtainImageReveal({
   imageSrc = "/images/generated/hero-kerala.webp",
   alt = "Misty Western Ghats and Waterways of Kerala",
-  heightClass = "h-[60vh] sm:h-[72vh] lg:h-[82vh]",
+  heightClass = "h-[64vh] sm:h-[76vh] lg:h-[86vh]",
   tag,
   quote,
   subQuote,
@@ -55,10 +55,10 @@ export default function CurtainImageReveal({
     setMounted(true);
   }, []);
 
-  // Lazy-mount portal only when user scrolls within 500px so initial load fetches 0 bytes
+  // Preload portal generously ahead of scroll and activate before top wave enters viewport
   useEffect(() => {
     const el = spacerRef.current;
-    if (!el || !mounted) return;
+    if (!el || !mounted || shouldReduceMotion) return;
 
     const nearObserver = new IntersectionObserver(
       ([entry]) => {
@@ -67,14 +67,14 @@ export default function CurtainImageReveal({
           nearObserver.disconnect();
         }
       },
-      { rootMargin: "500px 0px", threshold: 0 }
+      { rootMargin: "1200px 0px", threshold: 0 }
     );
 
     const activeObserver = new IntersectionObserver(
       ([entry]) => {
         setIsActive(entry.isIntersecting);
       },
-      { rootMargin: "0px", threshold: 0 }
+      { rootMargin: "320px 0px", threshold: 0 }
     );
 
     nearObserver.observe(el);
@@ -83,10 +83,12 @@ export default function CurtainImageReveal({
       nearObserver.disconnect();
       activeObserver.disconnect();
     };
-  }, [mounted]);
+  }, [mounted, shouldReduceMotion]);
+
+  const showParallaxPortal = !shouldReduceMotion && mounted && shouldPreloadPortal && isActive;
 
   const fixedImagePortal =
-    mounted && shouldPreloadPortal && typeof document !== "undefined"
+    !shouldReduceMotion && mounted && shouldPreloadPortal && typeof document !== "undefined"
       ? createPortal(
           <div
             className={`fixed inset-0 w-full h-[100dvh] pointer-events-none overflow-hidden transition-opacity duration-300 ease-out bg-[#183D2B] ${
@@ -100,11 +102,7 @@ export default function CurtainImageReveal({
             aria-hidden="true"
           >
             <motion.div
-              style={
-                shouldReduceMotion
-                  ? undefined
-                  : { scale: mediaScale, y: mediaY, willChange: "transform" }
-              }
+              style={{ scale: mediaScale, y: mediaY, willChange: "transform" }}
               className="relative w-full h-full"
             >
               {isVideo ? (
@@ -140,9 +138,33 @@ export default function CurtainImageReveal({
       {fixedImagePortal}
       <div
         ref={spacerRef}
-        className={`relative z-[25] w-full ${heightClass} pointer-events-none select-none overflow-x-clip`}
+        className={`relative z-[25] w-full ${heightClass} ${
+          showParallaxPortal ? "" : "bg-[#183D2B]"
+        } pointer-events-none select-none overflow-hidden`}
         aria-hidden="true"
       >
+        {/* Static inline backdrop guarantees zero blank gap during SSR, fast scroll, or reduced-motion */}
+        {!showParallaxPortal && (
+          <div className="absolute inset-0 z-0 overflow-hidden">
+            {isVideo ? (
+              <img
+                src="/images/generated/hero-kerala.webp"
+                alt={alt}
+                className="w-full h-full object-cover brightness-[1.08]"
+              />
+            ) : (
+              <Image
+                src={effectiveImageSrc}
+                alt={alt}
+                fill
+                sizes="100vw"
+                quality={75}
+                className="object-cover brightness-[1.08]"
+              />
+            )}
+            <div className="absolute inset-0 bg-gradient-to-b from-black/15 via-transparent to-[#183D2B]/30" />
+          </div>
+        )}
         <CurtainCaptionOverlay
           tag={effectiveTag}
           quote={effectiveQuote}

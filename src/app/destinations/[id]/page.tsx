@@ -82,26 +82,32 @@ export default async function DestinationDetailPage({ params }: Props) {
 
   const allStays = (content.stays || []).filter((s) => isPubliclyPublished(s));
 
-  const nameLower = dest.name.toLowerCase();
+  const nameLower = dest.name.split(" (")[0].toLowerCase();
+  const idToken = String(dest.id || "").replace(/-/g, " ").toLowerCase();
+
+  const matchesDest = (text: string) => {
+    const t = String(text || "").toLowerCase();
+    return t.includes(nameLower) || (idToken && t.includes(idToken));
+  };
 
   const relatedJourneys = allJourneys.filter((j: any) => {
     if (Array.isArray(dest.relatedJourneys) && dest.relatedJourneys.includes(j.id)) return true;
     if (Array.isArray(j.relatedDestinations) && j.relatedDestinations.includes(dest.id)) return true;
     const routeText = Array.isArray(j.route) ? j.route.join(" ") : String(j.route || "");
-    return routeText.toLowerCase().includes(nameLower);
+    return matchesDest(routeText);
   });
 
   const relatedExperiences = allExperiences.filter((e: any) => {
     if (Array.isArray(dest.relatedExperiences) && dest.relatedExperiences.includes(e.id)) return true;
     if (Array.isArray(e.relatedDestinations) && e.relatedDestinations.includes(dest.id)) return true;
-    const loc = `${e.location || ""} ${e.locations || ""}`.toLowerCase();
-    return loc.includes(nameLower);
+    const loc = `${e.location || ""} ${e.locations || ""}`;
+    return matchesDest(loc);
   });
 
   const relatedStays = allStays.filter((s: any) => {
     if (Array.isArray(dest.relatedStays) && dest.relatedStays.includes(s.id)) return true;
     if (Array.isArray(s.relatedDestinations) && s.relatedDestinations.includes(dest.id)) return true;
-    return String(s.location || "").toLowerCase().includes(nameLower);
+    return matchesDest(String(s.location || ""));
   });
 
   const relatedArticles = (content.journal || []).filter((a: any) => {

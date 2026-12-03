@@ -59,10 +59,24 @@ export default async function ExperienceDetailPage({ params }: Props) {
     content.experiences?.length ? content.experiences : EXPERIENCES_DATA
   ).filter((e) => isPubliclyPublished(e));
 
-  const exp = list.find((e: any) => e.id === id);
-  if (!exp) {
+  const expAlias: Record<string, string> = {
+    "coastal-escapes": "beaches-coastal",
+    "culinary-tours": "culinary-food",
+    "village-encounters": "village-community",
+  };
+  const canonicalId = expAlias[id] || id;
+  const rawExp = list.find((e: any) => e.id === id || e.id === canonicalId || expAlias[e.id] === id);
+  if (!rawExp) {
     notFound();
   }
+  const staticFallback = EXPERIENCES_DATA.find((e) => e.id === rawExp.id || e.id === canonicalId);
+  const exp = {
+    ...staticFallback,
+    ...rawExp,
+    suitability: (rawExp as any).suitability || staticFallback?.suitability,
+    seasonality: (rawExp as any).seasonality || staticFallback?.seasonality,
+    bookingConditions: (rawExp as any).bookingConditions || (rawExp as any).bookingNotes || staticFallback?.bookingNotes,
+  };
 
   const locationText = exp.location || exp.locations || "Kerala & South India";
   const durationText = exp.duration || exp.idealDuration || "Tailored timing";

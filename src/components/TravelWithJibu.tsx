@@ -61,7 +61,7 @@ export const BESPOKE_PILLARS: BespokePillarItem[] = [
       "Every journey balances scenic driving distances with generous stays so you settle in rather than living out of a suitcase.",
     details: [
       "Clear day-by-day routing with coordinated transfers",
-      "Dedicated private air-conditioned vehicle and experienced driver",
+      "Dedicated private air-conditioned vehicle and experienced chauffeur",
       "Thoughtful recommendations for regional dining and sights",
       "Flexibility to adjust timing naturally along the road",
     ],

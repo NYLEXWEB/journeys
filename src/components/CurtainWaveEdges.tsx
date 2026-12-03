@@ -74,9 +74,9 @@ export function CurtainCaptionOverlay({
 }: CurtainCaptionOverlayProps) {
   const shouldReduceMotion = useReducedMotion();
 
-  const y = useTransform(scrollYProgress, [0, 0.5, 1], [10, 0, -10]);
-  const opacity = useTransform(scrollYProgress, [0.04, 0.22, 0.78, 0.96], [0, 1, 1, 0]);
-  const lineScale = useTransform(scrollYProgress, [0.1, 0.45, 0.85], [0.45, 1, 0.55]);
+  const y = useTransform(scrollYProgress, [0, 0.5, 1], [6, 0, -6]);
+  const opacity = useTransform(scrollYProgress, [0, 0.08, 0.92, 1], [0.85, 1, 1, 0.85]);
+  const lineScale = useTransform(scrollYProgress, [0.1, 0.45, 0.85], [0.65, 1, 0.7]);
 
   if (!tag && !quote) return null;
 

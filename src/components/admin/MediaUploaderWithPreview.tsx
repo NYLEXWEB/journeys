@@ -3,6 +3,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import { Upload, X, Loader2, AlertCircle, RefreshCw, CheckCircle2 } from "lucide-react";
 import { uploadFiles } from "@/lib/uploadthing";
+import { compressImageForUpload, formatBytes } from "@/lib/imageCompressor";
 
 export interface MediaUploadResult {
   url: string;
@@ -42,6 +43,7 @@ export function MediaUploaderWithPreview({
   const [uploadProgress, setUploadProgress] = useState<number>(0);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [uploadSuccess, setUploadSuccess] = useState(false);
+  const [compressionStats, setCompressionStats] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
 
   const effectiveMaxMb = maxSizeMb || (mediaType === "video" ? 50 : 10);
@@ -84,13 +86,40 @@ export function MediaUploaderWithPreview({
       return;
     }
 
-    // Validate size limit
-    if (file.size > effectiveMaxMb * 1024 * 1024) {
+    let preparedFile = file;
+
+    if (mediaType === "image") {
+      if (file.size > 30 * 1024 * 1024) {
+        setUploadError("Raw image exceeds 30 MB limit.");
+        return;
+      }
+      const compressed = await compressImageForUpload(file, {
+        maxDimension: 1920,
+        quality: 0.84,
+      });
+      preparedFile = compressed.file;
+
+      if (compressed.wasCompressed) {
+        const savedPct = Math.round(
+          ((compressed.originalSize - compressed.compressedSize) / compressed.originalSize) * 100
+        );
+        setCompressionStats(
+          `${formatBytes(compressed.originalSize)} → ${formatBytes(compressed.compressedSize)} (-${savedPct}%)`
+        );
+      } else {
+        setCompressionStats(null);
+      }
+    } else {
+      setCompressionStats(null);
+    }
+
+    // Validate final upload size limit against UploadThing allowance
+    if (preparedFile.size > effectiveMaxMb * 1024 * 1024) {
       setUploadError(`File exceeds maximum size limit of ${effectiveMaxMb} MB.`);
       return;
     }
 
-    await executeUpload(file);
+    await executeUpload(preparedFile);
   };
 
   const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -308,12 +337,19 @@ export function MediaUploaderWithPreview({
           )}
 
           {/* Cloud Asset Badge indicator */}
-          <div className="absolute bottom-2 left-2.5 z-10 px-2 py-0.5 rounded-full bg-black/60 backdrop-blur-md text-[10px] text-white/90 font-mono tracking-wide">
-            {displayUrl.includes("utfs.io") || displayUrl.includes("ufs.sh")
-              ? "UploadThing Cloud CDN"
-              : displayUrl.startsWith("blob:")
-              ? "Pending Upload..."
-              : "Curated Asset"}
+          <div className="absolute bottom-2 left-2.5 z-10 flex items-center gap-1.5">
+            <span className="px-2 py-0.5 rounded-full bg-black/60 backdrop-blur-md text-[10px] text-white/90 font-mono tracking-wide">
+              {displayUrl.includes("utfs.io") || displayUrl.includes("ufs.sh")
+                ? "UploadThing Cloud CDN"
+                : displayUrl.startsWith("blob:")
+                ? "Pending Upload..."
+                : "Curated Asset"}
+            </span>
+            {compressionStats && (
+              <span className="px-2 py-0.5 rounded-full bg-emerald-900/80 backdrop-blur-md text-[10px] text-emerald-100 font-mono tracking-wide">
+                {compressionStats}
+              </span>
+            )}
           </div>
         </div>
       ) : (

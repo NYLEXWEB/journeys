@@ -26,7 +26,7 @@ interface CurtainVideoRevealProps {
 export default function CurtainVideoReveal({
   slot = 1,
   videoSrc = "/video/video-1.mp4",
-  heightClass = "h-[60vh] sm:h-[72vh] lg:h-[82vh]",
+  heightClass = "h-[64vh] sm:h-[76vh] lg:h-[86vh]",
   tag,
   quote,
   subQuote,
@@ -68,10 +68,10 @@ export default function CurtainVideoReveal({
     setMounted(true);
   }, []);
 
-  // Lazy-mount portal only when user scrolls within 500px so initial load fetches 0 video bytes
+  // Preload portal ahead of scroll and activate early so transition stays seamless
   useEffect(() => {
     const el = spacerRef.current;
-    if (!el || !mounted) return;
+    if (!el || !mounted || shouldReduceMotion) return;
 
     const nearObserver = new IntersectionObserver(
       ([entry]) => {
@@ -80,7 +80,7 @@ export default function CurtainVideoReveal({
           nearObserver.disconnect();
         }
       },
-      { rootMargin: "500px 0px", threshold: 0 }
+      { rootMargin: "1200px 0px", threshold: 0 }
     );
 
     const activeObserver = new IntersectionObserver(
@@ -95,7 +95,7 @@ export default function CurtainVideoReveal({
           }
         }
       },
-      { rootMargin: "0px", threshold: 0 }
+      { rootMargin: "320px 0px", threshold: 0 }
     );
 
     nearObserver.observe(el);
@@ -104,7 +104,7 @@ export default function CurtainVideoReveal({
       nearObserver.disconnect();
       activeObserver.disconnect();
     };
-  }, [mounted]);
+  }, [mounted, shouldReduceMotion]);
 
   if (isFullCover) {
     return (
@@ -115,7 +115,7 @@ export default function CurtainVideoReveal({
         <video
           ref={videoRef}
           src={videoSrc}
-          autoPlay
+          autoPlay={!shouldReduceMotion}
           loop
           muted
           playsInline
@@ -128,8 +128,10 @@ export default function CurtainVideoReveal({
     );
   }
 
+  const showParallaxPortal = !shouldReduceMotion && mounted && shouldPreloadPortal && isActive;
+
   const fixedVideoPortal =
-    mounted && shouldPreloadPortal && typeof document !== "undefined"
+    !shouldReduceMotion && mounted && shouldPreloadPortal && typeof document !== "undefined"
       ? createPortal(
           <div
             className={`fixed inset-0 w-full h-[100dvh] pointer-events-none transition-opacity duration-300 ease-out overflow-hidden bg-[#183D2B] ${
@@ -143,11 +145,7 @@ export default function CurtainVideoReveal({
             aria-hidden="true"
           >
             <motion.div
-              style={
-                shouldReduceMotion
-                  ? undefined
-                  : { scale: videoScale, y: videoY, willChange: "transform" }
-              }
+              style={{ scale: videoScale, y: videoY, willChange: "transform" }}
               className="w-full h-full"
             >
               {isVideo ? (
@@ -181,9 +179,21 @@ export default function CurtainVideoReveal({
       {fixedVideoPortal}
       <div
         ref={spacerRef}
-        className={`relative z-[25] w-full ${heightClass} pointer-events-none select-none overflow-x-clip`}
+        className={`relative z-[25] w-full ${heightClass} ${
+          showParallaxPortal ? "" : "bg-[#183D2B]"
+        } pointer-events-none select-none overflow-hidden`}
         aria-hidden="true"
       >
+        {!showParallaxPortal && (
+          <div className="absolute inset-0 z-0 overflow-hidden">
+            <img
+              src={isVideo ? "/video/video-1-poster.webp" : effectiveSrc}
+              alt={effectiveQuote || "Kerala & South India"}
+              className="w-full h-full object-cover brightness-[1.06]"
+            />
+            <div className="absolute inset-0 bg-gradient-to-b from-black/15 via-transparent to-[#183D2B]/30" />
+          </div>
+        )}
         <CurtainCaptionOverlay
           tag={effectiveTag}
           quote={effectiveQuote}

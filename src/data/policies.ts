@@ -1,4 +1,5 @@
 import type { PolicySection } from "@/components/PolicyPageLayout";
+import { siteConfig } from "@/config/siteConfig";
 
 export interface PolicyDocumentData {
   id: string;
@@ -13,6 +14,9 @@ export interface PolicyDocumentData {
   order: number;
 }
 
+const DRAFT_NOTICE_TEXT =
+  "Draft, pending owner approval. Prepared as a neutral policy structure for Journeys by Jibu Thomas (Calicut, Kozhikode, Kerala) prior to final owner and legal sign-off.";
+
 export const INITIAL_POLICIES: PolicyDocumentData[] = [
   {
     id: "privacy-policy",
@@ -23,8 +27,7 @@ export const INITIAL_POLICIES: PolicyDocumentData[] = [
     titleAccent: "Policy",
     summary:
       "How Journeys by Jibu Thomas respectfully collects, uses, and safeguards the personal details you share when planning a private journey.",
-    draftNotice:
-      "Prepared as an initial placeholder structure for Journeys by Jibu Thomas (Calicut, Kerala), subject to final legal review and approval.",
+    draftNotice: DRAFT_NOTICE_TEXT,
     order: 1,
     sections: [
       {
@@ -36,14 +39,14 @@ export const INITIAL_POLICIES: PolicyDocumentData[] = [
         bullets: [
           "Contact details such as your name, email address, phone/WhatsApp number, and country of residence.",
           "Travel preferences including tentative dates, group size, accommodation style, dietary or mobility considerations, and regions of interest.",
-          "Basic technical analytics (such as page views and device category) used solely to improve website performance.",
+          "Basic technical usage information used solely to maintain site reliability.",
         ],
       },
       {
         number: "02",
         title: "How Your Details Are Used",
         paragraphs: [
-          "Your details are used strictly to communicate with you regarding your South India journey, coordinate requested accommodation and chauffeur arrangements, and provide on-trip assistance.",
+          "Your details are used strictly to communicate with you regarding your South India journey, coordinate requested accommodation and private chauffeur arrangements, and provide on-trip assistance.",
           "We do not sell, rent, or trade your personal information to third-party marketing lists.",
         ],
       },
@@ -58,7 +61,7 @@ export const INITIAL_POLICIES: PolicyDocumentData[] = [
         number: "04",
         title: "Your Rights & Contact",
         paragraphs: [
-          "You may request access to, correction of, or deletion of your enquiry records at any time by writing to contact@journeysbyjibuthomas.com or messaging +91 98470 30110.",
+          `You may request access to, correction of, or deletion of your enquiry records at any time by writing to ${siteConfig.contact.email} or messaging ${siteConfig.contact.phoneDisplay}.`,
         ],
       },
     ],
@@ -71,37 +74,36 @@ export const INITIAL_POLICIES: PolicyDocumentData[] = [
     titleLead: "Terms &",
     titleAccent: "Conditions",
     summary:
-      "Clear expectations and mutual responsibilities governing tailored travel curation, itinerary planning, and private ground services.",
-    draftNotice:
-      "Prepared as an initial placeholder structure for Journeys by Jibu Thomas (Calicut, Kerala), subject to final legal review and approval.",
+      "Clear expectations and mutual responsibilities governing tailored travel planning, itinerary suggestions, and private ground arrangements.",
+    draftNotice: DRAFT_NOTICE_TEXT,
     order: 2,
     sections: [
       {
         number: "01",
         title: "Scope of Bespoke Services",
         paragraphs: [
-          "Journeys by Jibu Thomas curates personalised, private, chauffeur-driven holidays across Kerala and South India. Each proposed itinerary is tailored individually based on availability at the time of confirmation.",
+          "Journeys by Jibu Thomas plans personalised, private, chauffeur-driven holidays across Kerala and South India. Each proposed itinerary, duration, stay, and activity is tailored individually subject to availability at confirmation.",
         ],
       },
       {
         number: "02",
-        title: "Quotations & Itinerary Adjustments",
+        title: "Quotations & Conditional Adjustments",
         paragraphs: [
-          "Initial route suggestions and estimates are shared for discussion and carry no obligation until confirmed. Minor regional route adjustments due to weather, local festivals, or road conditions will always be communicated transparently with suitable alternatives.",
+          "Initial route suggestions and estimates are shared for discussion and carry no obligation until confirmed. Regional adjustments due to weather, monsoon conditions, temple calendars, or roadworks will be communicated transparently with practical alternatives.",
         ],
       },
       {
         number: "03",
         title: "Guest Responsibilities",
         paragraphs: [
-          "Travellers are responsible for holding valid passports, Indian visas, travel insurance, and any personal health clearances required for their travel dates.",
+          "Travellers are responsible for holding valid passports, Indian visas, comprehensive travel insurance, and personal health clearances appropriate to their itinerary and season.",
         ],
       },
       {
         number: "04",
         title: "Personalised On-Trip Support",
         paragraphs: [
-          "We provide personalised assistance before, during, and throughout your journey, with dedicated on-trip support from our team in Calicut (Kozhikode), Kerala.",
+          "We provide personalised assistance before, during, and throughout your journey, coordinated from our home base in Calicut (Kozhikode), Kerala.",
         ],
       },
     ],
@@ -114,37 +116,36 @@ export const INITIAL_POLICIES: PolicyDocumentData[] = [
     titleLead: "Booking &",
     titleAccent: "Payment Policy",
     summary:
-      "How reservations are confirmed, milestone schedules are communicated, and stays are secured transparently.",
-    draftNotice:
-      "Prepared as an initial placeholder structure for Journeys by Jibu Thomas (Calicut, Kerala), subject to final legal review and approval.",
+      "Neutral placeholder structure explaining how reservations are confirmed and communicated transparently.",
+    draftNotice: DRAFT_NOTICE_TEXT,
     order: 3,
     sections: [
       {
         number: "01",
         title: "Itinerary Consultation & Proposal",
         paragraphs: [
-          "Every journey begins with an initial consultation at no charge. Once your preferred route, accommodation category, and travel dates are agreed upon, a formal written proposal is issued detailing inclusions and exclusions.",
+          "Every journey begins with an initial conversation without obligation. Once your preferred route, stay style, and dates are agreed upon, a written proposal is issued outlining inclusions and exclusions.",
         ],
       },
       {
         number: "02",
         title: "Confirmation Deposit",
         paragraphs: [
-          "Upon your approval of the final itinerary, an advance deposit is requested to secure handpicked stays, private houseboats, and dedicated vehicle reservations—especially during peak season months.",
+          "Upon approving your final itinerary, an advance deposit schedule is agreed in writing before reservations are confirmed with accommodations, private houseboat operators, or private chauffeur providers.",
         ],
       },
       {
         number: "03",
         title: "Balance Settlement",
         paragraphs: [
-          "Remaining balance schedules are clearly specified in your confirmed booking summary prior to arrival, with accepted payment methods including bank transfer and approved international remittance channels.",
+          "Final balance timelines and accepted bank or remittance methods are specified directly on your written booking confirmation.",
         ],
       },
       {
         number: "04",
-        title: "Transparent Inclusions",
+        title: "Written Inclusions",
         paragraphs: [
-          "All confirmed bookings include a clear written breakdown of accommodations, meal plans, vehicle type, driver allowances, and any pre-arranged guided experiences.",
+          "Confirmed itineraries list accommodations, meal plans, vehicle class, chauffeur arrangements, and any pre-arranged guided experiences clearly.",
         ],
       },
     ],
@@ -157,37 +158,36 @@ export const INITIAL_POLICIES: PolicyDocumentData[] = [
     titleLead: "Cancellation &",
     titleAccent: "Refund Policy",
     summary:
-      "Fair, clearly communicated guidelines for date changes, rescheduling, and cancellations across confirmed bookings.",
-    draftNotice:
-      "Prepared as an initial placeholder structure for Journeys by Jibu Thomas (Calicut, Kerala), subject to final legal review and approval.",
+      "Neutral placeholder structure outlining written change requests, rescheduling support, and supplier refund conditions.",
+    draftNotice: DRAFT_NOTICE_TEXT,
     order: 4,
     sections: [
       {
         number: "01",
         title: "Written Cancellation Requests",
         paragraphs: [
-          "Should your plans change, please notify us in writing via email at contact@journeysbyjibuthomas.com as early as possible so we can assist promptly with modifications or cancellations.",
+          `Should your plans change, please notify us in writing via email at ${siteConfig.contact.email} as early as possible so we can assist promptly with date changes or cancellation options.`,
         ],
       },
       {
         number: "02",
         title: "Date Changes & Rescheduling",
         paragraphs: [
-          "Where possible, we work closely with partner boutique properties, homestays, and houseboats to accommodate date changes with minimal disruption before applying standard cancellation terms.",
+          "Where supplier availability permits, we liaise with partner stays and transport providers to accommodate reasonable date adjustments before applying cancellation fees.",
         ],
       },
       {
         number: "03",
         title: "Supplier & Peak-Season Terms",
         paragraphs: [
-          "Refund eligibility depends on the notice period prior to arrival and the specific booking policies of confirmed accommodations, houseboats, or wildlife permits—particularly during festive or peak winter travel periods.",
+          "Refund terms vary by notice period and individual property, houseboat, or wildlife permit conditions—especially during peak winter or festival dates. Specific supplier cancellation schedules are shared before confirmation.",
         ],
       },
       {
         number: "04",
         title: "Travel Insurance Recommendation",
         paragraphs: [
-          "We strongly recommend comprehensive personal travel insurance covering trip cancellations, flight delays, and medical contingencies prior to confirming international or domestic travel.",
+          "We recommend comprehensive personal travel insurance covering trip cancellations, flight delays, weather disruption, and medical needs prior to travel.",
         ],
       },
     ],
@@ -200,30 +200,29 @@ export const INITIAL_POLICIES: PolicyDocumentData[] = [
     titleLead: "Cookie",
     titleAccent: "Policy",
     summary:
-      "How essential cookies and minimal privacy-respecting site telemetry operate on our website.",
-    draftNotice:
-      "Prepared as an initial placeholder structure for Journeys by Jibu Thomas (Calicut, Kerala), subject to final legal review and approval.",
+      "Neutral placeholder structure explaining essential browser storage and cookies used for navigation and form continuity.",
+    draftNotice: DRAFT_NOTICE_TEXT,
     order: 5,
     sections: [
       {
         number: "01",
         title: "What Are Cookies?",
         paragraphs: [
-          "Cookies and similar browser storage tokens are small files stored on your device to help websites remember preferences, keep navigation responsive, and understand general visitor usage.",
+          "Cookies and similar browser tokens are small files stored on your device to keep navigation responsive and preserve form selections while planning your trip.",
         ],
       },
       {
         number: "02",
         title: "Essential & Functional Use",
         paragraphs: [
-          "We keep tracking minimal and privacy-conscious. Essential tokens support smooth page navigation, form state preservation, and basic session continuity.",
+          "Essential storage supports page navigation, step-by-step form state, and authenticated admin sessions. Optional site telemetry stays minimal.",
         ],
       },
       {
         number: "03",
         title: "Managing Browser Preferences",
         paragraphs: [
-          "You can control, clear, or restrict cookies at any time through your browser settings. Disabling non-essential cookies will not prevent you from browsing destinations or contacting Jibu directly.",
+          "You may clear or restrict cookies anytime through your browser settings without blocking access to destination guides or direct WhatsApp/email enquiries.",
         ],
       },
     ],

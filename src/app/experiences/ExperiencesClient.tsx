@@ -14,210 +14,56 @@ import {
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { trackCTAClick, trackWhatsAppClick } from "@/lib/analytics";
 import { useWebsiteContent } from "@/hooks/useWebsiteContent";
+import { EXPERIENCES_DATA, type ExperienceFilterCategory } from "@/data/experiences";
 import {
   buildWhatsAppUrl,
   isPubliclyPublished,
   resolveContactInfo,
 } from "@/lib/businessConfig";
 
-export const ALL_EXPERIENCES = [
-  {
-    id: "backwaters",
-    number: "01",
-    title: "Backwater & Houseboat Experiences",
-    category: "backwaters",
-    categoryLabel: "Waterways & Lagoons",
-    location: "Alleppey · Kumarakom · Vembanad Lake",
-    duration: "1 to 3 Nights",
-    timing: "Year-Round (Peak Oct–Mar)",
-    image: "/images/CURATED EXPERIENCES/17.jpg",
-    leadQuote: "“Gliding across quiet waters flanked by paddy fields and coconut palms.”",
-    description:
-      "Spend tranquil days aboard a private traditional kettuvallam along Alleppey or Kumarakom. Handbuilt using jackwood planks bound with coir, your boat includes a private captain and onboard chef preparing fresh local meals.",
-    highlights: [
-      "Private houseboats with air-conditioned bedrooms",
-      "Freshly prepared Kerala meals crafted onboard",
-      "Small country canoe rides into narrow village canals",
-      "Peaceful evening mooring away from busy boat hubs",
-    ],
-    insiderTip:
-      "Exploring smaller canals by morning wooden canoe often reveals village life that larger boats cannot reach.",
-  },
-  {
-    id: "hill-stations",
-    number: "02",
-    title: "Hill Stations & Tea Plantation Trails",
-    category: "plantations",
-    categoryLabel: "Western Ghats & Highlands",
-    location: "Munnar · Wayanad · Ooty · Coorg",
-    duration: "3 to 5 Days",
-    timing: "Oct–May (Crisp Mornings)",
-    image: "/images/CURATED EXPERIENCES/18.jpg",
-    leadQuote: "“Cool mountain air, emerald tea terraces, and quiet bungalow verandas.”",
-    description:
-      "Retreat to cool highland altitudes across Munnar, Wayanad, Ooty, and Coorg. Stay in heritage planters' bungalows, walk through tea and coffee gardens, and take in broad views across the Western Ghats.",
-    highlights: [
-      "Character stays in restored heritage tea bungalows",
-      "Estate walks and single-origin tea tasting",
-      "Guided sunrise viewpoint excursions in Munnar",
-      "Fragrant spice, coffee, and cardamom trails",
-    ],
-    insiderTip:
-      "Three nights in tea country gives you slow mornings on the veranda without rushing downhill too soon.",
-  },
-  {
-    id: "nature-wildlife",
-    number: "03",
-    title: "Nature & Wildlife Experiences",
-    category: "nature",
-    categoryLabel: "Protected Reserves & Forests",
-    location: "Thekkady · Periyar · Wayanad · Nagarhole",
-    duration: "2 to 4 Days",
-    timing: "Sep–May",
-    image: "/images/CURATED EXPERIENCES/19.jpg",
-    leadQuote: "“Walking calmly with local naturalists beneath ancient forest canopies.”",
-    description:
-      "Experience the rich biodiversity of South India's biosphere reserves through early-morning nature walks, boat rides on Periyar Lake, bamboo rafting, and quiet birdwatching.",
-    highlights: [
-      "Lake boat excursions and nature walks in Periyar Reserve",
-      "Forest trails led by experienced local naturalists",
-      "Birdwatching mornings tailored to seasonal species",
-      "Guided spice garden walks around Periyar foothills",
-    ],
-    insiderTip:
-      "Early-morning trails begin gently in the cool dawn light when forest birds and wildlife are most active.",
-  },
-  {
-    id: "culture-heritage",
-    number: "04",
-    title: "Culture, Theyyam & Heritage Walks",
-    category: "heritage",
-    categoryLabel: "Living History & Arts",
-    location: "Fort Kochi · Kannur · Madurai · Mysore · Hampi",
-    duration: "3 to 6 Days",
-    timing: "Theyyam Season (Nov–Apr)",
-    image: "/images/CURATED EXPERIENCES/20.jpg",
-    leadQuote: "“Stories written in temple courtyards, ancient ports, and living performing arts.”",
-    description:
-      "Discover centuries of maritime and royal history across Fort Kochi, Madurai, Mysore, and Hampi, or witness seasonal Theyyam traditions in North Kerala alongside Kathakali performances.",
-    highlights: [
-      "Guided walking tours through Fort Kochi & Jew Town",
-      "Classical Kathakali makeup demonstration & evening show",
-      "Seasonal visits to village Theyyam rituals in Kannur",
-      "Historic Dravidian temple and UNESCO monument explorations",
-    ],
-    insiderTip:
-      "Arriving early for classical Kathakali lets you watch artists apply natural mineral paints before the story begins.",
-  },
-  {
-    id: "beaches-coastal",
-    number: "05",
-    title: "Coastal Cliffs & Quiet Beaches",
-    category: "coastal",
-    categoryLabel: "Arabian Sea Retreats",
-    location: "Varkala · Marari · Kovalam · Bekal",
-    duration: "3 to 5 Days",
-    timing: "Oct–Apr",
-    image: "/images/CURATED EXPERIENCES/21.jpg",
-    leadQuote: "“Restful days where waves meet palm-lined sands and red laterite cliffs.”",
-    description:
-      "End your journey along Kerala's calmer shorelines—staying in coastal cottages at Marari, quiet cliff-top retreats in Varkala, or spacious northern beaches around Bekal.",
-    highlights: [
-      "Seaside boutique properties close to peaceful shorelines",
-      "Early-morning coastal walks past small fishing hamlets",
-      "Restorative coastal dining and sunset views",
-      "Optional Ayurveda wellness sessions by the sea",
-    ],
-    insiderTip:
-      "Marari and Bekal pair wonderfully at the end of a hill-and-backwater trip when you want quiet unstructured beach days.",
-  },
-  {
-    id: "culinary-food",
-    number: "06",
-    title: "Culinary Trails & Local Kitchens",
-    category: "culinary",
-    categoryLabel: "Gastronomy & Spice Trade",
-    location: "Central Kerala · Fort Kochi · Kozhikode · Chettinad",
-    duration: "Custom Integrated",
-    timing: "Year-Round",
-    image: "/images/CURATED EXPERIENCES/22.jpg",
-    leadQuote: "“Warm spices, freshly pressed coconut, and generous hospitality around a family table.”",
-    description:
-      "Taste the diversity of South Indian cooking—from Malabar classics in Kozhikode and vegetarian Sadhya feasts on banana leaves to relaxed home-hosted cooking demonstrations.",
-    highlights: [
-      "Authentic banana-leaf Kerala Sadhya feasting",
-      "Home-hosted cooking sessions with regional families",
-      "Guided spice market and estate tastings",
-      "Local street-food and coastal seafood stops tailored to spice comfort",
-    ],
-    insiderTip: "We happily share your exact spice comfort level with hosts and cooks in advance.",
-  },
-  {
-    id: "ayurveda-wellness",
-    number: "07",
-    title: "Traditional Ayurveda & Wellness",
-    category: "wellness",
-    categoryLabel: "Ayurveda & Restorative Care",
-    location: "Established Ayurvedic Retreats · Kerala",
-    duration: "3 to 14 Days",
-    timing: "Physician Consultations & Daily Therapies",
-    image: "/images/CURATED EXPERIENCES/23.jpg",
-    leadQuote: "“Unhurried rest guided by traditional Ayurvedic practitioners.”",
-    description:
-      "Stay at established Ayurvedic retreats in Kerala where resident physicians consult personally and arrange gentle herbal therapies and nourishing meals suited to your comfort.",
-    highlights: [
-      "Initial consultation with resident Ayurvedic doctors",
-      "Traditional warm-oil therapies (Abhyanga & Shirodhara)",
-      "Calm natural surroundings overlooking lakes or gardens",
-      "Light seasonal vegetarian menus alongside treatments",
-    ],
-    insiderTip:
-      "Traditional wellness programmes feel most rewarding when paired with several unhurried nights in one quiet setting.",
-  },
-  {
-    id: "family-tailored",
-    number: "08",
-    title: "Family & Multi-Generational Travel",
-    category: "family",
-    categoryLabel: "Family & Senior Comfort",
-    location: "Kerala & South India · Gentle Pacing",
-    duration: "7 to 12 Days",
-    timing: "Customised Daily Departures",
-    image: "/images/WAYS TO TRAVEL & STAYS/31.jpg",
-    leadQuote: "“Unhurried drives, comfortable rooms, and space for every generation.”",
-    description:
-      "Travelling together across age groups works best with shorter driving segments, multi-night stays, advance requests for ground-floor rooms, and relaxed activities everyone enjoys.",
-    highlights: [
-      "Spacious private air-conditioned vehicles suited for families",
-      "Advance coordination for step-free or ground-floor room access",
-      "Hands-on cultural stops: pottery, spice farms, and canoe rides",
-      "Direct personal support from Jibu throughout your holiday",
-    ],
-    insiderTip:
-      "Allowing 2 to 3 nights in each stop helps both young children and older relatives travel comfortably without rushing.",
-  },
-];
+const STATIC_EXP_MAP = new Map(EXPERIENCES_DATA.map((e) => [e.id, e]));
 
-const CATEGORY_OPTIONS = [
+const EXPERIENCE_ALIAS_MAP: Record<string, string> = {
+  "coastal-escapes": "beaches-coastal",
+  "culinary-tours": "culinary-food",
+  "village-encounters": "village-community",
+};
+
+const CATEGORY_OPTIONS: { id: ExperienceFilterCategory; label: string }[] = [
   { id: "all", label: "All Experiences" },
-  { id: "backwaters", label: "Backwaters" },
-  { id: "plantations", label: "Tea & Highlands" },
-  { id: "nature", label: "Wildlife & Nature" },
-  { id: "heritage", label: "Heritage & Culture" },
-  { id: "coastal", label: "Coastal" },
-  { id: "culinary", label: "Culinary" },
-  { id: "wellness", label: "Ayurveda" },
-  { id: "family", label: "Family Care" },
+  { id: "waterways", label: "Waterways & Villages" },
+  { id: "highlands", label: "Hills & Scenic Drives" },
+  { id: "wildlife", label: "Nature & Wildlife" },
+  { id: "heritage", label: "Heritage & Arts" },
+  { id: "culinary", label: "Food & Markets" },
+  { id: "coastal", label: "Beaches & Coast" },
+  { id: "wellness", label: "Wellness & Ayurveda" },
 ];
 
 export default function ExperiencesClient() {
-  const [activeCategory, setActiveCategory] = useState<string>("all");
+  const [activeCategory, setActiveCategory] = useState<ExperienceFilterCategory>("all");
   const content = useWebsiteContent();
   const contact = resolveContactInfo(content.contactInfo);
 
   const experiencesData = useMemo(() => {
-    const raw = content.experiences?.length ? content.experiences : ALL_EXPERIENCES;
-    return raw.filter((e: any) => isPubliclyPublished(e));
+    const raw = content.experiences?.length ? content.experiences : EXPERIENCES_DATA;
+    return raw
+      .filter((e: any) => isPubliclyPublished(e))
+      .map((e: any) => {
+        const canonicalId = EXPERIENCE_ALIAS_MAP[e.id] || e.id;
+        const fallback = STATIC_EXP_MAP.get(canonicalId);
+        return {
+          ...fallback,
+          ...e,
+          categories:
+            Array.isArray(e.categories) && e.categories.length > 0
+              ? e.categories
+              : fallback?.categories || [],
+          suitability: e.suitability || fallback?.suitability,
+          seasonality: e.seasonality || fallback?.seasonality,
+          bookingNotes: e.bookingConditions || e.bookingNotes || fallback?.bookingNotes,
+        };
+      });
   }, [content.experiences]);
 
   useEffect(() => {
@@ -231,18 +77,11 @@ export default function ExperiencesClient() {
     }
   }, []);
 
-  const matchesCategory = (exp: any, catId: string) => {
+  const matchesCategory = (exp: any, catId: ExperienceFilterCategory) => {
     if (catId === "all") return true;
+    if (Array.isArray(exp.categories) && exp.categories.includes(catId)) return true;
     const cat = String(exp.category || "").toLowerCase();
-    const id = String(exp.id || "").toLowerCase();
-    const title = String(exp.title || "").toLowerCase();
-    if (cat === catId) return true;
-    if (catId === "plantations") return id.includes("hill") || title.includes("tea") || title.includes("plantation");
-    if (catId === "nature") return id.includes("nature") || title.includes("wildlife");
-    if (catId === "heritage") return id.includes("culture") || title.includes("heritage");
-    if (catId === "coastal") return id.includes("beach") || title.includes("coastal");
-    if (catId === "culinary") return id.includes("culinary") || title.includes("culinary");
-    return id.includes(catId) || title.includes(catId);
+    return cat === catId || String(exp.id || "").includes(catId);
   };
 
   const categoriesWithCounts = useMemo(
@@ -360,7 +199,7 @@ export default function ExperiencesClient() {
                 <div className={`lg:col-span-7 space-y-6 ${isEven ? "lg:order-1" : ""}`}>
                   <div>
                     <div className="flex items-center gap-3 text-xs uppercase tracking-widest text-[#8B5E35] font-semibold mb-2">
-                      <span>{exp.number ? `Theme ${exp.number}` : `Theme ${String(idx + 1).padStart(2, "0")}`}</span>
+                      <span>{`Theme ${String(idx + 1).padStart(2, "0")}`}</span>
                       <span>&bull;</span>
                       <span className="flex items-center gap-1">
                         <Clock className="w-3.5 h-3.5" />
@@ -395,13 +234,33 @@ export default function ExperiencesClient() {
                     </div>
                   </div>
 
-                  {exp.insiderTip && (
-                    <div className="p-4 rounded-xl bg-white border border-[#E9E0D2] text-xs text-[#242424]/80 flex items-start gap-3">
-                      <Sparkles className="w-4 h-4 text-[#8B5E35] shrink-0 mt-0.5" />
-                      <div>
-                        <strong className="text-[#183D2B] font-semibold">Planning Note: </strong>
-                        <span>{exp.insiderTip}</span>
-                      </div>
+                  {(exp.insiderTip || exp.seasonality || exp.bookingNotes || exp.suitability) && (
+                    <div className="p-4 rounded-xl bg-white border border-[#E9E0D2] text-xs text-[#242424]/80 space-y-2">
+                      {(exp.seasonality || exp.suitability) && (
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pb-2 border-b border-[#E9E0D2]/70">
+                          {exp.suitability && (
+                            <div>
+                              <strong className="text-[#8B5E35] uppercase tracking-wider text-[10px] block">Suitability</strong>
+                              <span>{exp.suitability}</span>
+                            </div>
+                          )}
+                          {exp.seasonality && (
+                            <div>
+                              <strong className="text-[#8B5E35] uppercase tracking-wider text-[10px] block">Seasonality</strong>
+                              <span>{exp.seasonality}</span>
+                            </div>
+                          )}
+                        </div>
+                      )}
+                      {(exp.bookingNotes || exp.insiderTip) && (
+                        <div className="flex items-start gap-2.5">
+                          <Sparkles className="w-4 h-4 text-[#8B5E35] shrink-0 mt-0.5" />
+                          <div>
+                            <strong className="text-[#183D2B] font-semibold">Practical Note: </strong>
+                            <span>{exp.bookingNotes || exp.insiderTip}</span>
+                          </div>
+                        </div>
+                      )}
                     </div>
                   )}
 

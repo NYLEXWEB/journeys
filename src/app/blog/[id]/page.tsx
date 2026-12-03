@@ -242,17 +242,28 @@ export default async function BlogArticlePage({ params }: Props) {
               </div>
             </header>
 
-            {/* Hero Image */}
+            {/* Hero Image or Video */}
             {article.image && (
-              <div className="relative h-[320px] sm:h-[460px] lg:h-[540px] w-full rounded-2xl overflow-hidden border border-[#E9E0D2]">
-                <Image
-                  src={article.image}
-                  alt={article.title}
-                  fill
-                  priority
-                  className="object-cover"
-                  sizes="(max-width: 1200px) 100vw, 1200px"
-                />
+              <div className="relative h-[320px] sm:h-[460px] lg:h-[540px] w-full rounded-2xl overflow-hidden border border-[#E9E0D2] bg-[#183D2B]">
+                {(article.mediaType === "video" ||
+                  (/\.(mp4|webm|mov|m4v)(\?|$)/i.test(article.image) || article.image.includes("/video/"))) ? (
+                  <video
+                    src={article.image}
+                    controls
+                    playsInline
+                    preload="metadata"
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <Image
+                    src={article.image}
+                    alt={article.title}
+                    fill
+                    priority
+                    className="object-cover"
+                    sizes="(max-width: 1200px) 100vw, 1200px"
+                  />
+                )}
               </div>
             )}
 

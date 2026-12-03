@@ -13,6 +13,7 @@ export interface IJournalArticle extends Document {
   readTime: string;
   date: string;
   image: string;
+  mediaType?: "image" | "video";
   summary: string;
   fullContent: string[];
   takeaways: string[];
@@ -37,6 +38,7 @@ const JournalSchema = new Schema<IJournalArticle>(
     readTime: { type: String, required: true },
     date: { type: String, required: true },
     image: { type: String, required: true },
+    mediaType: { type: String, enum: ["image", "video"], default: "image" },
     summary: { type: String, required: true },
     fullContent: [{ type: String }],
     takeaways: [{ type: String }],

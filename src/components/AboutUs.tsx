@@ -8,11 +8,13 @@ import {
   ArrowUpRight,
 } from "lucide-react";
 import { useWebsiteContent } from "@/hooks/useWebsiteContent";
+import { resolveFounderPortrait, siteConfig } from "@/config/siteConfig";
 import { TextReveal, PhotoReveal, ParallaxPhoto, SectionHeader } from "./motion/EditorialReveal";
 
 export default function AboutUs() {
   const content = useWebsiteContent();
   const about = content?.about || {};
+  const founderPortraitUrl = resolveFounderPortrait(about.jibuImage);
 
   const [activeTab, setActiveTab] = useState<"story" | "jibu" | "philosophy" | "whyUs">("story");
   const tabs = [
@@ -303,27 +305,57 @@ export default function AboutUs() {
               className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-center"
             >
               <div className="lg:col-span-5 group">
-                <div className="relative max-w-[490px] mx-auto lg:mx-0">
-                  <div className="relative p-2.5 sm:p-3 rounded-t-full rounded-b-none border border-[#8B5E35]/35 bg-[#FFFCF5] shadow-[0_18px_45px_rgba(24,61,43,0.09)] transition-colors duration-500 group-hover:border-[#183D2B]/60">
-                    <PhotoReveal className="relative h-[390px] sm:h-[470px] lg:h-[490px] rounded-t-full rounded-b-none overflow-hidden bg-[#E9E0D2]/40 [transform:translateZ(0)]">
-                      <ParallaxPhoto className="w-full h-full relative">
-                        <Image
-                          src={about.jibuImage || "/images/generated/fort-kochi-heritage.webp"}
-                          alt="Jibu Thomas - Founder of Journeys by Jibu Thomas"
-                          fill
-                          sizes="(max-width: 1024px) 100vw, 45vw"
-                          className="object-cover object-top media-film-hover"
-                        />
-                      </ParallaxPhoto>
-                    </PhotoReveal>
+                {founderPortraitUrl ? (
+                  <>
+                    <div className="relative max-w-[490px] mx-auto lg:mx-0">
+                      <div className="relative p-2.5 sm:p-3 rounded-t-full rounded-b-none border border-[#8B5E35]/35 bg-[#FFFCF5] shadow-[0_18px_45px_rgba(24,61,43,0.09)] transition-colors duration-500 group-hover:border-[#183D2B]/60">
+                        <PhotoReveal className="relative h-[390px] sm:h-[470px] lg:h-[490px] rounded-t-full rounded-b-none overflow-hidden bg-[#183D2B] [transform:translateZ(0)]">
+                          <ParallaxPhoto className="w-full h-full relative">
+                            {founderPortraitUrl.toLowerCase().endsWith(".svg") ? (
+                              <img
+                                src={founderPortraitUrl}
+                                alt={siteConfig.founderMedia.portraitAlt}
+                                className="w-full h-full object-cover object-top media-film-hover"
+                              />
+                            ) : (
+                              <Image
+                                src={founderPortraitUrl}
+                                alt={siteConfig.founderMedia.portraitAlt}
+                                fill
+                                sizes="(max-width: 1024px) 100vw, 45vw"
+                                className="object-cover object-top media-film-hover"
+                              />
+                            )}
+                          </ParallaxPhoto>
+                        </PhotoReveal>
+                      </div>
+                    </div>
+                    <div className="mt-4 max-w-[490px] mx-auto lg:mx-0 flex items-center justify-between text-xs">
+                      <span className="text-[10px] uppercase tracking-[0.2em] text-[#8B5E35] font-medium">
+                        {about.jibuBadge || "Founder & Travel Curator"}
+                      </span>
+                      <span className="font-serif italic text-base sm:text-lg text-[#183D2B]">Jibu Thomas</span>
+                    </div>
+                  </>
+                ) : (
+                  <div className="max-w-[490px] mx-auto lg:mx-0 p-8 sm:p-10 rounded-2xl bg-[#183D2B] text-[#FFFCF5] border border-[#8B5E35]/40 space-y-6">
+                    <div className="flex items-center justify-between border-b border-white/15 pb-4">
+                      <span className="font-serif text-3xl text-[#E9E0D2] italic">JT</span>
+                      <span className="text-[10px] uppercase tracking-[0.22em] text-[#E9E0D2]/80">
+                        {siteConfig.brand.homeBase}
+                      </span>
+                    </div>
+                    <blockquote className="font-serif italic text-xl sm:text-2xl leading-relaxed text-[#FFFCF5]/95">
+                      &ldquo;{about.jibuSubtitle || "Every journey carrying my name receives my personal attention from initial route ideas through your return flight."}&rdquo;
+                    </blockquote>
+                    <div className="pt-2 border-t border-white/15 flex items-center justify-between text-xs">
+                      <span className="uppercase tracking-[0.2em] text-[#E9E0D2] font-medium">
+                        {about.jibuBadge || "Founder & Travel Curator"}
+                      </span>
+                      <span className="font-serif text-base text-white">Jibu Thomas</span>
+                    </div>
                   </div>
-                </div>
-                <div className="mt-4 max-w-[490px] mx-auto lg:mx-0 flex items-center justify-between text-xs">
-                  <span className="text-[10px] uppercase tracking-[0.2em] text-[#8B5E35] font-medium">
-                    {about.jibuBadge || "Founder & Travel Curator"}
-                  </span>
-                  <span className="font-serif italic text-base sm:text-lg text-[#183D2B]">Jibu Thomas</span>
-                </div>
+                )}
               </div>
 
               <div className="lg:col-span-7 space-y-6">
@@ -448,7 +480,7 @@ export default function AboutUs() {
                   },
                   {
                     title: "Experienced Private Chauffeurs",
-                    desc: "Well-maintained air-conditioned vehicles paired with courteous, English-speaking drivers familiar with scenic backroads.",
+                    desc: "Well-maintained air-conditioned vehicles paired with courteous, English-speaking chauffeurs familiar with scenic backroads.",
                   },
                   {
                     title: "Handpicked Character Stays",

@@ -196,12 +196,28 @@ export default function Footer() {
         </div>
 
         {/* Band 3: Minimal Copyright Row */}
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-[#FFFCF5]/60 font-light text-center sm:text-left">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-[#FFFCF5]/70 font-light text-center sm:text-left">
           <p>{footer.copyrightText}</p>
-          <p className="text-[#E9E0D2]/70">
-            Personalised assistance before, during &amp; throughout your journey.
+          <p className="text-[#E9E0D2]/80">
+            Personalised assistance before, during &amp; throughout your journey &middot; {contact.address}
           </p>
         </div>
+        {activeSocials.length > 0 && (
+          <div className="pt-2 flex flex-wrap items-center justify-center sm:justify-start gap-4 text-[11px] text-[#E9E0D2]/75">
+            {activeSocials.map((s) => (
+              <a
+                key={s.platform}
+                href={s.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-white transition-colors inline-flex items-center gap-1"
+              >
+                <span>{s.platform}</span>
+                <ArrowUpRight className="w-3 h-3" />
+              </a>
+            ))}
+          </div>
+        )}
       </div>
     </footer>
   );

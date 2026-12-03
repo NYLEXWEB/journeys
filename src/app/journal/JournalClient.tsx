@@ -6,7 +6,7 @@ import Link from "next/link";
 import { Clock, ArrowUpRight, CheckCircle2 } from "lucide-react";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { useWebsiteContent } from "@/hooks/useWebsiteContent";
-import { JOURNAL_ARTICLES, type JournalArticle } from "@/components/TravelJournal";
+import { JOURNAL_ARTICLES, isVideoJournalMedia, type JournalArticle } from "@/components/TravelJournal";
 import { INITIAL_FAQS } from "@/lib/seedData";
 import {
   buildWhatsAppUrl,
@@ -113,19 +113,29 @@ export default function JournalClient() {
                   href={`/blog/${art.id}`}
                   className="block relative h-64 sm:h-80 w-full rounded-2xl overflow-hidden border border-[#E9E0D2] group"
                 >
-                  <Image
-                    src={art.image || "/images/generated/tea-plantation-approach.webp"}
-                    alt={`${art.title} - Kerala travel guide`}
-                    fill
-                    sizes="(max-width: 1024px) 100vw, 40vw"
-                    className="object-cover transition-transform duration-700 group-hover:scale-105"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent" />
-                  {art.issueNumber && (
-                    <span className="absolute bottom-4 left-4 text-white text-xs font-serif italic">
-                      {art.issueNumber}
-                    </span>
+                  {isVideoJournalMedia(art.image, art.mediaType) ? (
+                    <video
+                      src={art.image}
+                      autoPlay
+                      muted
+                      loop
+                      playsInline
+                      preload="metadata"
+                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                    />
+                  ) : (
+                    <Image
+                      src={art.image || "/images/generated/tea-plantation-approach.webp"}
+                      alt={`${art.title} - Kerala travel guide`}
+                      fill
+                      sizes="(max-width: 1024px) 100vw, 40vw"
+                      className="object-cover transition-transform duration-700 group-hover:scale-105"
+                    />
                   )}
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent" />
+                    <span className="absolute bottom-4 left-4 text-white text-xs font-serif italic">
+                      Dispatch {String(idx + 1).padStart(2, "0")}
+                    </span>
                 </Link>
 
                 <div className="flex items-center justify-between text-xs text-[#242424]/70 px-1">

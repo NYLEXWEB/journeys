@@ -4,7 +4,7 @@ import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Pause, Play, ChevronLeft, ChevronRight } from "lucide-react";
 import { useWebsiteContent } from "@/hooks/useWebsiteContent";
 
 interface HeroSlide {
@@ -68,7 +68,9 @@ export default function Hero() {
       ? content.heroSlides
       : STATIC_HERO_SLIDES;
 
+  const shouldReduceMotion = useReducedMotion();
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
   const [isHeroVisible, setIsHeroVisible] = useState(true);
   const [shouldStreamVideo, setShouldStreamVideo] = useState(false);
   const heroSectionRef = useRef<HTMLElement>(null);
@@ -143,12 +145,12 @@ export default function Hero() {
 
   // Auto-advance background storytelling slides
   useEffect(() => {
-    if (!isHeroVisible || heroSlides.length <= 1) return;
+    if (!isHeroVisible || heroSlides.length <= 1 || isPaused || shouldReduceMotion) return;
     const timer = setInterval(() => {
       setCurrentIndex((prev) => (prev + 1) % heroSlides.length);
     }, SLIDE_DURATION);
     return () => clearInterval(timer);
-  }, [heroSlides.length, isHeroVisible]);
+  }, [heroSlides.length, isHeroVisible, isPaused, shouldReduceMotion]);
 
   // Synchronize video playback (play active slide only after initial poster LCP)
   useEffect(() => {
@@ -157,7 +159,7 @@ export default function Hero() {
       const vid = videoRefs.current[idx];
       if (!vid) return;
 
-      if (isHeroVisible && idx === currentIndex) {
+      if (isHeroVisible && idx === currentIndex && !isPaused && !shouldReduceMotion) {
         try {
           if (vid.readyState >= 1) vid.currentTime = 0;
         } catch {
@@ -168,10 +170,15 @@ export default function Hero() {
         vid.pause();
       }
     });
-  }, [currentIndex, heroSlides, isHeroVisible, shouldStreamVideo]);
+  }, [currentIndex, heroSlides, isHeroVisible, shouldStreamVideo, isPaused, shouldReduceMotion]);
 
   const currentSlide = heroSlides[currentIndex] || heroSlides[0];
-  const shouldReduceMotion = useReducedMotion();
+  const handlePrevSlide = () => {
+    setCurrentIndex((prev) => (prev - 1 + heroSlides.length) % heroSlides.length);
+  };
+  const handleNextSlide = () => {
+    setCurrentIndex((prev) => (prev + 1) % heroSlides.length);
+  };
 
   return (
     <section
@@ -250,9 +257,9 @@ export default function Hero() {
             );
           })}
 
-          {/* High-contrast Editorial Scrim ensuring headline legibility over any slide */}
-          <div className="absolute inset-0 z-20 bg-gradient-to-t from-black/80 via-black/40 to-black/45 pointer-events-none" />
-          <div className="absolute inset-0 z-20 bg-[radial-gradient(ellipse_at_center,rgba(0,0,0,0.38)_0%,rgba(0,0,0,0.58)_100%)] pointer-events-none" />
+          {/* Balanced Editorial Scrim: preserves luminous scenery while ensuring WCAG AA headline contrast */}
+          <div className="absolute inset-0 z-20 bg-gradient-to-t from-black/55 via-black/22 to-black/28 pointer-events-none" />
+          <div className="absolute inset-0 z-20 bg-[radial-gradient(ellipse_at_center,rgba(0,0,0,0.16)_0%,rgba(0,0,0,0.34)_100%)] pointer-events-none" />
         </div>
 
         {/* Immediate Brand Proposition (Always visible & legible, never gated behind entrance blur) */}
@@ -351,14 +358,45 @@ export default function Hero() {
           className="absolute bottom-4 sm:bottom-7 inset-x-0 z-30 px-4 sm:px-8 lg:px-12 pointer-events-none"
         >
           <div className="w-full max-w-[1600px] mx-auto flex flex-col md:flex-row items-center justify-between gap-3">
-            {/* Left: Storytelling Slide Indicator Buttons with sliding highlight */}
-           
+            {/* Left: Calm accessible slide controls */}
+            {heroSlides.length > 1 && (
+              <div className="pointer-events-auto flex items-center gap-1.5 rounded-full bg-black/30 backdrop-blur-sm border border-white/20 px-2 py-1 text-[#FFFCF5]">
+                <button
+                  type="button"
+                  onClick={handlePrevSlide}
+                  aria-label="Previous hero scene"
+                  className="w-7 h-7 rounded-full flex items-center justify-center hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-[#FFFCF5] transition-colors cursor-pointer"
+                >
+                  <ChevronLeft className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsPaused((prev) => !prev)}
+                  aria-label={isPaused ? "Resume hero slideshow" : "Pause hero slideshow"}
+                  aria-pressed={isPaused}
+                  className="w-7 h-7 rounded-full flex items-center justify-center hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-[#FFFCF5] transition-colors cursor-pointer"
+                >
+                  {isPaused ? <Play className="w-3 h-3" /> : <Pause className="w-3 h-3" />}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleNextSlide}
+                  aria-label="Next hero scene"
+                  className="w-7 h-7 rounded-full flex items-center justify-center hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-[#FFFCF5] transition-colors cursor-pointer"
+                >
+                  <ChevronRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            )}
 
             {/* Center: Navbar Dock Anchor */}
             <div
               id="hero-navbar-anchor"
               className="shrink-0 h-[48px] sm:h-[54px] w-full max-w-[360px] sm:max-w-[460px] lg:w-[520px] pointer-events-none"
             />
+
+            {/* Right spacer for balanced desktop anchor alignment */}
+            <div className="hidden md:block w-[108px]" aria-hidden="true" />
           </div>
         </div>
       </div>

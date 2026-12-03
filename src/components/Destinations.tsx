@@ -1,12 +1,12 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import { useWebsiteContent } from "@/hooks/useWebsiteContent";
 import { isPubliclyPublished } from "@/lib/businessConfig";
 import Image from "next/image";
 import Link from "next/link";
-import { motion } from "framer-motion";
-import { ArrowUpRight } from "lucide-react";
+import { motion, useReducedMotion } from "framer-motion";
+import { ArrowUpRight, ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 import { TextReveal, SectionHeader } from "./motion/EditorialReveal";
 import {
   DESTINATIONS_DATA,
@@ -22,15 +22,41 @@ export {
   type CategoryOption,
 };
 
+const FEATURED_KERALA_ORDER = [
+  "munnar",
+  "wayanad",
+  "kozhikode",
+  "thekkady",
+  "alleppey",
+  "fort-kochi",
+  "kannur",
+  "kasaragod-bekal",
+];
+
 export default function Destinations() {
   const content = useWebsiteContent();
+  const shouldReduceMotion = useReducedMotion();
+  const [isPaused, setIsPaused] = useState(false);
+  const rowOneRef = useRef<HTMLDivElement>(null);
+  const rowTwoRef = useRef<HTMLDivElement>(null);
 
   const destinationsData: DestinationItem[] = useMemo(() => {
     const raw =
       content.destinations && content.destinations.length > 0
         ? content.destinations
         : DESTINATIONS_DATA;
-    return raw.filter((d: any) => isPubliclyPublished(d));
+    const published = raw.filter((d: any) => isPubliclyPublished(d));
+    // Keep Kerala & Malabar featured hubs in lead positions, followed by remaining Kerala & neighbouring South India extensions
+    return [...published].sort((a: DestinationItem, b: DestinationItem) => {
+      const aFeatured = FEATURED_KERALA_ORDER.indexOf(a.id);
+      const bFeatured = FEATURED_KERALA_ORDER.indexOf(b.id);
+      if (aFeatured !== -1 && bFeatured !== -1) return aFeatured - bFeatured;
+      if (aFeatured !== -1) return -1;
+      if (bFeatured !== -1) return 1;
+      if (a.stateCategory === "kerala" && b.stateCategory !== "kerala") return -1;
+      if (a.stateCategory !== "kerala" && b.stateCategory === "kerala") return 1;
+      return 0;
+    });
   }, [content.destinations]);
 
   const [selectedCategory, setSelectedCategory] = useState<DestinationCategory>("all");
@@ -40,17 +66,17 @@ export default function Destinations() {
       { id: "all", label: "All Destinations", count: destinationsData.length },
       {
         id: "kerala",
-        label: "Kerala",
+        label: "Kerala & Malabar",
         count: destinationsData.filter((d) => d.stateCategory === "kerala").length,
       },
       {
         id: "tamil-nadu",
-        label: "Tamil Nadu",
+        label: "Tamil Nadu (Extension)",
         count: destinationsData.filter((d) => d.stateCategory === "tamil-nadu").length,
       },
       {
         id: "karnataka",
-        label: "Karnataka",
+        label: "Karnataka (Extension)",
         count: destinationsData.filter((d) => d.stateCategory === "karnataka").length,
       },
     ],
@@ -62,12 +88,15 @@ export default function Destinations() {
     return destinationsData.filter((d) => d.stateCategory === selectedCategory);
   }, [selectedCategory, destinationsData]);
 
+  const isStaticMode = isPaused || Boolean(shouldReduceMotion);
+
   const { trackOne, trackTwo } = useMemo(() => {
     const items = filteredDestinations;
     if (items.length === 0) return { trackOne: [], trackTwo: [] };
 
-    const padRow = (arr: DestinationItem[]) => {
+    const formatRow = (arr: DestinationItem[]) => {
       if (arr.length === 0) return [];
+      if (isStaticMode) return arr;
       let repeated = [...arr];
       while (repeated.length < 5) {
         repeated = [...repeated, ...arr];
@@ -78,30 +107,37 @@ export default function Destinations() {
     if (items.length >= 6) {
       const mid = Math.ceil(items.length / 2);
       return {
-        trackOne: padRow(items.slice(0, mid)),
-        trackTwo: padRow(items.slice(mid)),
+        trackOne: formatRow(items.slice(0, mid)),
+        trackTwo: formatRow(items.slice(mid)),
       };
     }
 
     const reversed = [...items].reverse();
     return {
-      trackOne: padRow(items),
-      trackTwo: padRow(reversed),
+      trackOne: formatRow(items),
+      trackTwo: formatRow(reversed),
     };
-  }, [filteredDestinations]);
+  }, [filteredDestinations, isStaticMode]);
+
+  const stepTracks = (direction: -1 | 1) => {
+    setIsPaused(true);
+    const amount = direction * 340;
+    rowOneRef.current?.scrollBy({ left: amount, behavior: shouldReduceMotion ? "auto" : "smooth" });
+    rowTwoRef.current?.scrollBy({ left: amount, behavior: shouldReduceMotion ? "auto" : "smooth" });
+  };
 
   const activeCountLabel = useMemo(() => {
     const count = filteredDestinations.length;
     if (selectedCategory === "kerala") {
-      return `${count} ${count === 1 ? "destination" : "destinations"} in Kerala`;
+      return `${count} ${count === 1 ? "destination" : "destinations"} across Kerala & Malabar`;
     }
     if (selectedCategory === "tamil-nadu") {
-      return `${count} ${count === 1 ? "destination" : "destinations"} in Tamil Nadu`;
+      return `${count} ${count === 1 ? "destination" : "destinations"} in neighbouring Tamil Nadu`;
     }
     if (selectedCategory === "karnataka") {
-      return `${count} ${count === 1 ? "destination" : "destinations"} in Karnataka`;
+      return `${count} ${count === 1 ? "destination" : "destinations"} in neighbouring Karnataka`;
     }
-    return `${count} regions across Kerala, Tamil Nadu & Karnataka`;
+    return `${count} regions — Kerala & Malabar at the heart, with Tamil Nadu & Karnataka extensions`;
   }, [selectedCategory, filteredDestinations.length]);
 
   const renderDestinationCard = (dest: DestinationItem, indexKey: string) => (
@@ -206,18 +242,52 @@ export default function Destinations() {
                 );
               })}
           </div>
+          {/* Accessible Carousel Controls */}
+          <div className="flex items-center justify-center gap-2 pt-4">
+            <button
+              type="button"
+              onClick={() => stepTracks(-1)}
+              aria-label="Previous destination cards"
+              className="w-8 h-8 rounded-full border border-[#E9E0D2] bg-white text-[#183D2B] hover:bg-[#E9E0D2]/50 focus-visible:outline-2 focus-visible:outline-[#183D2B] inline-flex items-center justify-center transition-colors cursor-pointer"
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsPaused((prev) => !prev)}
+              aria-label={isPaused ? "Resume destination showcase scroll" : "Pause destination showcase scroll"}
+              aria-pressed={isPaused}
+              className="w-8 h-8 rounded-full border border-[#E9E0D2] bg-white text-[#183D2B] hover:bg-[#E9E0D2]/50 focus-visible:outline-2 focus-visible:outline-[#183D2B] inline-flex items-center justify-center transition-colors cursor-pointer"
+            >
+              {isStaticMode ? <Play className="w-3.5 h-3.5" /> : <Pause className="w-3.5 h-3.5" />}
+            </button>
+            <button
+              type="button"
+              onClick={() => stepTracks(1)}
+              aria-label="Next destination cards"
+              className="w-8 h-8 rounded-full border border-[#E9E0D2] bg-white text-[#183D2B] hover:bg-[#E9E0D2]/50 focus-visible:outline-2 focus-visible:outline-[#183D2B] inline-flex items-center justify-center transition-colors cursor-pointer"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          </div>
         </TextReveal>
       </div>
 
       <div className="relative w-full overflow-hidden space-y-3.5 sm:space-y-4">
-        <div className="flex overflow-hidden">
-          <div className="animate-marquee-left flex py-2">
+        <div ref={rowOneRef} className={`flex ${isStaticMode ? "overflow-x-auto no-scrollbar px-4 sm:px-6" : "overflow-hidden"}`}>
+          <div
+            style={isStaticMode ? undefined : { animationPlayState: "running" }}
+            className={`${isStaticMode ? "flex" : "animate-marquee-left flex"} py-2`}
+          >
             {trackOne.map((dest, idx) => renderDestinationCard(dest, `row1-${dest.id}-${idx}`))}
           </div>
         </div>
 
-        <div className="flex overflow-hidden">
-          <div className="animate-marquee-right flex py-2">
+        <div ref={rowTwoRef} className={`flex ${isStaticMode ? "overflow-x-auto no-scrollbar px-4 sm:px-6" : "overflow-hidden"}`}>
+          <div
+            style={isStaticMode ? undefined : { animationPlayState: "running" }}
+            className={`${isStaticMode ? "flex" : "animate-marquee-right flex"} py-2`}
+          >
             {trackTwo.map((dest, idx) => renderDestinationCard(dest, `row2-${dest.id}-${idx}`))}
           </div>
         </div>

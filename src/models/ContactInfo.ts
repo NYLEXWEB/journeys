@@ -1,4 +1,5 @@
 import mongoose, { Schema, Document, Model } from "mongoose";
+import { siteConfig } from "@/config/siteConfig";
 
 export interface IContactInfo extends Document {
   whatsappNumber: string;
@@ -14,20 +15,20 @@ export interface IContactInfo extends Document {
 
 const ContactInfoSchema = new Schema<IContactInfo>(
   {
-    whatsappNumber: { type: String, default: "919847030110" },
+    whatsappNumber: { type: String, default: siteConfig.contact.whatsappNumber },
     whatsappMessage: {
       type: String,
-      default: "Hello Jibu, I would like to enquire about planning a luxury journey to Kerala.",
+      default: siteConfig.contact.whatsappMessage,
     },
-    phoneNumber: { type: String, default: "+919847030110" },
-    phoneDisplay: { type: String, default: "+91 98470 30110" },
-    email: { type: String, default: "contact@journeysbyjibuthomas.com" },
-    address: { type: String, default: "Kochi, Kerala • South India" },
+    phoneNumber: { type: String, default: siteConfig.contact.phoneNumber },
+    phoneDisplay: { type: String, default: siteConfig.contact.phoneDisplay },
+    email: { type: String, default: siteConfig.contact.email },
+    address: { type: String, default: siteConfig.contact.address },
     conciergeTitle: { type: String, default: "Direct Consultation with Jibu Thomas" },
-    conciergeSubtitle: { type: String, default: "Personalized South India travel planning" },
+    conciergeSubtitle: { type: String, default: "Personalised South India travel planning" },
     conciergeNote: {
       type: String,
-      default: "Every itinerary is personally designed, verified, and managed from our Kerala atelier.",
+      default: "Personalised assistance before, during, and throughout your journey from Calicut (Kozhikode), Kerala.",
     },
   },
   { timestamps: true }

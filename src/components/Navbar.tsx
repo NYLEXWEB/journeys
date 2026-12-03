@@ -54,8 +54,10 @@ export const SITE_STRUCTURE: NavItem[] = [
           { name: "Alleppey", href: "/destinations/alleppey" },
           { name: "Kumarakom", href: "/destinations/kumarakom" },
           { name: "Wayanad", href: "/destinations/wayanad" },
+          { name: "Kozhikode (Calicut)", href: "/destinations/kozhikode" },
+          { name: "Kannur", href: "/destinations/kannur" },
+          { name: "Bekal & Kasaragod", href: "/destinations/kasaragod-bekal" },
           { name: "Varkala", href: "/destinations/varkala" },
-          { name: "Kozhikode & Malabar", href: "/destinations" },
         ],
       },
       {
@@ -80,7 +82,7 @@ export const SITE_STRUCTURE: NavItem[] = [
       { name: "Kerala Discovery Journeys", href: "/journeys/kerala-discovery" },
       { name: "Romantic Kerala Escapes", href: "/journeys/romantic-escapes" },
       { name: "Family Holiday Journeys", href: "/journeys/family-holidays" },
-      { name: "Highland Nature & Wildlife", href: "/journeys/nature-wildlife-circuit" },
+      { name: "Highland Nature & Wildlife", href: "/journeys/nature-wildlife" },
       { name: "Explore All Journeys →", href: "/journeys" },
     ],
     groups: [
@@ -90,7 +92,7 @@ export const SITE_STRUCTURE: NavItem[] = [
           { name: "Kerala Discovery", href: "/journeys/kerala-discovery" },
           { name: "Romantic Kerala", href: "/journeys/romantic-escapes" },
           { name: "Family Holiday", href: "/journeys/family-holidays" },
-          { name: "Highland Nature & Wildlife", href: "/journeys/nature-wildlife-circuit" },
+          { name: "Highland Nature & Wildlife", href: "/journeys/nature-wildlife" },
           { name: "South India Grand Heritage", href: "/journeys/south-india-heritage" },
         ],
       },
@@ -123,9 +125,10 @@ export const SITE_STRUCTURE: NavItem[] = [
       { name: "Hill Stations & Plantations", href: "/experiences/hill-stations" },
       { name: "Nature & Wildlife", href: "/experiences/nature-wildlife" },
       { name: "Culture & Living Heritage", href: "/experiences/culture-heritage" },
-      { name: "Beaches & Coastal Hideaways", href: "/experiences/coastal-escapes" },
-      { name: "Culinary & Food Trails", href: "/experiences/culinary-tours" },
-      { name: "Village & Community Life", href: "/experiences/village-encounters" },
+      { name: "Beaches & Coastal Hideaways", href: "/experiences/beaches-coastal" },
+      { name: "Culinary & Local Food", href: "/experiences/culinary-food" },
+      { name: "Malabar Food Trails", href: "/experiences/malabar-food-trails" },
+      { name: "Village & Community Life", href: "/experiences/village-community" },
     ],
   },
   {
@@ -482,37 +485,8 @@ export default function Navbar() {
             </nav>
           )}
 
-          {/* Primary Action & Policy Icons & Mobile Controls */}
+          {/* Primary Action & Mobile Controls */}
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            {isDocked && (
-              <div className="hidden xl:flex items-center gap-1 mr-0.5">
-                <Link
-                  href="/privacy-policy"
-                  title="Privacy Policy"
-                  aria-label="Privacy Policy"
-                  className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors ${
-                    pathname === "/privacy-policy"
-                      ? "bg-[#183D2B] text-[#FFFCF5]"
-                      : "text-[#183D2B]/70 hover:text-[#183D2B] hover:bg-[#183D2B]/10"
-                  }`}
-                >
-                  <ShieldCheck className="w-4 h-4" />
-                </Link>
-                <Link
-                  href="/terms-and-conditions"
-                  title="Terms & Policies"
-                  aria-label="Terms & Conditions"
-                  className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors ${
-                    pathname === "/terms-and-conditions"
-                      ? "bg-[#183D2B] text-[#FFFCF5]"
-                      : "text-[#183D2B]/70 hover:text-[#183D2B] hover:bg-[#183D2B]/10"
-                  }`}
-                >
-                  <FileText className="w-4 h-4" />
-                </Link>
-              </div>
-            )}
-
             <Link
               prefetch={true}
               href="/plan-your-journey"

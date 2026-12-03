@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 760" width="640" height="760" role="img" aria-label="Founder portrait demo placeholder">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1E4A35" />
+      <stop offset="55%" stop-color="#183D2B" />
+      <stop offset="100%" stop-color="#10291D" />
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="34%" r="55%">
+      <stop offset="0%" stop-color="#C49A58" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#183D2B" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+
+  <rect width="640" height="760" fill="url(#bg)" />
+  <rect width="640" height="760" fill="url(#glow)" />
+
+  <!-- Subtle arch frame accent -->
+  <path
+    d="M56 720 L56 320 A264 264 0 0 1 584 320 L584 720"
+    fill="none"
+    stroke="#E9E0D2"
+    stroke-opacity="0.2"
+    stroke-width="1.5"
+  />
+
+  <!-- Minimal botanical palm hint behind portrait silhouette -->
+  <path
+    d="M120 690 C150 560 190 480 230 410 M490 690 C465 570 435 500 398 430"
+    stroke="#8B5E35"
+    stroke-opacity="0.28"
+    stroke-width="1.5"
+    fill="none"
+    stroke-linecap="round"
+  />
+
+  <!-- Clean editorial bust silhouette -->
+  <circle cx="320" cy="285" r="82" fill="#E9E0D2" fill-opacity="0.14" stroke="#E9E0D2" stroke-opacity="0.35" stroke-width="1.5" />
+  <path
+    d="M158 640 C158 492 226 420 320 420 C414 420 482 492 482 640 Z"
+    fill="#E9E0D2"
+    fill-opacity="0.12"
+    stroke="#E9E0D2"
+    stroke-opacity="0.32"
+    stroke-width="1.5"
+  />
+
+  <!-- Centered monogram & clear replacement indicator -->
+  <text
+    x="320"
+    y="296"
+    text-anchor="middle"
+    font-family="Georgia, serif"
+    font-style="italic"
+    font-size="48"
+    fill="#E9E0D2"
+    letter-spacing="4"
+  >
+    JT
+  </text>
+
+  <text
+    x="320"
+    y="530"
+    text-anchor="middle"
+    font-family="system-ui, -apple-system, sans-serif"
+    font-size="15"
+    font-weight="600"
+    fill="#E9E0D2"
+    letter-spacing="4"
+  >
+    DEMO PORTRAIT SLOT
+  </text>
+  <text
+    x="320"
+    y="562"
+    text-anchor="middle"
+    font-family="Georgia, serif"
+    font-style="italic"
+    font-size="20"
+    fill="#FFFCF5"
+    fill-opacity="0.85"
+  >
+    Replace via Admin (/admin/jibu) or siteConfig
+  </text>
+</svg>

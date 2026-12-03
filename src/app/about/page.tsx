@@ -10,6 +10,7 @@ import { Compass, UserCheck, Heart, ShieldCheck, ArrowUpRight, CheckCircle2 } fr
 import AboutHashHandler from "./AboutHashHandler";
 import { getLiveWebsiteContent } from "@/lib/contentService";
 import { buildWhatsAppUrl, resolveContactInfo } from "@/lib/businessConfig";
+import { resolveFounderPortrait, siteConfig } from "@/config/siteConfig";
 import { generateBreadcrumbSchema, SITE_URL } from "@/lib/seo";
 
 export const metadata: Metadata = {
@@ -59,7 +60,8 @@ export default async function AboutPage() {
   );
 
   const storyImage = about.storyImage || "/images/generated/tea-plantation-approach.webp";
-  const jibuImage = about.jibuImage || "/images/generated/fort-kochi-heritage.webp";
+  const founderPortraitUrl = resolveFounderPortrait(about.jibuImage);
+  const founderGallery = siteConfig.founderMedia.extraImages.filter((img) => Boolean(img.src));
 
   const breadcrumbSchema = generateBreadcrumbSchema([
     { name: "Home", path: "/" },
@@ -219,10 +221,10 @@ export default async function AboutPage() {
                     Rather than handing enquiries off to large automated desks, Jibu Thomas remains personally involved in shaping your route, matching stays to your expectations, and coordinating on-ground logistics across Kerala and neighbouring states.
                   </p>
                   <p>
-                    Strong working relationships with independent hosts, boutique property teams, local guides, and experienced drivers allow adjustments to happen smoothly when weather shifts or when you simply wish to linger somewhere longer.
+                    Strong working relationships with independent hosts, boutique property teams, local guides, and experienced private chauffeurs allow adjustments to happen smoothly when weather shifts or when you simply wish to linger somewhere longer.
                   </p>
                   <p>
-                    Throughout your trip, you have direct contact with Jibu for local recommendations, practical routing guidance, and personal support whenever needed.
+                    Throughout your trip, you have direct contact with Jibu from our Calicut (Kozhikode) base for local recommendations, practical routing guidance, and personal support whenever needed.
                   </p>
                 </div>
 
@@ -247,25 +249,68 @@ export default async function AboutPage() {
               </div>
 
               <div className="lg:col-span-5 order-1 lg:order-2">
-                <div className="relative h-[380px] sm:h-[480px] rounded-2xl overflow-hidden border border-[#E9E0D2] bg-[#E9E0D2]/40">
-                  <Image
-                    src={jibuImage}
-                    alt="Jibu Thomas - Founder of Journeys by Jibu Thomas"
-                    fill
-                    sizes="(max-width: 1024px) 100vw, 40vw"
-                    className="object-cover object-top"
-                  />
-                </div>
-                <div className="mt-3 flex items-center justify-between text-xs">
-                  <span className="text-[10px] uppercase tracking-widest text-[#8B5E35] font-semibold">
-                    Founder &bull; Travel, Tailored Around You
-                  </span>
-                  <p className="font-serif italic text-sm text-[#183D2B]">
-                    Jibu Thomas
-                  </p>
-                </div>
+                {founderPortraitUrl ? (
+                  <>
+                    <div className="relative h-[380px] sm:h-[480px] rounded-2xl overflow-hidden border border-[#E9E0D2] bg-[#183D2B]">
+                      {founderPortraitUrl.toLowerCase().endsWith(".svg") ? (
+                        <img
+                          src={founderPortraitUrl}
+                          alt={siteConfig.founderMedia.portraitAlt}
+                          className="w-full h-full object-cover object-top"
+                        />
+                      ) : (
+                        <Image
+                          src={founderPortraitUrl}
+                          alt={siteConfig.founderMedia.portraitAlt}
+                          fill
+                          sizes="(max-width: 1024px) 100vw, 40vw"
+                          className="object-cover object-top"
+                        />
+                      )}
+                    </div>
+                    <div className="mt-3 flex items-center justify-between text-xs">
+                      <span className="text-[10px] uppercase tracking-widest text-[#8B5E35] font-semibold">
+                        Founder &bull; Travel, Tailored Around You
+                      </span>
+                      <p className="font-serif italic text-sm text-[#183D2B]">
+                        Jibu Thomas
+                      </p>
+                    </div>
+                  </>
+                ) : (
+                  <div className="p-8 sm:p-10 rounded-2xl bg-[#183D2B] text-[#FFFCF5] border border-[#8B5E35]/40 space-y-6">
+                    <div className="flex items-center justify-between border-b border-white/15 pb-4">
+                      <span className="font-serif text-3xl text-[#E9E0D2] italic">JT</span>
+                      <span className="text-[10px] uppercase tracking-[0.22em] text-[#E9E0D2]/80">
+                        {siteConfig.brand.homeBase}
+                      </span>
+                    </div>
+                    <blockquote className="font-serif italic text-xl sm:text-2xl leading-relaxed text-[#FFFCF5]/95">
+                      &ldquo;{about.jibuSubtitle || "Direct personal oversight from our first conversation through your journey across Kerala and South India."}&rdquo;
+                    </blockquote>
+                    <div className="pt-2 border-t border-white/15 flex items-center justify-between text-xs">
+                      <span className="text-[10px] uppercase tracking-widest text-[#E9E0D2] font-semibold">
+                        Founder &bull; {siteConfig.brand.shortName}
+                      </span>
+                      <p className="font-serif text-base text-white">Jibu Thomas</p>
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
+
+            {founderGallery.length > 0 && (
+              <div className="mt-12 pt-8 border-t border-[#E9E0D2] grid grid-cols-1 sm:grid-cols-3 gap-6">
+                {founderGallery.map((item) => (
+                  <div key={item.id} className="space-y-2">
+                    <div className="relative h-56 rounded-2xl overflow-hidden border border-[#E9E0D2]">
+                      <Image src={item.src} alt={item.alt} fill sizes="33vw" className="object-cover" />
+                    </div>
+                    <p className="text-xs text-[#242424]/75 font-light">{item.caption}</p>
+                  </div>
+                ))}
+              </div>
+            )}
           </section>
 
           {/* CHAPTER 3: TRAVEL PHILOSOPHY */}
@@ -298,7 +343,7 @@ export default async function AboutPage() {
                 {
                   number: "03",
                   title: "Freedom Within Structure",
-                  desc: "Your private vehicle and driver handle logistics smoothly while leaving space to pause along scenic mountain roads or adjust plans naturally.",
+                  desc: "Your private vehicle and chauffeur handle logistics smoothly while leaving space to pause along scenic mountain roads or adjust plans naturally.",
                 },
                 {
                   number: "04",
@@ -346,7 +391,7 @@ export default async function AboutPage() {
                   desc: "Itineraries shaped around your arrival flights, walking comfort, dietary notes, and travel interests.",
                 },
                 {
-                  title: "Well-Maintained Fleet & Drivers",
+                  title: "Well-Maintained Fleet & Private Chauffeurs",
                   desc: "Private air-conditioned vehicles paired with calm, reliable chauffeurs experienced across mountain ghats and regional highways.",
                 },
                 {

@@ -7,7 +7,7 @@ import { BookOpen, Clock, Search, ArrowLeft, ArrowUpRight } from "lucide-react";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { trackWhatsAppClick } from "@/lib/analytics";
 import { useWebsiteContent } from "@/hooks/useWebsiteContent";
-import { JOURNAL_ARTICLES } from "@/components/TravelJournal";
+import { JOURNAL_ARTICLES, isVideoJournalMedia } from "@/components/TravelJournal";
 import {
   buildWhatsAppUrl,
   isPubliclyPublished,
@@ -24,6 +24,7 @@ interface Article {
   readTime: string;
   date: string;
   image: string;
+  mediaType?: "image" | "video";
   summary: string;
   status?: "published" | "draft";
 }
@@ -156,7 +157,7 @@ export default function BlogClient() {
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {filtered.map((art) => {
+          {filtered.map((art, idx) => {
             const whatsAppHref = buildWhatsAppUrl(
               contact,
               `Hello Jibu, I read "${art.title}" on your Travel Guide and had a quick question.`
@@ -169,22 +170,32 @@ export default function BlogClient() {
               >
                 <div>
                   <Link href={`/blog/${art.id}`} className="block relative h-60 w-full overflow-hidden">
-                    <Image
-                      src={art.image || "/images/generated/tea-plantation-approach.webp"}
-                      alt={`${art.title} - Kerala travel guide`}
-                      fill
-                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                      className="object-cover transition-transform duration-700 group-hover:scale-105"
-                    />
+                    {isVideoJournalMedia(art.image, art.mediaType) ? (
+                      <video
+                        src={art.image}
+                        autoPlay
+                        muted
+                        loop
+                        playsInline
+                        preload="metadata"
+                        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                      />
+                    ) : (
+                      <Image
+                        src={art.image || "/images/generated/tea-plantation-approach.webp"}
+                        alt={`${art.title} - Kerala travel guide`}
+                        fill
+                        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                        className="object-cover transition-transform duration-700 group-hover:scale-105"
+                      />
+                    )}
                     <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
                     <span className="absolute top-4 left-4 px-3 py-1 rounded-full bg-[#FFFCF5]/95 text-[#183D2B] text-[10px] uppercase font-bold tracking-wider">
                       {art.category}
                     </span>
-                    {art.issueNumber && (
-                      <span className="absolute bottom-3 left-4 right-4 text-white text-xs font-serif italic">
-                        {art.issueNumber}
-                      </span>
-                    )}
+                    <span className="absolute bottom-3 left-4 right-4 text-white text-xs font-serif italic">
+                      Dispatch {String(idx + 1).padStart(2, "0")}
+                    </span>
                   </Link>
 
                   <div className="p-6 space-y-3">

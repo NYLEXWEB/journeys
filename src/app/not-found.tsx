@@ -6,6 +6,7 @@ import Footer from "@/components/Footer";
 import FloatingWhatsApp from "@/components/FloatingWhatsApp";
 import { Compass, ArrowRight, Home, MapPin, Calendar, MessageSquare } from "lucide-react";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
+import { buildWhatsAppUrl, resolveContactInfo } from "@/lib/businessConfig";
 
 export const metadata: Metadata = {
   title: "Page Not Found | Journeys by Jibu Thomas",
@@ -108,10 +109,13 @@ export default function NotFound() {
             </Link>
           </div>
 
-          {/* Direct WhatsApp Concierge CTA */}
+          {/* Direct WhatsApp CTA */}
           <div className="pt-4">
             <a
-              href="https://wa.me/919847030110?text=Hello%20Jibu%2C%20I%20was%20browsing%20your%20website%20and%20need%20assistance%20finding%20an%20itinerary."
+              href={buildWhatsAppUrl(
+                resolveContactInfo(),
+                "Hello Jibu, I was browsing your website and need assistance finding an itinerary."
+              )}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#25D366] hover:bg-[#20ba59] text-white text-xs uppercase tracking-wider font-semibold shadow-md transition-all"

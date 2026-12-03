@@ -1,7 +1,12 @@
 import mongoose, { Schema, Document, Model } from "mongoose";
 
 export interface ISocialLink {
+  id?: string;
   platform: string;
+  handle?: string;
+  caption?: string;
+  cta?: string;
+  iconKey?: string;
   url: string;
   active: boolean;
 }
@@ -29,8 +34,13 @@ const FooterContentSchema = new Schema<IFooterContent>(
     },
     socialLinks: [
       {
+        id: { type: String, default: "" },
         platform: { type: String, required: true },
-        url: { type: String, required: true },
+        handle: { type: String, default: "" },
+        caption: { type: String, default: "" },
+        cta: { type: String, default: "" },
+        iconKey: { type: String, default: "" },
+        url: { type: String, default: "" },
         active: { type: Boolean, default: true },
       },
     ],

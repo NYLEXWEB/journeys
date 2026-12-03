@@ -54,17 +54,17 @@ export default function DestinationsClient() {
         { id: "all" as const, label: "All Destinations", count: destinationsData.length },
         {
           id: "kerala" as const,
-          label: "Kerala",
+          label: "Kerala & Malabar",
           count: destinationsData.filter((d: any) => d.stateCategory === "kerala").length,
         },
         {
           id: "tamil-nadu" as const,
-          label: "Tamil Nadu",
+          label: "Tamil Nadu (Extension)",
           count: destinationsData.filter((d: any) => d.stateCategory === "tamil-nadu").length,
         },
         {
           id: "karnataka" as const,
-          label: "Karnataka",
+          label: "Karnataka (Extension)",
           count: destinationsData.filter((d: any) => d.stateCategory === "karnataka").length,
         },
       ].filter((c) => c.id === "all" || c.count > 0),

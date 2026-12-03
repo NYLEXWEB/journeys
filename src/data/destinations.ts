@@ -51,22 +51,22 @@ export const DESTINATIONS_DATA: DestinationItem[] = [
     stateCategory: "kerala",
     region: "Periyar Wildlife Sanctuary",
     image: "/images/DESTINATIONS/3.jpg",
-    shortVibe: "Spice-scented breezes & wild elephant lake safaris.",
+    shortVibe: "Spice-scented breezes & guided Periyar Lake excursions.",
     overview:
-      "Home to the famous Periyar Tiger Reserve. Experience gentle morning boat safaris across Periyar Lake, fragrant spice walks with botanists, and tranquil rainforest bamboo rafting.",
-    highlights: ["Lake Boat Safaris", "Fragrant Spice Farm Walks", "Rainforest Bamboo Rafting"],
+      "Home to the Periyar Tiger Reserve. Experience gentle morning boat excursions across Periyar Lake, fragrant spice walks with knowledgeable hosts, and seasonal rainforest bamboo rafting permits.",
+    highlights: ["Periyar Lake Boat Excursions", "Fragrant Spice Farm Walks", "Guided Forest & Rafting Trails"],
   },
   {
     id: "alleppey",
-    name: "Alleppey",
+    name: "Alleppey (Alappuzha)",
     state: "Kerala",
     stateCategory: "kerala",
     region: "Emerald Central Backwaters",
     image: "/images/DESTINATIONS/4.jpg",
-    shortVibe: "Private luxury houseboats & tranquil palm canals.",
+    shortVibe: "Handcrafted private houseboats & tranquil palm canals.",
     overview:
-      "The undisputed heart of the backwaters. Glide through narrow palm-shaded village canals on a private, handcrafted wooden kettuvallam with your personal chef preparing coastal banquets.",
-    highlights: ["Private Luxury Kettuvallam Cruise", "Narrow Village Canoe Rides", "Sunset Lagoon Dining"],
+      "The heart of Kerala's backwaters. Glide through narrow palm-shaded village canals on a private, handcrafted wooden kettuvallam with an onboard crew preparing traditional coastal meals.",
+    highlights: ["Private Kettuvallam Cruises", "Narrow Village Canoe Rides", "Quiet Sunset Moorings"],
   },
   {
     id: "kumarakom",
@@ -111,10 +111,10 @@ export const DESTINATIONS_DATA: DestinationItem[] = [
     stateCategory: "kerala",
     region: "Historic Crescent Beach",
     image: "/images/DESTINATIONS/8.jpg",
-    shortVibe: "Striped lighthouse, calm swimming bays & seaside luxury.",
+    shortVibe: "Striped lighthouse, crescent bays & relaxed seaside stays.",
     overview:
-      "Kerala's iconic vintage seaside destination featuring three crescent-shaped bays, a famous striped lighthouse, and secluded luxury five-star cliffside resorts.",
-    highlights: ["Lighthouse Beach Vistas", "Calm Arabian Sea Swimming", "Luxury Cliffside Spas"],
+      "Kerala's classic seaside town featuring three crescent-shaped bays, the iconic Vizhinjam lighthouse, and restful cliffside and coastal stays with Ayurvedic wellness options.",
+    highlights: ["Lighthouse Beach Vistas", "Crescent Bay Walks", "Cliffside Coastal Stays"],
   },
 
   // --- TAMIL NADU (4 DESTINATIONS) ---
@@ -194,15 +194,15 @@ export const DESTINATIONS_DATA: DestinationItem[] = [
   },
   {
     id: "chikmagalur",
-    name: "Chikmagalur",
+    name: "Chikkamagaluru (Chikmagalur)",
     state: "Karnataka",
     stateCategory: "karnataka",
-    region: "Birthplace of Indian Coffee",
+    region: "Coffee Highlands of Karnataka",
     image: "/images/DESTINATIONS/15.jpg",
-    shortVibe: "Mullayanagiri peaks, bababudan coffee hills & mountain streams.",
+    shortVibe: "Mullayanagiri peaks, Baba Budan coffee hills & mountain streams.",
     overview:
-      "The birthplace of coffee in India. Dramatic mountain peaks including Karnataka's highest summit Mullayanagiri, remote coffee trails, and crisp, fresh mountain air.",
-    highlights: ["Mullayanagiri Peak Treks", "Heritage Coffee Plantation Walks", "Mountain Stream Hideaways"],
+      "Widely celebrated as the historic birthplace of Indian coffee. Dramatic mountain ridges including Mullayanagiri, remote estate walks, and crisp highland air (note: beach photo slot pending replacement).",
+    highlights: ["Mullayanagiri Peak Walks", "Heritage Coffee Plantation Trails", "Quiet Estate Stays"],
   },
   {
     id: "hampi",

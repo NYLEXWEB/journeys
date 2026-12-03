@@ -11,7 +11,7 @@ import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { getLiveWebsiteContent } from "@/lib/contentService";
 import { SIGNATURE_JOURNEYS } from "@/data/journeys";
 import { DESTINATIONS_DATA } from "@/data/destinations";
-import { EXPERIENCES_DATA } from "@/components/CuratedExperiences";
+import { EXPERIENCES_DATA } from "@/data/experiences";
 import {
   buildWhatsAppUrl,
   isPubliclyPublished,
@@ -59,10 +59,21 @@ export default async function JourneyDetailPage({ params }: Props) {
     content.journeys?.length ? content.journeys : SIGNATURE_JOURNEYS
   ).filter((j) => isPubliclyPublished(j));
 
-  const journey = journeys.find((j: any) => j.id === id);
-  if (!journey) {
+  const canonicalLookupId = id === "nature-wildlife-circuit" ? "nature-wildlife" : id;
+  const rawJourney = journeys.find(
+    (j: any) => j.id === id || j.id === canonicalLookupId || (id === "nature-wildlife" && j.id === "nature-wildlife-circuit")
+  );
+  if (!rawJourney) {
     notFound();
   }
+  const staticFallback = SIGNATURE_JOURNEYS.find((j) => j.id === rawJourney.id || j.id === canonicalLookupId);
+  const journey = {
+    ...staticFallback,
+    ...rawJourney,
+    bestFor: (rawJourney as any).bestFor || staticFallback?.bestFor,
+    stayStyle: (rawJourney as any).stayStyle || staticFallback?.stayStyle,
+    pace: (rawJourney as any).pace || staticFallback?.pace,
+  };
 
   const routeString = Array.isArray(journey.route)
     ? journey.route.join(" → ")

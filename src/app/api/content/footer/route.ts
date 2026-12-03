@@ -49,9 +49,14 @@ export async function PUT(req: NextRequest) {
     if (copyrightText !== undefined && copyrightText !== null) footer.copyrightText = safeTrim(copyrightText);
     
     if (socialLinks && Array.isArray(socialLinks)) {
-      footer.socialLinks = socialLinks.map((s: any) => ({
-        platform: s.platform || "Social",
-        url: s.url || "#",
+      footer.socialLinks = socialLinks.map((s: any, idx: number) => ({
+        id: safeTrim(s.id) || safeTrim(s.platform).toLowerCase().replace(/[^a-z0-9]+/g, "-") || `social-${idx + 1}`,
+        platform: safeTrim(s.platform) || "Social",
+        handle: safeTrim(s.handle),
+        caption: safeTrim(s.caption),
+        cta: safeTrim(s.cta),
+        iconKey: safeTrim(s.iconKey) || safeTrim(s.platform).toLowerCase(),
+        url: safeTrim(s.url),
         active: s.active !== undefined ? Boolean(s.active) : true,
       }));
     }

@@ -1547,15 +1547,6 @@ export default function AdminPage() {
                       </button>
 
                       <Link
-                        href="/?preview-launch=1"
-                        target="_blank"
-                        className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full border border-[#C49A58] bg-[#FFFCF5] hover:bg-[#F5EFE4] text-[#8B5E35] text-xs font-semibold transition-all shadow-sm flex-1 sm:flex-initial"
-                      >
-                        <Sparkles className="w-3.5 h-3.5" />
-                        <span>Launch Timer</span>
-                      </Link>
-
-                      <Link
                         href="/"
                         target="_blank"
                         className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-[#183D2B] hover:bg-[#8B5E35] text-white text-xs font-semibold transition-all shadow-sm flex-1 sm:flex-initial"

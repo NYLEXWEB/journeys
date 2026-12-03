@@ -5,7 +5,6 @@ import { getPublicWebsiteContent } from "@/lib/contentService";
 import { WebsiteContentProvider } from "@/hooks/useWebsiteContent";
 import AssetPreloader from "@/components/AssetPreloader";
 import NavigationProgressBar from "@/components/NavigationProgressBar";
-import LaunchCountdownGate from "@/components/LaunchCountdownGate";
 import {
   ALL_LOCAL_KEYWORDS,
   buildRootJsonLdGraph,
@@ -117,7 +116,6 @@ export default async function RootLayout({
   children: React.ReactNode;
 }) {
   const initialContent = await getPublicWebsiteContent();
-  const initialServerNowMs = Date.now();
   const rootJsonLd = buildRootJsonLdGraph(initialContent);
 
   return (
@@ -140,9 +138,7 @@ export default async function RootLayout({
         <NavigationProgressBar />
         <WebsiteContentProvider initialContent={initialContent}>
           <AssetPreloader />
-          <LaunchCountdownGate initialServerNowMs={initialServerNowMs}>
-            {children}
-          </LaunchCountdownGate>
+          {children}
         </WebsiteContentProvider>
       </body>
     </html>

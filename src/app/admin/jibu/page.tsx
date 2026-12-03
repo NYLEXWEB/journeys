@@ -53,6 +53,28 @@ import {
 import StorageMonitor from "@/components/admin/StorageMonitor";
 import PoliciesManager from "@/components/admin/PoliciesManager";
 import SecuritySettings from "@/components/admin/SecuritySettings";
+import {
+  AdminAboutVisualShowcase,
+  AdminContactVisualPreview,
+  AdminCurtainVisualPreview,
+  AdminDestinationVisualCard,
+  AdminExperienceVisualCard,
+  AdminFaqVisualRow,
+  AdminFooterVisualPreview,
+  AdminHeroBannerPreview,
+  AdminHeroSlideCard,
+  AdminHomepageQuickLookStrip,
+  AdminJournalVisualCard,
+  AdminJourneyVisualCard,
+  AdminModalLiveCardPreview,
+  AdminReviewsHomepageBarPreview,
+  AdminReviewVisualCard,
+  AdminServicesStagePreview,
+  AdminServiceVisualCard,
+  AdminSocialVisualCard,
+  AdminStayVisualCard,
+  PreviewStageFrame,
+} from "@/components/admin/previews";
 
 type ActiveTab =
   | "dashboard"
@@ -142,6 +164,61 @@ export default function AdminPage() {
   const [curtain1Mode, setCurtain1Mode] = useState<"video" | "image">("video");
   const [curtain2Mode, setCurtain2Mode] = useState<"video" | "image">("image");
   const [curtain3Mode, setCurtain3Mode] = useState<"video" | "image">("video");
+  const [destStateFilter, setDestStateFilter] = useState<"all" | "kerala" | "tamil-nadu" | "karnataka">("all");
+  const [stayCatFilter, setStayCatFilter] = useState<string>("All");
+
+  // Live homepage preview form states (instant updates while typing)
+  const [heroDraft, setHeroDraft] = useState({
+    heroTitleLead: "Kerala & South India,",
+    heroTitleAccent: "thoughtfully planned around you.",
+    heroDescription:
+      "Private, personalised journeys. Handpicked stays. Authentic local experiences. Personally curated by Jibu Thomas.",
+  });
+  const [aboutDraft, setAboutDraft] = useState({
+    storyBadge: "Our Story • Founding Vision",
+    storyTitle: "The Founding Vision of Journeys by Jibu Thomas",
+    storyQuote: "South India, experienced with soul, depth, and unhurried grace.",
+    storyDescription:
+      "Journeys by Jibu Thomas was created to show South India differently. We grew up along these waterways and highland ridges, unlocking private tea bungalows, quiet family kitchens, and secret viewpoints.",
+    jibuBadge: "Founder • Lead Travel Designer",
+    jibuTitle: "Personal oversight from first conversation to departure.",
+    jibuSubtitle: "Direct personal accountability for every journey that carries my name.",
+    jibuDescription:
+      "Personalised assistance before, during and throughout your journey, with dedicated on-trip support.",
+    stat0Val: "Private",
+    stat0Lbl: "Chauffeur-Guided",
+    stat1Val: "100%",
+    stat1Lbl: "Tailored",
+    stat2Val: "Direct",
+    stat2Lbl: "On-Trip Support",
+    philosophyTitle: "How We Approach Every Single Itinerary",
+    philosophyQuote: "Generous pacing, living heritage, and conscious respect for local hosts.",
+    whyUsTitle: "The Discerning Boutique Difference",
+    whyUsQuote: "No middle-tier sales reps, no hidden commissions, pristine standards.",
+    curtain1Tag: "Malabar to the Highlands",
+    curtain1Quote: "Where Every Mile Unfolds Gently",
+    curtain2Tag: "Western Ghats · Kerala",
+    curtain2Quote: "Mornings Above the Mist Line",
+    curtain3Tag: "Travel, Tailored Around You",
+    curtain3Quote: "Crafted Around Your Own Rhythm",
+  });
+  const [contactDraft, setContactDraft] = useState({
+    whatsappNumber: "",
+    phoneDisplay: "",
+    phoneNumber: "",
+    email: "",
+    address: "",
+    whatsappMessage: "",
+    conciergeTitle: "Direct Consultation with Jibu Thomas",
+    conciergeSubtitle: "Every journey begins with a conversation.",
+    conciergeNote: "Personalised assistance before, during, and throughout your journey.",
+  });
+  const [footerDraft, setFooterDraft] = useState({
+    brandName: "Journeys by Jibu Thomas",
+    tagline: "Travel, Tailored Around You.",
+    atelierDescription: "",
+    copyrightText: "© 2026 Journeys by Jibu Thomas. All Rights Reserved.",
+  });
 
   // Guest Enquiries state
   const [enquiries, setEnquiries] = useState<any[]>([]);
@@ -156,6 +233,8 @@ export default function AdminPage() {
   const selectTab = (tab: ActiveTab) => {
     setActiveTab(tab);
     setListSearch("");
+    setDestStateFilter("all");
+    setStayCatFilter("All");
     setIsMobileNavOpen(false);
     if (typeof window !== "undefined") {
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -363,6 +442,63 @@ export default function AdminPage() {
       }
       setGoogleProfileInput(data?.contactInfo?.googleBusinessProfileUrl || siteConfig.reviewProfiles.googleBusinessProfileUrl || "");
       setTripAdvisorInput(data?.contactInfo?.tripAdvisorUrl || siteConfig.reviewProfiles.tripAdvisorUrl || "");
+      const ab = data?.about || {};
+      setHeroDraft({
+        heroTitleLead: ab.heroTitleLead || "Kerala & South India,",
+        heroTitleAccent: ab.heroTitleAccent || "thoughtfully planned around you.",
+        heroDescription:
+          ab.heroDescription ||
+          "Private, personalised journeys. Handpicked stays. Authentic local experiences. Personally curated by Jibu Thomas.",
+      });
+      setAboutDraft({
+        storyBadge: ab.storyBadge || "Our Story • Founding Vision",
+        storyTitle: ab.storyTitle || "The Founding Vision of Journeys by Jibu Thomas",
+        storyQuote: ab.storyQuote || "South India, experienced with soul, depth, and unhurried grace.",
+        storyDescription:
+          ab.storyDescription ||
+          "Journeys by Jibu Thomas was created to show South India differently. We grew up along these waterways and highland ridges, unlocking private tea bungalows, quiet family kitchens, and secret viewpoints.",
+        jibuBadge: ab.jibuBadge || "Founder • Lead Travel Designer",
+        jibuTitle: ab.jibuTitle || "Personal oversight from first conversation to departure.",
+        jibuSubtitle: ab.jibuSubtitle || "Direct personal accountability for every journey that carries my name.",
+        jibuDescription:
+          ab.jibuDescription ||
+          "Personalised assistance before, during and throughout your journey, with dedicated on-trip support.",
+        stat0Val: ab.jibuStats?.[0]?.value || "Private",
+        stat0Lbl: ab.jibuStats?.[0]?.label || "Chauffeur-Guided",
+        stat1Val: ab.jibuStats?.[1]?.value || "100%",
+        stat1Lbl: ab.jibuStats?.[1]?.label || "Tailored",
+        stat2Val: ab.jibuStats?.[2]?.value || "Direct",
+        stat2Lbl: ab.jibuStats?.[2]?.label || "On-Trip Support",
+        philosophyTitle: ab.philosophyTitle || "How We Approach Every Single Itinerary",
+        philosophyQuote: ab.philosophyQuote || "Generous pacing, living heritage, and conscious respect for local hosts.",
+        whyUsTitle: ab.whyUsTitle || "The Discerning Boutique Difference",
+        whyUsQuote: ab.whyUsQuote || "No middle-tier sales reps, no hidden commissions, pristine standards.",
+        curtain1Tag: ab.curtain1Tag || "Malabar to the Highlands",
+        curtain1Quote: ab.curtain1Quote || "Where Every Mile Unfolds Gently",
+        curtain2Tag: ab.curtain2Tag || "Western Ghats · Kerala",
+        curtain2Quote: ab.curtain2Quote || "Mornings Above the Mist Line",
+        curtain3Tag: ab.curtain3Tag || "Travel, Tailored Around You",
+        curtain3Quote: ab.curtain3Quote || "Crafted Around Your Own Rhythm",
+      });
+      const ci = data?.contactInfo || {};
+      setContactDraft({
+        whatsappNumber: ci.whatsappNumber || "",
+        phoneDisplay: ci.phoneDisplay || "",
+        phoneNumber: ci.phoneNumber || "",
+        email: ci.email || "",
+        address: ci.address || "",
+        whatsappMessage: ci.whatsappMessage || "",
+        conciergeTitle: ci.conciergeTitle || "Direct Consultation with Jibu Thomas",
+        conciergeSubtitle: ci.conciergeSubtitle || "Every journey begins with a conversation.",
+        conciergeNote: ci.conciergeNote || "Personalised assistance before, during, and throughout your journey.",
+      });
+      const fc = data?.footerContent || {};
+      setFooterDraft({
+        brandName: fc.brandName || "Journeys by Jibu Thomas",
+        tagline: fc.tagline || "Travel, Tailored Around You.",
+        atelierDescription: fc.atelierDescription || "",
+        copyrightText: fc.copyrightText || "© 2026 Journeys by Jibu Thomas. All Rights Reserved.",
+      });
     } catch {
       showToast("Could not load website details right now. Please try again.", "error");
     } finally {
@@ -1411,6 +1547,15 @@ export default function AdminPage() {
                       </button>
 
                       <Link
+                        href="/?preview-launch=1"
+                        target="_blank"
+                        className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full border border-[#C49A58] bg-[#FFFCF5] hover:bg-[#F5EFE4] text-[#8B5E35] text-xs font-semibold transition-all shadow-sm flex-1 sm:flex-initial"
+                      >
+                        <Sparkles className="w-3.5 h-3.5" />
+                        <span>Launch Timer</span>
+                      </Link>
+
+                      <Link
                         href="/"
                         target="_blank"
                         className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-[#183D2B] hover:bg-[#8B5E35] text-white text-xs font-semibold transition-all shadow-sm flex-1 sm:flex-initial"
@@ -1423,6 +1568,9 @@ export default function AdminPage() {
 
                   {/* Website Storage & Space Monitor */}
                   <StorageMonitor />
+
+                  {/* Live Visual Website Snapshot Strip */}
+                  <AdminHomepageQuickLookStrip content={content} onSelectTab={selectTab} />
 
                   {/* Content Overview Cards */}
                   <div>
@@ -1906,6 +2054,35 @@ export default function AdminPage() {
                     </button>
                   </div>
 
+                  {/* Live Homepage AboutUs Preview (Story Arched Photo, Meet Jibu, Philosophy, Why Us) */}
+                  <AdminAboutVisualShowcase
+                    aboutDraft={{
+                      storyBadge: aboutDraft.storyBadge,
+                      storyTitle: aboutDraft.storyTitle,
+                      storyQuote: aboutDraft.storyQuote,
+                      storyImage: aboutStoryImage || content?.about?.storyImage || "/images/generated/tea-plantation-approach.webp",
+                      storyDescription: aboutDraft.storyDescription,
+                      jibuBadge: aboutDraft.jibuBadge,
+                      jibuTitle: aboutDraft.jibuTitle,
+                      jibuSubtitle: aboutDraft.jibuSubtitle,
+                      jibuImage: aboutJibuImage || content?.about?.jibuImage || "",
+                      jibuDescription: aboutDraft.jibuDescription,
+                      stats: [
+                        { value: aboutDraft.stat0Val, label: aboutDraft.stat0Lbl },
+                        { value: aboutDraft.stat1Val, label: aboutDraft.stat1Lbl },
+                        { value: aboutDraft.stat2Val, label: aboutDraft.stat2Lbl },
+                      ],
+                      philosophyTitle: aboutDraft.philosophyTitle,
+                      philosophyQuote: aboutDraft.philosophyQuote,
+                      whyUsTitle: aboutDraft.whyUsTitle,
+                      whyUsQuote: aboutDraft.whyUsQuote,
+                    }}
+                    onJumpToPart={(partId) => {
+                      const el = document.getElementById(partId);
+                      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+                    }}
+                  />
+
                   <form
                     id="about-atelier-form"
                     data-dirty-track="about"
@@ -1980,7 +2157,7 @@ export default function AdminPage() {
                     className="space-y-8"
                   >
                     {/* Part 1: Our Story & Founding Vision */}
-                    <div className="p-6 rounded-3xl bg-neutral-50/70 border border-[#E9E0D2] space-y-4">
+                    <div id="about-part-story" className="p-4 sm:p-6 rounded-3xl bg-neutral-50/70 border border-[#E9E0D2] space-y-4">
                       <div className="flex items-center gap-2 text-[#8B5E35] font-semibold text-xs uppercase tracking-wider">
                         <Sparkles className="w-4 h-4" />
                         <span>Part 1: Our Story &amp; Founding Vision</span>
@@ -1993,7 +2170,8 @@ export default function AdminPage() {
                           </label>
                           <input
                             name="storyBadge"
-                            defaultValue={content?.about?.storyBadge || "Our Story • Founding Vision"}
+                            value={aboutDraft.storyBadge}
+                            onChange={(e) => setAboutDraft((p) => ({ ...p, storyBadge: e.target.value }))}
                             className="w-full px-3.5 py-2.5 rounded-xl border border-[#E9E0D2] text-xs focus:border-[#183D2B] outline-none bg-white"
                           />
                         </div>
@@ -2004,7 +2182,8 @@ export default function AdminPage() {
                           </label>
                           <input
                             name="storyTitle"
-                            defaultValue={content?.about?.storyTitle || "The Founding Vision of Journeys by Jibu Thomas"}
+                            value={aboutDraft.storyTitle}
+                            onChange={(e) => setAboutDraft((p) => ({ ...p, storyTitle: e.target.value }))}
                             className="w-full px-3.5 py-2.5 rounded-xl border border-[#E9E0D2] text-xs focus:border-[#183D2B] outline-none bg-white"
                           />
                         </div>
@@ -2015,23 +2194,40 @@ export default function AdminPage() {
                           </label>
                           <input
                             name="storyQuote"
-                            defaultValue={content?.about?.storyQuote || "South India, experienced with soul, depth, and unhurried grace."}
+                            value={aboutDraft.storyQuote}
+                            onChange={(e) => setAboutDraft((p) => ({ ...p, storyQuote: e.target.value }))}
                             className="w-full px-3.5 py-2.5 rounded-xl border border-[#E9E0D2] text-xs focus:border-[#183D2B] outline-none bg-white"
                           />
                         </div>
 
-                        <div className="md:col-span-2">
-                          <input
-                            type="hidden"
-                            name="storyImage"
-                            value={aboutStoryImage || content?.about?.storyImage || "/images/generated/tea-plantation-approach.webp"}
-                          />
-                          <MediaUploaderWithPreview
-                            label="Story Photo *"
-                            value={aboutStoryImage || content?.about?.storyImage || "/images/generated/tea-plantation-approach.webp"}
-                            onChange={({ url }) => setAboutStoryImage(url)}
-                            onClear={() => setAboutStoryImage("")}
-                          />
+                        <div className="md:col-span-2 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+                          <div className="lg:col-span-8">
+                            <input
+                              type="hidden"
+                              name="storyImage"
+                              value={aboutStoryImage || content?.about?.storyImage || "/images/generated/tea-plantation-approach.webp"}
+                            />
+                            <MediaUploaderWithPreview
+                              label="Story Photo *"
+                              value={aboutStoryImage || content?.about?.storyImage || "/images/generated/tea-plantation-approach.webp"}
+                              onChange={({ url }) => setAboutStoryImage(url)}
+                              onClear={() => setAboutStoryImage("")}
+                            />
+                          </div>
+                          <div className="lg:col-span-4 flex flex-col items-center">
+                            <span className="text-[10px] uppercase tracking-wider font-semibold text-[#8B5E35] mb-2">
+                              Homepage Arch Shape
+                            </span>
+                            <div className="w-36 sm:w-40 p-1.5 rounded-t-full border border-[#8B5E35]/40 bg-[#FFFCF5] shadow-sm">
+                              <div className="aspect-[4/5] w-full rounded-t-full overflow-hidden bg-[#E9E0D2]/40">
+                                <img
+                                  src={aboutStoryImage || content?.about?.storyImage || "/images/generated/tea-plantation-approach.webp"}
+                                  alt="Story arch shape"
+                                  className="w-full h-full object-cover"
+                                />
+                              </div>
+                            </div>
+                          </div>
                         </div>
 
                         <div className="md:col-span-2">
@@ -2041,7 +2237,8 @@ export default function AdminPage() {
                           <textarea
                             rows={3}
                             name="storyDescription"
-                            defaultValue={content?.about?.storyDescription || "Journeys by Jibu Thomas was created to show South India differently. We grew up along these waterways and highland ridges, unlocking private tea bungalows, quiet family kitchens, and secret viewpoints."}
+                            value={aboutDraft.storyDescription}
+                            onChange={(e) => setAboutDraft((p) => ({ ...p, storyDescription: e.target.value }))}
                             className="w-full px-3.5 py-2.5 rounded-xl border border-[#E9E0D2] text-xs focus:border-[#183D2B] outline-none bg-white font-sans"
                           />
                         </div>
@@ -2049,7 +2246,7 @@ export default function AdminPage() {
                     </div>
 
                     {/* Part 2: Meet Jibu Thomas */}
-                    <div className="p-6 rounded-3xl bg-neutral-50/70 border border-[#E9E0D2] space-y-4">
+                    <div id="about-part-jibu" className="p-4 sm:p-6 rounded-3xl bg-neutral-50/70 border border-[#E9E0D2] space-y-4">
                       <div className="flex items-center gap-2 text-[#8B5E35] font-semibold text-xs uppercase tracking-wider">
                         <UserCheck className="w-4 h-4" />
                         <span>Part 2: Meet Founder Jibu Thomas</span>
@@ -2062,7 +2259,8 @@ export default function AdminPage() {
                           </label>
                           <input
                             name="jibuBadge"
-                            defaultValue={content?.about?.jibuBadge || "Founder • Lead Travel Designer"}
+                            value={aboutDraft.jibuBadge}
+                            onChange={(e) => setAboutDraft((p) => ({ ...p, jibuBadge: e.target.value }))}
                             className="w-full px-3.5 py-2.5 rounded-xl border border-[#E9E0D2] text-xs focus:border-[#183D2B] outline-none bg-white"
                           />
                         </div>
@@ -2073,7 +2271,8 @@ export default function AdminPage() {
                           </label>
                           <input
                             name="jibuTitle"
-                            defaultValue={content?.about?.jibuTitle || "Personal oversight from first conversation to departure."}
+                            value={aboutDraft.jibuTitle}
+                            onChange={(e) => setAboutDraft((p) => ({ ...p, jibuTitle: e.target.value }))}
                             className="w-full px-3.5 py-2.5 rounded-xl border border-[#E9E0D2] text-xs focus:border-[#183D2B] outline-none bg-white"
                           />
                         </div>
@@ -2084,23 +2283,49 @@ export default function AdminPage() {
                           </label>
                           <input
                             name="jibuSubtitle"
-                            defaultValue={content?.about?.jibuSubtitle || "Direct personal accountability for every journey that carries my name."}
+                            value={aboutDraft.jibuSubtitle}
+                            onChange={(e) => setAboutDraft((p) => ({ ...p, jibuSubtitle: e.target.value }))}
                             className="w-full px-3.5 py-2.5 rounded-xl border border-[#E9E0D2] text-xs focus:border-[#183D2B] outline-none bg-white"
                           />
                         </div>
 
-                        <div className="md:col-span-2">
-                          <input
-                            type="hidden"
-                            name="jibuImage"
-                            value={aboutJibuImage || content?.about?.jibuImage || ""}
-                          />
-                          <MediaUploaderWithPreview
-                            label="Jibu Thomas Portrait Photo (optional)"
-                            value={aboutJibuImage || content?.about?.jibuImage || ""}
-                            onChange={({ url }) => setAboutJibuImage(url)}
-                            onClear={() => setAboutJibuImage("")}
-                          />
+                        <div className="md:col-span-2 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+                          <div className="lg:col-span-8">
+                            <input
+                              type="hidden"
+                              name="jibuImage"
+                              value={aboutJibuImage || content?.about?.jibuImage || ""}
+                            />
+                            <MediaUploaderWithPreview
+                              label="Jibu Thomas Portrait Photo (optional)"
+                              value={aboutJibuImage || content?.about?.jibuImage || ""}
+                              onChange={({ url }) => setAboutJibuImage(url)}
+                              onClear={() => setAboutJibuImage("")}
+                            />
+                          </div>
+                          <div className="lg:col-span-4 flex flex-col items-center">
+                            <span className="text-[10px] uppercase tracking-wider font-semibold text-[#8B5E35] mb-2">
+                              Homepage Founder Frame
+                            </span>
+                            {(aboutJibuImage || content?.about?.jibuImage) ? (
+                              <div className="w-36 sm:w-40 p-1.5 rounded-t-full border border-[#8B5E35]/40 bg-[#FFFCF5] shadow-sm">
+                                <div className="aspect-[4/5] w-full rounded-t-full overflow-hidden bg-[#183D2B]">
+                                  <img
+                                    src={aboutJibuImage || content?.about?.jibuImage}
+                                    alt="Founder portrait frame"
+                                    className="w-full h-full object-cover object-top"
+                                  />
+                                </div>
+                              </div>
+                            ) : (
+                              <div className="w-40 p-4 rounded-2xl bg-[#183D2B] text-[#E9E0D2] text-center space-y-2 border border-[#8B5E35]/40">
+                                <span className="font-serif italic text-xl block">JT</span>
+                                <span className="text-[10px] text-white/80 block leading-snug">
+                                  Monogram quote card displays when no portrait is uploaded
+                                </span>
+                              </div>
+                            )}
+                          </div>
                         </div>
 
                         <div className="md:col-span-2">
@@ -2110,7 +2335,8 @@ export default function AdminPage() {
                           <textarea
                             rows={3}
                             name="jibuDescription"
-                            defaultValue={content?.about?.jibuDescription || "Personalised assistance before, during and throughout your journey, with dedicated on-trip support."}
+                            value={aboutDraft.jibuDescription}
+                            onChange={(e) => setAboutDraft((p) => ({ ...p, jibuDescription: e.target.value }))}
                             className="w-full px-3.5 py-2.5 rounded-xl border border-[#E9E0D2] text-xs focus:border-[#183D2B] outline-none bg-white font-sans"
                           />
                         </div>
@@ -2119,15 +2345,39 @@ export default function AdminPage() {
                         <div>
                           <label className="block text-[11px] font-semibold text-[#183D2B] mb-1">Stat 1 (e.g. Private / Chauffeur-Guided)</label>
                           <div className="grid grid-cols-2 gap-2">
-                            <input name="jibu_stat_0_val" defaultValue={content?.about?.jibuStats?.[0]?.value || "Private"} placeholder="Value" className="px-3 py-2 rounded-lg border border-[#E9E0D2] text-xs bg-white" />
-                            <input name="jibu_stat_0_lbl" defaultValue={content?.about?.jibuStats?.[0]?.label || "Chauffeur-Guided"} placeholder="Label" className="px-3 py-2 rounded-lg border border-[#E9E0D2] text-xs bg-white" />
+                            <input
+                              name="jibu_stat_0_val"
+                              value={aboutDraft.stat0Val}
+                              onChange={(e) => setAboutDraft((p) => ({ ...p, stat0Val: e.target.value }))}
+                              placeholder="Value"
+                              className="px-3 py-2 rounded-lg border border-[#E9E0D2] text-xs bg-white"
+                            />
+                            <input
+                              name="jibu_stat_0_lbl"
+                              value={aboutDraft.stat0Lbl}
+                              onChange={(e) => setAboutDraft((p) => ({ ...p, stat0Lbl: e.target.value }))}
+                              placeholder="Label"
+                              className="px-3 py-2 rounded-lg border border-[#E9E0D2] text-xs bg-white"
+                            />
                           </div>
                         </div>
                         <div>
                           <label className="block text-[11px] font-semibold text-[#183D2B] mb-1">Stat 2 (e.g. 100% / Tailored)</label>
                           <div className="grid grid-cols-2 gap-2">
-                            <input name="jibu_stat_1_val" defaultValue={content?.about?.jibuStats?.[1]?.value || "100%"} placeholder="Value" className="px-3 py-2 rounded-lg border border-[#E9E0D2] text-xs bg-white" />
-                            <input name="jibu_stat_1_lbl" defaultValue={content?.about?.jibuStats?.[1]?.label || "Tailored"} placeholder="Label" className="px-3 py-2 rounded-lg border border-[#E9E0D2] text-xs bg-white" />
+                            <input
+                              name="jibu_stat_1_val"
+                              value={aboutDraft.stat1Val}
+                              onChange={(e) => setAboutDraft((p) => ({ ...p, stat1Val: e.target.value }))}
+                              placeholder="Value"
+                              className="px-3 py-2 rounded-lg border border-[#E9E0D2] text-xs bg-white"
+                            />
+                            <input
+                              name="jibu_stat_1_lbl"
+                              value={aboutDraft.stat1Lbl}
+                              onChange={(e) => setAboutDraft((p) => ({ ...p, stat1Lbl: e.target.value }))}
+                              placeholder="Label"
+                              className="px-3 py-2 rounded-lg border border-[#E9E0D2] text-xs bg-white"
+                            />
                           </div>
                         </div>
                       </div>
@@ -2135,33 +2385,53 @@ export default function AdminPage() {
 
                     {/* Part 3 & 4: Philosophy & Why Us */}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                      <div className="p-6 rounded-3xl bg-neutral-50/70 border border-[#E9E0D2] space-y-3">
+                      <div className="p-4 sm:p-6 rounded-3xl bg-neutral-50/70 border border-[#E9E0D2] space-y-3">
                         <div className="flex items-center gap-2 text-[#8B5E35] font-semibold text-xs uppercase tracking-wider">
                           <Heart className="w-4 h-4" />
                           <span>Part 3: Philosophy</span>
                         </div>
                         <div>
                           <label className="block text-xs font-semibold uppercase text-[#183D2B] mb-1">Philosophy Title</label>
-                          <input name="philosophyTitle" defaultValue={content?.about?.philosophyTitle || "How We Approach Every Single Itinerary"} className="w-full px-3 py-2 rounded-xl border border-[#E9E0D2] text-xs bg-white" />
+                          <input
+                            name="philosophyTitle"
+                            value={aboutDraft.philosophyTitle}
+                            onChange={(e) => setAboutDraft((p) => ({ ...p, philosophyTitle: e.target.value }))}
+                            className="w-full px-3 py-2 rounded-xl border border-[#E9E0D2] text-xs bg-white"
+                          />
                         </div>
                         <div>
                           <label className="block text-xs font-semibold uppercase text-[#183D2B] mb-1">Philosophy Quote</label>
-                          <input name="philosophyQuote" defaultValue={content?.about?.philosophyQuote || "Generous pacing, living heritage, and conscious respect for local hosts."} className="w-full px-3 py-2 rounded-xl border border-[#E9E0D2] text-xs bg-white" />
+                          <input
+                            name="philosophyQuote"
+                            value={aboutDraft.philosophyQuote}
+                            onChange={(e) => setAboutDraft((p) => ({ ...p, philosophyQuote: e.target.value }))}
+                            className="w-full px-3 py-2 rounded-xl border border-[#E9E0D2] text-xs bg-white"
+                          />
                         </div>
                       </div>
 
-                      <div className="p-6 rounded-3xl bg-neutral-50/70 border border-[#E9E0D2] space-y-3">
+                      <div className="p-4 sm:p-6 rounded-3xl bg-neutral-50/70 border border-[#E9E0D2] space-y-3">
                         <div className="flex items-center gap-2 text-[#8B5E35] font-semibold text-xs uppercase tracking-wider">
                           <ShieldCheck className="w-4 h-4" />
                           <span>Part 4: Standards / Why Us</span>
                         </div>
                         <div>
                           <label className="block text-xs font-semibold uppercase text-[#183D2B] mb-1">Why Us Title</label>
-                          <input name="whyUsTitle" defaultValue={content?.about?.whyUsTitle || "The Discerning Boutique Difference"} className="w-full px-3 py-2 rounded-xl border border-[#E9E0D2] text-xs bg-white" />
+                          <input
+                            name="whyUsTitle"
+                            value={aboutDraft.whyUsTitle}
+                            onChange={(e) => setAboutDraft((p) => ({ ...p, whyUsTitle: e.target.value }))}
+                            className="w-full px-3 py-2 rounded-xl border border-[#E9E0D2] text-xs bg-white"
+                          />
                         </div>
                         <div>
                           <label className="block text-xs font-semibold uppercase text-[#183D2B] mb-1">Why Us Quote</label>
-                          <input name="whyUsQuote" defaultValue={content?.about?.whyUsQuote || "No middle-tier sales reps, no hidden commissions, pristine standards."} className="w-full px-3 py-2 rounded-xl border border-[#E9E0D2] text-xs bg-white" />
+                          <input
+                            name="whyUsQuote"
+                            value={aboutDraft.whyUsQuote}
+                            onChange={(e) => setAboutDraft((p) => ({ ...p, whyUsQuote: e.target.value }))}
+                            className="w-full px-3 py-2 rounded-xl border border-[#E9E0D2] text-xs bg-white"
+                          />
                         </div>
                       </div>
                     </div>
@@ -2205,6 +2475,15 @@ export default function AdminPage() {
                               </button>
                             </div>
                           </div>
+
+                          <AdminCurtainVisualPreview
+                            slotLabel="Homepage Curtain #1"
+                            src={curtainVideo1 || content?.about?.curtainVideo1 || "/video/video-1.mp4"}
+                            mode={curtain1Mode}
+                            tag={aboutDraft.curtain1Tag}
+                            quote={aboutDraft.curtain1Quote}
+                          />
+
                           <input
                             type="hidden"
                             name="curtainVideo1"
@@ -2228,14 +2507,16 @@ export default function AdminPage() {
                             <input
                               name="curtain1Tag"
                               maxLength={45}
-                              defaultValue={content?.about?.curtain1Tag || "Malabar to the Highlands"}
+                              value={aboutDraft.curtain1Tag}
+                              onChange={(e) => setAboutDraft((p) => ({ ...p, curtain1Tag: e.target.value }))}
                               placeholder="Top tag (max 45 letters, e.g. Malabar to the Highlands)"
                               className="w-full px-3 py-1.5 rounded-lg border border-[#E9E0D2] text-[11px] bg-neutral-50/50"
                             />
                             <input
                               name="curtain1Quote"
                               maxLength={65}
-                              defaultValue={content?.about?.curtain1Quote || "Where Every Mile Unfolds Gently"}
+                              value={aboutDraft.curtain1Quote}
+                              onChange={(e) => setAboutDraft((p) => ({ ...p, curtain1Quote: e.target.value }))}
                               placeholder="Single-line heading (max 65 letters)"
                               className="w-full px-3 py-1.5 rounded-lg border border-[#E9E0D2] text-[11px] font-medium bg-neutral-50/50"
                             />
@@ -2284,6 +2565,15 @@ export default function AdminPage() {
                               </button>
                             </div>
                           </div>
+
+                          <AdminCurtainVisualPreview
+                            slotLabel="Homepage Curtain #2"
+                            src={curtainImage || content?.about?.curtainImage || "/images/generated/hero-kerala.webp"}
+                            mode={curtain2Mode}
+                            tag={aboutDraft.curtain2Tag}
+                            quote={aboutDraft.curtain2Quote}
+                          />
+
                           <input
                             type="hidden"
                             name="curtainImage"
@@ -2307,14 +2597,16 @@ export default function AdminPage() {
                             <input
                               name="curtain2Tag"
                               maxLength={45}
-                              defaultValue={content?.about?.curtain2Tag || "Western Ghats · Kerala"}
+                              value={aboutDraft.curtain2Tag}
+                              onChange={(e) => setAboutDraft((p) => ({ ...p, curtain2Tag: e.target.value }))}
                               placeholder="Top tag (max 45 letters, e.g. Western Ghats · Kerala)"
                               className="w-full px-3 py-1.5 rounded-lg border border-[#E9E0D2] text-[11px] bg-neutral-50/50"
                             />
                             <input
                               name="curtain2Quote"
                               maxLength={65}
-                              defaultValue={content?.about?.curtain2Quote || "Mornings Above the Mist Line"}
+                              value={aboutDraft.curtain2Quote}
+                              onChange={(e) => setAboutDraft((p) => ({ ...p, curtain2Quote: e.target.value }))}
                               placeholder="Single-line heading (max 65 letters)"
                               className="w-full px-3 py-1.5 rounded-lg border border-[#E9E0D2] text-[11px] font-medium bg-neutral-50/50"
                             />
@@ -2363,6 +2655,15 @@ export default function AdminPage() {
                               </button>
                             </div>
                           </div>
+
+                          <AdminCurtainVisualPreview
+                            slotLabel="Homepage Curtain #3"
+                            src={curtainVideo2 || content?.about?.curtainVideo2 || "/video/video-4.mp4"}
+                            mode={curtain3Mode}
+                            tag={aboutDraft.curtain3Tag}
+                            quote={aboutDraft.curtain3Quote}
+                          />
+
                           <input
                             type="hidden"
                             name="curtainVideo2"
@@ -2386,14 +2687,16 @@ export default function AdminPage() {
                             <input
                               name="curtain3Tag"
                               maxLength={45}
-                              defaultValue={content?.about?.curtain3Tag || "Travel, Tailored Around You"}
+                              value={aboutDraft.curtain3Tag}
+                              onChange={(e) => setAboutDraft((p) => ({ ...p, curtain3Tag: e.target.value }))}
                               placeholder="Top tag (max 45 letters, e.g. Travel, Tailored Around You)"
                               className="w-full px-3 py-1.5 rounded-lg border border-[#E9E0D2] text-[11px] bg-neutral-50/50"
                             />
                             <input
                               name="curtain3Quote"
                               maxLength={65}
-                              defaultValue={content?.about?.curtain3Quote || "Crafted Around Your Own Rhythm"}
+                              value={aboutDraft.curtain3Quote}
+                              onChange={(e) => setAboutDraft((p) => ({ ...p, curtain3Quote: e.target.value }))}
                               placeholder="Single-line heading (max 65 letters)"
                               className="w-full px-3 py-1.5 rounded-lg border border-[#E9E0D2] text-[11px] font-medium bg-neutral-50/50"
                             />
@@ -2466,94 +2769,95 @@ export default function AdminPage() {
                     </button>
                   </div>
 
-                  <div className="relative max-w-md">
-                    <Search className="w-4 h-4 text-[#8B5E35] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                    <input
-                      type="text"
-                      value={listSearch}
-                      onChange={(e) => setListSearch(e.target.value)}
-                      placeholder="Quick search destinations..."
-                      className="w-full pl-10 pr-4 py-2.5 rounded-full border border-[#E9E0D2] bg-[#FFFCF5]/60 focus:bg-white text-xs outline-none focus:border-[#183D2B]"
-                    />
+                  <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                    {/* Homepage-matched Regional Filter Pills */}
+                    <div className="flex flex-wrap items-center gap-2">
+                      {(
+                        [
+                          { id: "all", label: "All Regions" },
+                          { id: "kerala", label: "Kerala" },
+                          { id: "tamil-nadu", label: "Tamil Nadu" },
+                          { id: "karnataka", label: "Karnataka" },
+                        ] as const
+                      ).map((cat) => {
+                        const allDests = content?.destinations || [];
+                        const count =
+                          cat.id === "all"
+                            ? allDests.length
+                            : allDests.filter((d: any) =>
+                                (d.state || "").toLowerCase().includes(cat.id.replace("-", " "))
+                              ).length;
+                        const active = destStateFilter === cat.id;
+                        return (
+                          <button
+                            key={cat.id}
+                            type="button"
+                            onClick={() => setDestStateFilter(cat.id)}
+                            className={`px-3.5 py-1.5 rounded-full text-[11px] uppercase tracking-wider font-semibold transition-colors cursor-pointer border ${
+                              active
+                                ? "bg-[#183D2B] text-[#FFFCF5] border-[#183D2B]"
+                                : "bg-[#FFFCF5] text-[#183D2B] border-[#E9E0D2] hover:border-[#8B5E35]"
+                            }`}
+                          >
+                            {cat.label} ({count})
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <div className="relative w-full lg:max-w-xs">
+                      <Search className="w-4 h-4 text-[#8B5E35] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <input
+                        type="text"
+                        value={listSearch}
+                        onChange={(e) => setListSearch(e.target.value)}
+                        placeholder="Quick search destinations..."
+                        className="w-full pl-10 pr-4 py-2.5 rounded-full border border-[#E9E0D2] bg-[#FFFCF5]/60 focus:bg-white text-xs outline-none focus:border-[#183D2B]"
+                      />
+                    </div>
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
                     {(content?.destinations || [])
-                      .filter((dest: any) =>
-                        !listSearch.trim() ||
-                        `${dest.name} ${dest.state} ${dest.region}`.toLowerCase().includes(listSearch.trim().toLowerCase())
-                      )
-                      .map((dest: any, idx: number) => (
-                      <div
-                        key={dest.id}
-                        {...getDragProps("destinations", idx)}
-                        className={`p-5 rounded-2xl border border-[#E9E0D2] bg-[#FFFCF5]/50 hover:bg-[#FFFCF5] hover:shadow-md transition-all flex flex-col justify-between space-y-4 ${getDragHighlightClass("destinations", idx)}`}
-                      >
-                        <div className="space-y-2">
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="text-[10px] uppercase tracking-wider font-semibold px-2.5 py-0.5 rounded-full bg-[#8B5E35]/10 text-[#8B5E35]">
-                              {dest.state} &bull; {dest.region}
-                            </span>
-                            <button
-                              type="button"
-                              onClick={() => handleTogglePublishStatus("destination", dest)}
-                              className={`text-[10px] uppercase tracking-wider font-bold px-2.5 py-0.5 rounded-full cursor-pointer ${
-                                dest.status === "draft"
-                                  ? "bg-amber-100 text-amber-800 border border-amber-300"
-                                  : "bg-emerald-100 text-emerald-800 border border-emerald-300"
-                              }`}
-                              title="Click to toggle Published / Draft"
-                            >
-                              {dest.status === "draft" ? "Draft" : "Published"}
-                            </button>
-                          </div>
-                          <h3 className="text-base font-serif font-bold text-[#183D2B]">{dest.name}</h3>
-                          <p className="text-xs text-[#242424]/80 font-light line-clamp-2 leading-relaxed">
-                            {dest.shortVibe}
-                          </p>
-                          <p className="text-xs text-[#242424]/60 font-light line-clamp-3 leading-relaxed">
-                            {dest.overview}
-                          </p>
-                        </div>
-
-                        <div className="pt-3 border-t border-[#E9E0D2] flex items-center justify-between text-xs gap-2">
-                          <div className="flex items-center gap-2">
-                            {renderReorderControls("destinations", idx, content?.destinations?.length || 0)}
-                            <span className="text-[11px] text-[#242424]/50 hidden sm:inline">
-                              {dest.highlights?.length || 0} Highlights
-                            </span>
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <button
-                              onClick={() =>
+                      .filter((dest: any) => {
+                        const stateOk =
+                          destStateFilter === "all" ||
+                          (dest.state || "").toLowerCase().includes(destStateFilter.replace("-", " "));
+                        const queryOk =
+                          !listSearch.trim() ||
+                          `${dest.name} ${dest.state} ${dest.region}`.toLowerCase().includes(listSearch.trim().toLowerCase());
+                        return stateOk && queryOk;
+                      })
+                      .map((dest: any) => {
+                        const originalIdx = (content?.destinations || []).indexOf(dest);
+                        return (
+                          <div
+                            key={dest.id}
+                            {...getDragProps("destinations", originalIdx)}
+                            className={`rounded-2xl transition-all ${getDragHighlightClass("destinations", originalIdx)}`}
+                          >
+                            <AdminDestinationVisualCard
+                              dest={dest}
+                              reorderControls={renderReorderControls("destinations", originalIdx, content?.destinations?.length || 0)}
+                              onToggleStatus={() => handleTogglePublishStatus("destination", dest)}
+                              onEdit={() =>
                                 setEditModal({
                                   section: "destination",
                                   isNew: false,
                                   data: { ...dest },
                                 })
                               }
-                              className="p-1.5 rounded-lg text-[#183D2B] hover:bg-[#183D2B]/10 transition-colors"
-                              title="Edit Destination"
-                            >
-                              <Edit2 className="w-4 h-4" />
-                            </button>
-                            <button
-                              onClick={() =>
+                              onDelete={() =>
                                 setDeleteModal({
                                   type: "destination",
                                   id: dest.id,
                                   title: dest.name,
                                 })
                               }
-                              className="p-1.5 rounded-lg text-red-600 hover:bg-red-50 transition-colors"
-                              title="Delete Destination"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </button>
+                            />
                           </div>
-                        </div>
-                      </div>
-                    ))}
+                        );
+                      })}
                   </div>
                 </div>
               )}
@@ -2604,83 +2908,43 @@ export default function AdminPage() {
                     />
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
                     {(content?.experiences || [])
                       .filter((exp: any) =>
                         !listSearch.trim() ||
                         `${exp.title} ${exp.locations}`.toLowerCase().includes(listSearch.trim().toLowerCase())
                       )
-                      .map((exp: any, idx: number) => (
-                      <div
-                        key={exp.id}
-                        {...getDragProps("experiences", idx)}
-                        className={`p-5 rounded-2xl border border-[#E9E0D2] bg-[#FFFCF5]/50 hover:bg-[#FFFCF5] hover:shadow-md transition-all flex flex-col justify-between space-y-4 ${getDragHighlightClass("experiences", idx)}`}
-                      >
-                        <div className="space-y-2">
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="text-[10px] uppercase tracking-wider font-semibold px-2 py-0.5 rounded-md bg-[#183D2B]/10 text-[#183D2B]">
-                              #{String(idx + 1).padStart(2, "0")} &bull; {exp.idealDuration}
-                            </span>
-                            <button
-                              type="button"
-                              onClick={() => handleTogglePublishStatus("experience", exp)}
-                              className={`text-[10px] uppercase tracking-wider font-bold px-2.5 py-0.5 rounded-full cursor-pointer ${
-                                exp.status === "draft"
-                                  ? "bg-amber-100 text-amber-800 border border-amber-300"
-                                  : "bg-emerald-100 text-emerald-800 border border-emerald-300"
-                              }`}
-                              title="Click to toggle Published / Draft"
-                            >
-                              {exp.status === "draft" ? "Draft" : "Published"}
-                            </button>
-                          </div>
-                          <h3 className="text-base font-serif font-bold text-[#183D2B]">{exp.title}</h3>
-                          <span className="text-[11px] text-[#8B5E35] font-medium block">
-                            {exp.locations}
-                          </span>
-                          <p className="text-xs text-[#242424]/75 font-light line-clamp-3 leading-relaxed">
-                            {exp.description}
-                          </p>
-                        </div>
-
-                        <div className="pt-3 border-t border-[#E9E0D2] flex items-center justify-between text-xs gap-2">
-                          <div className="flex items-center gap-2">
-                            {renderReorderControls("experiences", idx, content?.experiences?.length || 0)}
-                            <span className="text-[11px] text-[#242424]/50 hidden sm:inline">
-                              {exp.highlights?.length || 0} Key Highlights
-                            </span>
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <button
-                              onClick={() =>
+                      .map((exp: any) => {
+                        const originalIdx = (content?.experiences || []).indexOf(exp);
+                        return (
+                          <div
+                            key={exp.id}
+                            {...getDragProps("experiences", originalIdx)}
+                            className={`rounded-2xl transition-all ${getDragHighlightClass("experiences", originalIdx)}`}
+                          >
+                            <AdminExperienceVisualCard
+                              exp={exp}
+                              index={originalIdx}
+                              reorderControls={renderReorderControls("experiences", originalIdx, content?.experiences?.length || 0)}
+                              onToggleStatus={() => handleTogglePublishStatus("experience", exp)}
+                              onEdit={() =>
                                 setEditModal({
                                   section: "experience",
                                   isNew: false,
                                   data: { ...exp },
                                 })
                               }
-                              className="p-1.5 rounded-lg text-[#183D2B] hover:bg-[#183D2B]/10 transition-colors"
-                              title="Edit Experience"
-                            >
-                              <Edit2 className="w-4 h-4" />
-                            </button>
-                            <button
-                              onClick={() =>
+                              onDelete={() =>
                                 setDeleteModal({
                                   type: "experience",
                                   id: exp.id,
                                   title: exp.title,
                                 })
                               }
-                              className="p-1.5 rounded-lg text-red-600 hover:bg-red-50 transition-colors"
-                              title="Delete Experience"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </button>
+                            />
                           </div>
-                        </div>
-                      </div>
-                    ))}
+                        );
+                      })}
                   </div>
                 </div>
               )}
@@ -2732,83 +2996,44 @@ export default function AdminPage() {
                     />
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
                     {(content?.journeys || [])
                       .filter((j: any) =>
                         !listSearch.trim() ||
                         `${j.title} ${j.route}`.toLowerCase().includes(listSearch.trim().toLowerCase())
                       )
-                      .map((j: any, idx: number) => (
-                      <div
-                        key={j.id}
-                        {...getDragProps("journeys", idx)}
-                        className={`p-5 rounded-2xl border border-[#E9E0D2] bg-[#FFFCF5]/50 hover:bg-[#FFFCF5] hover:shadow-md transition-all flex flex-col justify-between space-y-4 ${getDragHighlightClass("journeys", idx)}`}
-                      >
-                        <div className="space-y-2">
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="text-[10px] uppercase tracking-wider font-semibold px-2 py-0.5 rounded-md bg-[#8B5E35]/15 text-[#8B5E35]">
-                              #{String(idx + 1).padStart(2, "0")} &bull; {j.duration}
-                            </span>
-                            <button
-                              type="button"
-                              onClick={() => handleTogglePublishStatus("journey", j)}
-                              className={`text-[10px] uppercase tracking-wider font-bold px-2.5 py-0.5 rounded-full cursor-pointer ${
-                                j.status === "draft"
-                                  ? "bg-amber-100 text-amber-800 border border-amber-300"
-                                  : "bg-emerald-100 text-emerald-800 border border-emerald-300"
-                              }`}
-                              title="Click to toggle Published / Draft"
-                            >
-                              {j.status === "draft" ? "Draft" : "Published"}
-                            </button>
-                          </div>
-                          <h3 className="text-base font-serif font-bold text-[#183D2B]">{j.title}</h3>
-                          <span className="text-[10px] uppercase tracking-wider text-[#242424]/60 font-semibold block">
-                            {j.route}
-                          </span>
-                          <p className="text-xs text-[#242424]/75 font-light line-clamp-3 leading-relaxed">
-                            {j.overview}
-                          </p>
-                        </div>
-
-                        <div className="pt-3 border-t border-[#E9E0D2] flex items-center justify-between text-xs gap-2">
-                          <div className="flex items-center gap-2">
-                            {renderReorderControls("journeys", idx, content?.journeys?.length || 0)}
-                            <span className="text-[11px] text-[#242424]/50 hidden sm:inline">
-                              {j.highlights?.length || 0} Inclusions
-                            </span>
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <button
-                              onClick={() =>
+                      .map((j: any) => {
+                        const originalIdx = (content?.journeys || []).indexOf(j);
+                        return (
+                          <div
+                            key={j.id}
+                            {...getDragProps("journeys", originalIdx)}
+                            className={`transition-all ${getDragHighlightClass("journeys", originalIdx)}`}
+                          >
+                            <AdminJourneyVisualCard
+                              journey={j}
+                              index={originalIdx}
+                              total={content?.journeys?.length || 0}
+                              reorderControls={renderReorderControls("journeys", originalIdx, content?.journeys?.length || 0)}
+                              onToggleStatus={() => handleTogglePublishStatus("journey", j)}
+                              onEdit={() =>
                                 setEditModal({
                                   section: "journey",
                                   isNew: false,
                                   data: { ...j },
                                 })
                               }
-                              className="p-1.5 rounded-lg text-[#183D2B] hover:bg-[#183D2B]/10 transition-colors"
-                              title="Edit Journey"
-                            >
-                              <Edit2 className="w-4 h-4" />
-                            </button>
-                            <button
-                              onClick={() =>
+                              onDelete={() =>
                                 setDeleteModal({
                                   type: "journey",
                                   id: j.id,
                                   title: j.title,
                                 })
                               }
-                              className="p-1.5 rounded-lg text-red-600 hover:bg-red-50 transition-colors"
-                              title="Delete Journey"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </button>
+                            />
                           </div>
-                        </div>
-                      </div>
-                    ))}
+                        );
+                      })}
                   </div>
                 </div>
               )}
@@ -2850,69 +3075,44 @@ export default function AdminPage() {
                     </button>
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {/* Interactive 3-Column Stage Preview matching Homepage Ways to Travel */}
+                  <AdminServicesStagePreview
+                    services={content?.services || []}
+                    onEditService={(srv) =>
+                      setEditModal({
+                        section: "service",
+                        isNew: false,
+                        data: { ...srv },
+                      })
+                    }
+                  />
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
                     {(content?.services || []).map((srv: any, idx: number) => (
                       <div
                         key={srv.id || srv._id || idx}
                         {...getDragProps("services", idx)}
-                        className={`rounded-3xl bg-white border border-[#E9E0D2] overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col justify-between ${getDragHighlightClass("services", idx)}`}
+                        className={`rounded-2xl transition-all ${getDragHighlightClass("services", idx)}`}
                       >
-                        <div className="relative h-44 w-full bg-neutral-100 overflow-hidden">
-                          <img
-                            src={srv.image || "/images/WAYS TO TRAVEL & STAYS/29.jpg"}
-                            alt={srv.title}
-                            className="w-full h-full object-cover"
-                          />
-                          <div className="absolute top-3 left-3 bg-[#183D2B]/90 backdrop-blur-md px-2.5 py-1 rounded-full text-[10px] uppercase font-semibold text-white tracking-wider">
-                            Service {String(idx + 1).padStart(2, "0")}
-                          </div>
-                        </div>
-
-                        <div className="p-5 flex-1 flex flex-col justify-between space-y-3">
-                          <div>
-                            <h3 className="text-base font-serif font-bold text-[#183D2B] leading-snug">
-                              {srv.title}
-                            </h3>
-                            <p className="text-xs text-[#8B5E35] font-medium mt-1">
-                              {srv.shortVibe}
-                            </p>
-                            <p className="text-xs text-[#242424]/75 font-light line-clamp-3 mt-2 leading-relaxed">
-                              {srv.description}
-                            </p>
-                          </div>
-
-                          <div className="pt-3 border-t border-[#E9E0D2]/70 flex items-center justify-between gap-2">
-                            {renderReorderControls("services", idx, content?.services?.length || 0)}
-                            <div className="flex items-center gap-1.5">
-                              <button
-                                onClick={() =>
-                                  setEditModal({
-                                    section: "service",
-                                    isNew: false,
-                                    data: { ...srv },
-                                  })
-                                }
-                                className="p-2 rounded-xl text-[#183D2B] hover:bg-[#183D2B]/10 transition-colors cursor-pointer"
-                                title="Edit Service"
-                              >
-                                <Edit2 className="w-4 h-4" />
-                              </button>
-                              <button
-                                onClick={() =>
-                                  setDeleteModal({
-                                    type: "service",
-                                    id: srv.id || srv._id,
-                                    title: srv.title,
-                                  })
-                                }
-                                className="p-2 rounded-xl text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
-                                title="Delete Service"
-                              >
-                                <Trash2 className="w-4 h-4" />
-                              </button>
-                            </div>
-                          </div>
-                        </div>
+                        <AdminServiceVisualCard
+                          srv={srv}
+                          index={idx}
+                          reorderControls={renderReorderControls("services", idx, content?.services?.length || 0)}
+                          onEdit={() =>
+                            setEditModal({
+                              section: "service",
+                              isNew: false,
+                              data: { ...srv },
+                            })
+                          }
+                          onDelete={() =>
+                            setDeleteModal({
+                              type: "service",
+                              id: srv.id || srv._id,
+                              title: srv.title,
+                            })
+                          }
+                        />
                       </div>
                     ))}
                   </div>
@@ -2960,15 +3160,43 @@ export default function AdminPage() {
                   </div>
 
                   {(content?.stays || []).length > 0 && (
-                    <div className="relative max-w-md">
-                      <Search className="w-4 h-4 text-[#8B5E35] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                      <input
-                        type="text"
-                        value={listSearch}
-                        onChange={(e) => setListSearch(e.target.value)}
-                        placeholder="Quick search stays by name or location..."
-                        className="w-full pl-10 pr-4 py-2.5 rounded-full border border-[#E9E0D2] bg-[#FFFCF5]/60 focus:bg-white text-xs outline-none focus:border-[#183D2B]"
-                      />
+                    <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                      {/* Homepage-matched Stay Category Filter Pills */}
+                      <div className="flex flex-wrap items-center gap-2">
+                        {["All", ...Array.from(new Set((content?.stays || []).map((s: any) => s.category || "Handpicked Stay")))].map((cat: any) => {
+                          const allStays = content?.stays || [];
+                          const count =
+                            cat === "All"
+                              ? allStays.length
+                              : allStays.filter((s: any) => (s.category || "Handpicked Stay") === cat).length;
+                          const active = stayCatFilter === cat;
+                          return (
+                            <button
+                              key={cat}
+                              type="button"
+                              onClick={() => setStayCatFilter(cat)}
+                              className={`px-3.5 py-1.5 rounded-full text-[11px] uppercase tracking-wider font-semibold transition-colors cursor-pointer border ${
+                                active
+                                  ? "bg-[#183D2B] text-[#FFFCF5] border-[#183D2B]"
+                                  : "bg-[#FFFCF5] text-[#183D2B] border-[#E9E0D2] hover:border-[#8B5E35]"
+                              }`}
+                            >
+                              {cat} ({count})
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      <div className="relative w-full lg:max-w-xs">
+                        <Search className="w-4 h-4 text-[#8B5E35] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                        <input
+                          type="text"
+                          value={listSearch}
+                          onChange={(e) => setListSearch(e.target.value)}
+                          placeholder="Quick search stays by name or location..."
+                          className="w-full pl-10 pr-4 py-2.5 rounded-full border border-[#E9E0D2] bg-[#FFFCF5]/60 focus:bg-white text-xs outline-none focus:border-[#183D2B]"
+                        />
+                      </div>
                     </div>
                   )}
 
@@ -2985,91 +3213,49 @@ export default function AdminPage() {
                   ) : (
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
                       {(content?.stays || [])
-                        .filter((stay: any) =>
-                          !listSearch.trim() ||
-                          `${stay.name} ${stay.location} ${stay.category}`.toLowerCase().includes(listSearch.trim().toLowerCase())
-                        )
-                        .map((stay: any, idx: number) => (
-                        <div
-                          key={stay.id || stay._id || idx}
-                          {...getDragProps("stays", idx)}
-                          className={`rounded-3xl bg-white border border-[#E9E0D2] overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col justify-between h-full ${getDragHighlightClass("stays", idx)}`}
-                        >
-                          <div className="relative h-44 w-full bg-neutral-100 overflow-hidden">
-                            <img
-                              src={stay.image || "/images/WAYS TO TRAVEL & STAYS/30.jpg"}
-                              alt={stay.name}
-                              className="w-full h-full object-cover"
-                            />
-                            <div className="absolute top-3 left-3 bg-[#183D2B]/90 backdrop-blur-md px-2.5 py-1 rounded-full text-[10px] uppercase font-semibold text-white tracking-wider max-w-[60%] truncate">
-                              {stay.category}
-                            </div>
-                            <button
-                              type="button"
-                              onClick={() => handleTogglePublishStatus("stay", stay)}
-                              className={`absolute top-3 right-3 text-[10px] uppercase tracking-wider font-bold px-2.5 py-1 rounded-full cursor-pointer ${
-                                stay.status === "draft"
-                                  ? "bg-amber-100 text-amber-800 border border-amber-300"
-                                  : "bg-emerald-100 text-emerald-800 border border-emerald-300"
-                              }`}
-                              title="Tap to show or hide on website"
+                        .filter((stay: any) => {
+                          const catOk =
+                            stayCatFilter === "All" ||
+                            (stay.category || "Handpicked Stay") === stayCatFilter;
+                          const queryOk =
+                            !listSearch.trim() ||
+                            `${stay.name} ${stay.location} ${stay.category}`.toLowerCase().includes(listSearch.trim().toLowerCase());
+                          return catOk && queryOk;
+                        })
+                        .map((stay: any) => {
+                          const originalIdx = (content?.stays || []).indexOf(stay);
+                          return (
+                            <div
+                              key={stay.id || stay._id || originalIdx}
+                              {...getDragProps("stays", originalIdx)}
+                              className={`transition-all ${getDragHighlightClass("stays", originalIdx)}`}
                             >
-                              {stay.status === "draft" ? "Hidden Draft" : "Visible"}
-                            </button>
-                          </div>
-
-                          <div className="p-5 flex-1 flex flex-col justify-between space-y-3 min-w-0">
-                            <div className="min-w-0">
-                              <span className="text-[10px] uppercase tracking-wider text-[#8B5E35] font-semibold block truncate">
-                                {stay.location}
-                              </span>
-                              <h3 className="text-base font-serif font-bold text-[#183D2B] leading-snug mt-1 line-clamp-2 break-words">
-                                {stay.name}
-                              </h3>
-                              <p className="text-xs text-[#242424]/75 font-light line-clamp-3 mt-1.5 leading-relaxed break-words">
-                                {stay.overview || stay.description || stay.shortVibe}
-                              </p>
+                              <AdminStayVisualCard
+                                stay={stay}
+                                index={originalIdx}
+                                reorderControls={renderReorderControls("stays", originalIdx, content?.stays?.length || 0)}
+                                onToggleStatus={() => handleTogglePublishStatus("stay", stay)}
+                                onEdit={() =>
+                                  setEditModal({
+                                    section: "stay",
+                                    isNew: false,
+                                    data: {
+                                      ...stay,
+                                      description: stay.overview || stay.description || "",
+                                    },
+                                  })
+                                }
+                                onDelete={() =>
+                                  setDeleteModal({
+                                    type: "stay",
+                                    id: stay.id,
+                                    title: stay.name,
+                                  })
+                                }
+                              />
                             </div>
-
-                            <div className="pt-3 border-t border-[#E9E0D2]/70 flex items-center justify-between gap-2">
-                              {renderReorderControls("stays", idx, content?.stays?.length || 0)}
-                              <div className="flex items-center gap-1.5">
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    setEditModal({
-                                      section: "stay",
-                                      isNew: false,
-                                      data: {
-                                        ...stay,
-                                        description: stay.overview || stay.description || "",
-                                      },
-                                    })
-                                  }
-                                  className="p-2 rounded-xl text-[#183D2B] hover:bg-[#183D2B]/10 transition-colors cursor-pointer"
-                                  title="Edit Stay"
-                                >
-                                  <Edit2 className="w-4 h-4" />
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    setDeleteModal({
-                                      type: "stay",
-                                      id: stay.id,
-                                      title: stay.name,
-                                    })
-                                  }
-                                  className="p-2 rounded-xl text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
-                                  title="Delete Stay"
-                                >
-                                  <Trash2 className="w-4 h-4" />
-                                </button>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      ))}
+                          );
+                        })}
                     </div>
                   )}
                 </div>
@@ -3116,6 +3302,12 @@ export default function AdminPage() {
                       <span>Add Review</span>
                     </button>
                   </div>
+
+                  {/* Live Homepage Reviews Strip & Google Profile Preview */}
+                  <AdminReviewsHomepageBarPreview
+                    publishedReviews={reviewList.filter((r: any) => r.status !== "draft" && r.isVerifiedGenuine !== false)}
+                    googleUrl={googleProfileInput}
+                  />
 
                   {/* Direct Google Profile Link Manager Card */}
                   <div className="p-4 sm:p-5 rounded-2xl bg-[#FFFCF5] border border-[#E9E0D2] space-y-3">
@@ -3190,92 +3382,50 @@ export default function AdminPage() {
                     </div>
                   )}
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {reviewList
-                      .filter((r: any) =>
-                        !listSearch.trim() ||
-                        `${r.author} ${r.location} ${r.text}`.toLowerCase().includes(listSearch.trim().toLowerCase())
-                      )
-                      .map((r: any, idx: number) => (
-                      <div
-                        key={r._id || r.id}
-                        {...getDragProps("reviews", idx)}
-                        className={`p-5 rounded-2xl border border-[#E9E0D2] bg-[#FFFCF5]/50 hover:bg-[#FFFCF5] hover:shadow-md transition-all flex flex-col justify-between space-y-4 ${getDragHighlightClass("reviews", idx)}`}
-                      >
-                        <div className="space-y-2">
-                          <div className="flex items-center justify-between">
-                            <span className="font-serif font-bold text-[#183D2B] text-sm">
-                              {r.author}
-                            </span>
-                            <div className="flex items-center gap-0.5 text-amber-500">
-                              {Array.from({ length: r.rating || 5 }).map((_, i) => (
-                                <Star key={i} className="w-3.5 h-3.5 fill-current" />
-                              ))}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    {(() => {
+                      const featuredOnHome = reviewList
+                        .filter((item: any) => item.status !== "draft" && item.isVerifiedGenuine !== false)
+                        .slice(0, 4);
+                      return reviewList
+                        .filter((r: any) =>
+                          !listSearch.trim() ||
+                          `${r.author} ${r.location} ${r.text}`.toLowerCase().includes(listSearch.trim().toLowerCase())
+                        )
+                        .map((r: any) => {
+                          const originalIdx = reviewList.indexOf(r);
+                          const homepageSlot = featuredOnHome.indexOf(r);
+                          return (
+                            <div
+                              key={r._id || r.id}
+                              {...getDragProps("reviews", originalIdx)}
+                              className={`transition-all ${getDragHighlightClass("reviews", originalIdx)}`}
+                            >
+                              <AdminReviewVisualCard
+                                review={r}
+                                index={originalIdx}
+                                homepageSlotIndex={homepageSlot}
+                                reorderControls={renderReorderControls("reviews", originalIdx, reviewList.length)}
+                                onToggleStatus={() => handleTogglePublishStatus("review", r)}
+                                onEdit={() =>
+                                  setEditModal({
+                                    section: "review",
+                                    isNew: false,
+                                    data: { ...r },
+                                  })
+                                }
+                                onDelete={() =>
+                                  setDeleteModal({
+                                    type: "review",
+                                    id: r._id || r.id,
+                                    title: r.author,
+                                  })
+                                }
+                              />
                             </div>
-                          </div>
-                          <span className="text-[11px] text-[#8B5E35] font-light block">
-                            {r.location} &bull; {r.relativeTime}
-                          </span>
-                          <p className="text-xs text-[#242424]/80 font-light line-clamp-4 leading-relaxed">
-                            &ldquo;{r.text}&rdquo;
-                          </p>
-                        </div>
-
-                        <div className="pt-3 border-t border-[#E9E0D2] flex items-center justify-between gap-2 text-xs">
-                          <div className="flex items-center gap-1.5 flex-wrap">
-                            {renderReorderControls("reviews", idx, content?.reviews?.length || 0)}
-                            <button
-                              type="button"
-                              onClick={() => handleTogglePublishStatus("review", r)}
-                              className={`text-[10px] uppercase tracking-wider font-bold px-2.5 py-0.5 rounded-full cursor-pointer ${
-                                r.status === "draft"
-                                  ? "bg-amber-100 text-amber-800 border border-amber-300"
-                                  : "bg-emerald-100 text-emerald-800 border border-emerald-300"
-                              }`}
-                            >
-                              {r.status === "draft" ? "Draft" : "Published"}
-                            </button>
-                            <span
-                              className={`text-[10px] uppercase tracking-wider font-semibold px-2 py-0.5 rounded-full ${
-                                r.isVerifiedGenuine
-                                  ? "bg-[#183D2B]/10 text-[#183D2B]"
-                                  : "bg-stone-100 text-stone-600"
-                              }`}
-                            >
-                              {r.isVerifiedGenuine ? "Verified" : "Unverified"}
-                            </span>
-                          </div>
-                          <div className="flex items-center gap-1.5">
-                            <button
-                              onClick={() =>
-                                setEditModal({
-                                  section: "review",
-                                  isNew: false,
-                                  data: { ...r },
-                                })
-                              }
-                              className="p-1.5 rounded-lg text-[#183D2B] hover:bg-[#183D2B]/10 transition-colors"
-                              title="Edit Review"
-                            >
-                              <Edit2 className="w-4 h-4" />
-                            </button>
-                            <button
-                              onClick={() =>
-                                setDeleteModal({
-                                  type: "review",
-                                  id: r._id || r.id,
-                                  title: r.author,
-                                })
-                              }
-                              className="p-1.5 rounded-lg text-red-600 hover:bg-red-50 transition-colors"
-                              title="Delete Review"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </button>
-                          </div>
-                        </div>
-                      </div>
-                    ))}
+                          );
+                        });
+                    })()}
                   </div>
                 </div>
               )}
@@ -3363,7 +3513,8 @@ export default function AdminPage() {
                         <input
                           name="heroTitleLead"
                           maxLength={70}
-                          defaultValue={content?.about?.heroTitleLead || "Kerala & South India,"}
+                          value={heroDraft.heroTitleLead}
+                          onChange={(e) => setHeroDraft((p) => ({ ...p, heroTitleLead: e.target.value }))}
                           required
                           className="w-full px-3.5 py-2.5 rounded-xl border border-[#E9E0D2] text-xs bg-white focus:border-[#183D2B] outline-none"
                         />
@@ -3375,7 +3526,8 @@ export default function AdminPage() {
                         <input
                           name="heroTitleAccent"
                           maxLength={70}
-                          defaultValue={content?.about?.heroTitleAccent || "thoughtfully planned around you."}
+                          value={heroDraft.heroTitleAccent}
+                          onChange={(e) => setHeroDraft((p) => ({ ...p, heroTitleAccent: e.target.value }))}
                           required
                           className="w-full px-3.5 py-2.5 rounded-xl border border-[#E9E0D2] text-xs bg-white focus:border-[#183D2B] outline-none"
                         />
@@ -3389,10 +3541,8 @@ export default function AdminPage() {
                         name="heroDescription"
                         rows={2}
                         maxLength={190}
-                        defaultValue={
-                          content?.about?.heroDescription ||
-                          "Private, personalised journeys. Handpicked stays. Authentic local experiences. Personally curated by Jibu Thomas."
-                        }
+                        value={heroDraft.heroDescription}
+                        onChange={(e) => setHeroDraft((p) => ({ ...p, heroDescription: e.target.value }))}
                         required
                         className="w-full px-3.5 py-2.5 rounded-xl border border-[#E9E0D2] text-xs bg-white focus:border-[#183D2B] outline-none"
                       />
@@ -3409,62 +3559,48 @@ export default function AdminPage() {
                     </div>
                   </form>
 
-                  {/* Hero Slides List */}
+                  {/* Live Homepage Hero Banner Stage Preview */}
+                  <AdminHeroBannerPreview
+                    heroTitleLead={heroDraft.heroTitleLead}
+                    heroTitleAccent={heroDraft.heroTitleAccent}
+                    heroDescription={heroDraft.heroDescription}
+                    slides={content?.heroSlides || []}
+                  />
+
+                  {/* Hero Slides List (Homepage Visual Cards Grid) */}
                   <div className="space-y-4">
                     <h3 className="text-xs font-semibold uppercase tracking-wider text-[#8B5E35]">
                       Background Slides ({content?.heroSlides?.length || 0})
                     </h3>
-                    {content?.heroSlides?.map((slide: any, idx: number) => (
-                      <div
-                        key={slide.slideId}
-                        {...getDragProps("heroSlides", idx)}
-                        className={`p-5 rounded-2xl border border-[#E9E0D2] bg-[#FFFCF5]/50 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 transition-all ${getDragHighlightClass("heroSlides", idx)}`}
-                      >
-                        <div className="space-y-1">
-                          <span className="text-[10px] uppercase tracking-wider font-semibold text-[#8B5E35]">
-                            Slide #{slide.slideId} &bull; {slide.location} &bull;{" "}
-                            {slide.mediaType === "video" ? "Video" : "Photo"}
-                          </span>
-                          <h3 className="text-base font-bold text-[#183D2B]">
-                            {slide.word} <span className="italic font-serif font-normal">{slide.subWord}</span>
-                          </h3>
-                          <p className="text-xs text-[#242424]/75 font-light max-w-xl">
-                            {slide.description}
-                          </p>
-                        </div>
-
-                        <div className="flex flex-wrap items-center gap-2 shrink-0">
-                          {renderReorderControls("heroSlides", idx, content?.heroSlides?.length || 0)}
-                          <button
-                            type="button"
-                            onClick={() =>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+                      {content?.heroSlides?.map((slide: any, idx: number) => (
+                        <div
+                          key={slide.slideId}
+                          {...getDragProps("heroSlides", idx)}
+                          className={`rounded-2xl transition-all ${getDragHighlightClass("heroSlides", idx)}`}
+                        >
+                          <AdminHeroSlideCard
+                            slide={slide}
+                            index={idx}
+                            reorderControls={renderReorderControls("heroSlides", idx, content?.heroSlides?.length || 0)}
+                            onEdit={() =>
                               setEditModal({
                                 section: "hero",
                                 isNew: false,
                                 data: { ...slide },
                               })
                             }
-                            className="px-4 py-2 rounded-full border border-[#183D2B] text-[#183D2B] hover:bg-[#183D2B] hover:text-white text-xs font-semibold uppercase tracking-wider transition-all cursor-pointer"
-                          >
-                            Edit Slide
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() =>
+                            onDelete={() =>
                               setDeleteModal({
                                 type: "hero",
                                 id: String(slide.slideId),
                                 title: `Slide #${slide.slideId} (${slide.word})`,
                               })
                             }
-                            className="p-2 rounded-full border border-red-200 text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
-                            title="Delete Slide"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
+                          />
                         </div>
-                      </div>
-                    ))}
+                      ))}
+                    </div>
                   </div>
                 </div>
               )}
@@ -3736,6 +3872,9 @@ export default function AdminPage() {
                     </p>
                   </div>
 
+                  {/* Live Homepage Contact Consultation Preview */}
+                  <AdminContactVisualPreview draft={contactDraft} />
+
                   <form
                     data-dirty-track="contact"
                     onSubmit={(e) => {
@@ -3758,22 +3897,24 @@ export default function AdminPage() {
                   >
                     <div>
                       <label className="block text-xs font-semibold uppercase tracking-wider text-[#183D2B] mb-2">
-                        WhatsApp Number 
+                        WhatsApp Number
                       </label>
                       <input
                         name="whatsappNumber"
-                        defaultValue={content?.contactInfo?.whatsappNumber || ""}
+                        value={contactDraft.whatsappNumber}
+                        onChange={(e) => setContactDraft((p) => ({ ...p, whatsappNumber: e.target.value }))}
                         className="w-full px-4 py-3 rounded-2xl border border-[#E9E0D2] focus:border-[#183D2B] outline-none text-xs"
                       />
                     </div>
 
                     <div>
                       <label className="block text-xs font-semibold uppercase tracking-wider text-[#183D2B] mb-2">
-                        Display Phone Number 
+                        Display Phone Number
                       </label>
                       <input
                         name="phoneDisplay"
-                        defaultValue={content?.contactInfo?.phoneDisplay || ""}
+                        value={contactDraft.phoneDisplay}
+                        onChange={(e) => setContactDraft((p) => ({ ...p, phoneDisplay: e.target.value }))}
                         className="w-full px-4 py-3 rounded-2xl border border-[#E9E0D2] focus:border-[#183D2B] outline-none text-xs"
                       />
                     </div>
@@ -3784,7 +3925,8 @@ export default function AdminPage() {
                       </label>
                       <input
                         name="phoneNumber"
-                        defaultValue={content?.contactInfo?.phoneNumber || ""}
+                        value={contactDraft.phoneNumber}
+                        onChange={(e) => setContactDraft((p) => ({ ...p, phoneNumber: e.target.value }))}
                         placeholder={siteConfig.contact.phoneNumber}
                         className="w-full px-4 py-3 rounded-2xl border border-[#E9E0D2] focus:border-[#183D2B] outline-none text-xs"
                       />
@@ -3797,7 +3939,8 @@ export default function AdminPage() {
                       <input
                         name="email"
                         type="email"
-                        defaultValue={content?.contactInfo?.email || ""}
+                        value={contactDraft.email}
+                        onChange={(e) => setContactDraft((p) => ({ ...p, email: e.target.value }))}
                         className="w-full px-4 py-3 rounded-2xl border border-[#E9E0D2] focus:border-[#183D2B] outline-none text-xs"
                       />
                     </div>
@@ -3808,7 +3951,8 @@ export default function AdminPage() {
                       </label>
                       <input
                         name="address"
-                        defaultValue={content?.contactInfo?.address || ""}
+                        value={contactDraft.address}
+                        onChange={(e) => setContactDraft((p) => ({ ...p, address: e.target.value }))}
                         className="w-full px-4 py-3 rounded-2xl border border-[#E9E0D2] focus:border-[#183D2B] outline-none text-xs"
                       />
                     </div>
@@ -3819,7 +3963,8 @@ export default function AdminPage() {
                       </label>
                       <input
                         name="whatsappMessage"
-                        defaultValue={content?.contactInfo?.whatsappMessage || ""}
+                        value={contactDraft.whatsappMessage}
+                        onChange={(e) => setContactDraft((p) => ({ ...p, whatsappMessage: e.target.value }))}
                         className="w-full px-4 py-3 rounded-2xl border border-[#E9E0D2] focus:border-[#183D2B] outline-none text-xs"
                       />
                     </div>
@@ -3830,7 +3975,8 @@ export default function AdminPage() {
                       </label>
                       <input
                         name="conciergeTitle"
-                        defaultValue={content?.contactInfo?.conciergeTitle || "Direct Consultation with Jibu Thomas"}
+                        value={contactDraft.conciergeTitle}
+                        onChange={(e) => setContactDraft((p) => ({ ...p, conciergeTitle: e.target.value }))}
                         className="w-full px-4 py-3 rounded-2xl border border-[#E9E0D2] focus:border-[#183D2B] outline-none text-xs"
                       />
                     </div>
@@ -3841,7 +3987,8 @@ export default function AdminPage() {
                       </label>
                       <input
                         name="conciergeSubtitle"
-                        defaultValue={content?.contactInfo?.conciergeSubtitle || "Every journey begins with a conversation."}
+                        value={contactDraft.conciergeSubtitle}
+                        onChange={(e) => setContactDraft((p) => ({ ...p, conciergeSubtitle: e.target.value }))}
                         className="w-full px-4 py-3 rounded-2xl border border-[#E9E0D2] focus:border-[#183D2B] outline-none text-xs"
                       />
                     </div>
@@ -3852,7 +3999,8 @@ export default function AdminPage() {
                       </label>
                       <input
                         name="conciergeNote"
-                        defaultValue={content?.contactInfo?.conciergeNote || "Personalised assistance before, during, and throughout your journey."}
+                        value={contactDraft.conciergeNote}
+                        onChange={(e) => setContactDraft((p) => ({ ...p, conciergeNote: e.target.value }))}
                         className="w-full px-4 py-3 rounded-2xl border border-[#E9E0D2] focus:border-[#183D2B] outline-none text-xs"
                       />
                     </div>
@@ -3883,6 +4031,13 @@ export default function AdminPage() {
                     </p>
                   </div>
 
+                  {/* Live Dark Emerald Website Footer Preview */}
+                  <AdminFooterVisualPreview
+                    footerDraft={footerDraft}
+                    contactDraft={contactDraft}
+                    socialCards={getEditableSocialCards()}
+                  />
+
                   <form
                     data-dirty-track="footer"
                     onSubmit={(e) => {
@@ -3907,7 +4062,8 @@ export default function AdminPage() {
                         </label>
                         <input
                           name="brandName"
-                          defaultValue={content?.footerContent?.brandName || "Journeys by Jibu Thomas"}
+                          value={footerDraft.brandName}
+                          onChange={(e) => setFooterDraft((p) => ({ ...p, brandName: e.target.value }))}
                           className="w-full px-4 py-3 rounded-2xl border border-[#E9E0D2] focus:border-[#183D2B] outline-none text-xs"
                         />
                       </div>
@@ -3918,7 +4074,8 @@ export default function AdminPage() {
                         </label>
                         <input
                           name="tagline"
-                          defaultValue={content?.footerContent?.tagline || "Travel, Tailored Around You."}
+                          value={footerDraft.tagline}
+                          onChange={(e) => setFooterDraft((p) => ({ ...p, tagline: e.target.value }))}
                           className="w-full px-4 py-3 rounded-2xl border border-[#E9E0D2] focus:border-[#183D2B] outline-none text-xs"
                         />
                       </div>
@@ -3930,7 +4087,8 @@ export default function AdminPage() {
                         <textarea
                           rows={2}
                           name="atelierDescription"
-                          defaultValue={content?.footerContent?.atelierDescription || ""}
+                          value={footerDraft.atelierDescription}
+                          onChange={(e) => setFooterDraft((p) => ({ ...p, atelierDescription: e.target.value }))}
                           className="w-full px-4 py-3 rounded-2xl border border-[#E9E0D2] focus:border-[#183D2B] outline-none text-xs"
                         />
                       </div>
@@ -3941,7 +4099,8 @@ export default function AdminPage() {
                         </label>
                         <input
                           name="copyrightText"
-                          defaultValue={content?.footerContent?.copyrightText || "© 2026 Journeys by Jibu Thomas. All Rights Reserved."}
+                          value={footerDraft.copyrightText}
+                          onChange={(e) => setFooterDraft((p) => ({ ...p, copyrightText: e.target.value }))}
                           className="w-full px-4 py-3 rounded-2xl border border-[#E9E0D2] focus:border-[#183D2B] outline-none text-xs"
                         />
                       </div>
@@ -3996,52 +4155,14 @@ export default function AdminPage() {
                       </button>
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
                       {getEditableSocialCards().map((card: any, idx: number, arr: any[]) => (
-                        <div
+                        <AdminSocialVisualCard
                           key={card.id || idx}
-                          className={`p-5 rounded-2xl border border-[#E9E0D2] bg-[#FFFCF5]/60 hover:bg-[#FFFCF5] transition-all flex flex-col justify-between space-y-4 ${
-                            card.active ? "" : "opacity-65"
-                          }`}
-                        >
-                          <div className="space-y-2">
-                            <div className="flex items-center justify-between gap-2">
-                              <span className="text-[10px] uppercase tracking-wider font-semibold px-2 py-0.5 rounded-md bg-[#183D2B]/10 text-[#183D2B]">
-                                #{String(idx + 1).padStart(2, "0")} &bull; {card.iconKey || card.platform}
-                              </span>
-                              <button
-                                type="button"
-                                disabled={savingAction === "social-cards"}
-                                onClick={() => {
-                                  const next = arr.map((c: any, i: number) =>
-                                    i === idx ? { ...c, active: !c.active } : c
-                                  );
-                                  handleUpdateSocialCards(next, card.active ? "Card hidden from homepage." : "Card enabled on homepage.");
-                                }}
-                                className={`text-[10px] uppercase tracking-wider font-bold px-2.5 py-0.5 rounded-full cursor-pointer ${
-                                  card.active
-                                    ? "bg-emerald-100 text-emerald-800 border border-emerald-300"
-                                    : "bg-amber-100 text-amber-800 border border-amber-300"
-                                }`}
-                              >
-                                {card.active ? "Active" : "Hidden"}
-                              </button>
-                            </div>
-
-                            <h4 className="text-base font-serif font-bold text-[#183D2B]">{card.platform}</h4>
-                            <p className="text-[11px] font-medium text-[#8B5E35]">
-                              {card.handle || "No handle set"}
-                            </p>
-                            <p className="text-xs text-[#242424]/75 font-light line-clamp-2 leading-relaxed">
-                              {card.caption || "No description"}
-                            </p>
-                            <p className="text-[11px] text-[#242424]/55 truncate">
-                              URL: {card.url || "Coming Soon (not linked yet)"}
-                            </p>
-                          </div>
-
-                          <div className="pt-3 border-t border-[#E9E0D2] flex items-center justify-between gap-2">
-                            <div className="inline-flex items-center gap-1 rounded-lg border border-[#E9E0D2] bg-white px-1.5 py-0.5">
+                          card={card}
+                          index={idx}
+                          reorderControls={
+                            <div className="inline-flex items-center gap-1 rounded-lg border border-[#E9E0D2] bg-white px-1.5 py-0.5 shadow-2xs">
                               <span className="text-[10px] font-mono text-[#8B5E35] px-1">
                                 #{idx + 1}
                               </span>
@@ -4072,39 +4193,31 @@ export default function AdminPage() {
                                 <ArrowDown className="w-3.5 h-3.5" />
                               </button>
                             </div>
-
-                            <div className="flex items-center gap-1.5">
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  setEditModal({
-                                    section: "social",
-                                    isNew: false,
-                                    data: { ...card, _index: idx },
-                                  })
-                                }
-                                className="p-1.5 rounded-lg text-[#183D2B] hover:bg-[#183D2B]/10 transition-colors cursor-pointer"
-                                title="Edit Social Card"
-                              >
-                                <Edit2 className="w-4 h-4" />
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  setDeleteModal({
-                                    type: "social",
-                                    id: card.id,
-                                    title: card.platform,
-                                  })
-                                }
-                                className="p-1.5 rounded-lg text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
-                                title="Delete Social Card"
-                              >
-                                <Trash2 className="w-4 h-4" />
-                              </button>
-                            </div>
-                          </div>
-                        </div>
+                          }
+                          onToggleActive={() => {
+                            const next = arr.map((c: any, i: number) =>
+                              i === idx ? { ...c, active: !c.active } : c
+                            );
+                            handleUpdateSocialCards(
+                              next,
+                              card.active ? "Card hidden from homepage." : "Card displayed on homepage."
+                            );
+                          }}
+                          onEdit={() =>
+                            setEditModal({
+                              section: "social",
+                              isNew: false,
+                              data: { ...card, _index: idx },
+                            })
+                          }
+                          onDelete={() =>
+                            setDeleteModal({
+                              type: "social",
+                              id: card.id,
+                              title: card.platform,
+                            })
+                          }
+                        />
                       ))}
                     </div>
                   </div>
@@ -4154,114 +4267,97 @@ export default function AdminPage() {
                     </button>
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {(content?.journal || []).map((art: any, idx: number) => {
-                      const isVideoArt =
-                        art.mediaType === "video" ||
-                        (/\.(mp4|webm|mov|m4v)(\?|$)/i.test(String(art.image || "")) || String(art.image || "").includes("/video/"));
-                      return (
-                      <div
-                        key={art.id || art._id || idx}
-                        {...getDragProps("journal", idx)}
-                        className={`rounded-3xl bg-white border border-[#E9E0D2] overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col justify-between ${getDragHighlightClass("journal", idx)}`}
-                      >
-                        <div className="relative h-44 w-full bg-[#183D2B] overflow-hidden">
-                          {isVideoArt ? (
-                            <video
-                              src={art.image}
-                              autoPlay
-                              muted
-                              loop
-                              playsInline
-                              className="w-full h-full object-cover"
-                            />
-                          ) : (
-                            <img
-                              src={art.image || "/images/generated/tea-plantation-approach.webp"}
-                              alt={art.title}
-                              className="w-full h-full object-cover"
-                            />
-                          )}
-                          <div className="absolute top-3 left-3 flex items-center gap-1.5">
-                            <span className="bg-[#183D2B]/90 backdrop-blur-md px-2.5 py-1 rounded-full text-[10px] uppercase font-semibold text-white tracking-wider">
-                              Dispatch {String(idx + 1).padStart(2, "0")}
-                            </span>
-                            {isVideoArt && (
-                              <span className="bg-[#8B5E35]/95 px-2 py-0.5 rounded-full text-[9px] uppercase font-bold text-white tracking-wider">
-                                VIDEO
-                              </span>
-                            )}
-                          </div>
-                          <div className="absolute top-3 right-3 bg-black/60 backdrop-blur-md px-2 py-0.5 rounded-full text-[10px] text-white">
-                            {art.readTime || "5 min read"}
-                          </div>
-                        </div>
-
-                        <div className="p-5 flex-1 flex flex-col justify-between space-y-3">
-                          <div>
-                            <span className="text-[10px] uppercase tracking-wider text-[#8B5E35] font-semibold block mb-1">
-                              {art.category || "Journal"} &bull; {art.date || "Dispatch"}
-                            </span>
-                            <h3 className="text-base font-serif font-bold text-[#183D2B] leading-snug line-clamp-2">
-                              {art.title}
-                            </h3>
-                            <p className="text-xs text-[#242424]/75 font-light line-clamp-3 mt-2 leading-relaxed">
-                              {art.summary}
-                            </p>
-                          </div>
-
-                          <div className="pt-3 border-t border-[#E9E0D2]/70 flex items-center justify-between gap-2">
-                            <div className="flex items-center gap-2 flex-wrap">
-                              {renderReorderControls("journal", idx, content?.journal?.length || 0)}
-                              <button
-                                type="button"
-                                onClick={() => handleTogglePublishStatus("journal", art)}
-                                className={`text-[10px] uppercase tracking-wider font-bold px-2.5 py-0.5 rounded-full cursor-pointer ${
-                                  art.status === "draft"
-                                    ? "bg-amber-100 text-amber-800 border border-amber-300"
-                                    : "bg-emerald-100 text-emerald-800 border border-emerald-300"
-                                }`}
-                              >
-                                {art.status === "draft" ? "Hidden Draft" : "Visible"}
-                              </button>
-                            </div>
-                            <div className="flex items-center gap-1.5">
-                              <button
-                                onClick={() =>
+                  {/* Lead Broadsheet Story #01 matching Homepage TravelJournal */}
+                  {(content?.journal || []).length > 0 && (
+                    <div className="space-y-6">
+                      {(() => {
+                        const articles = content?.journal || [];
+                        const leadArt = articles[0];
+                        const leadIsVideo =
+                          leadArt?.mediaType === "video" ||
+                          /\.(mp4|webm|mov|m4v)(\?|$)/i.test(String(leadArt?.image || "")) ||
+                          String(leadArt?.image || "").includes("/video/");
+                        const restArticles = articles.slice(1);
+                        return (
+                          <>
+                            <div
+                              key={leadArt.id || leadArt._id || 0}
+                              {...getDragProps("journal", 0)}
+                              className={`transition-all ${getDragHighlightClass("journal", 0)}`}
+                            >
+                              <AdminJournalVisualCard
+                                art={leadArt}
+                                index={0}
+                                isLead
+                                reorderControls={renderReorderControls("journal", 0, articles.length)}
+                                onToggleStatus={() => handleTogglePublishStatus("journal", leadArt)}
+                                onEdit={() =>
                                   setEditModal({
                                     section: "journal",
                                     isNew: false,
                                     data: {
-                                      ...art,
-                                      mediaType: isVideoArt ? "video" : "image",
+                                      ...leadArt,
+                                      mediaType: leadIsVideo ? "video" : "image",
                                     },
                                   })
                                 }
-                                className="p-2 rounded-xl text-[#183D2B] hover:bg-[#183D2B]/10 transition-colors cursor-pointer"
-                                title="Edit Article"
-                              >
-                                <Edit2 className="w-4 h-4" />
-                              </button>
-                              <button
-                                onClick={() =>
+                                onDelete={() =>
                                   setDeleteModal({
                                     type: "journal",
-                                    id: art.id || art._id,
-                                    title: art.title,
+                                    id: leadArt.id || leadArt._id,
+                                    title: leadArt.title,
                                   })
                                 }
-                                className="p-2 rounded-xl text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
-                                title="Delete Article"
-                              >
-                                <Trash2 className="w-4 h-4" />
-                              </button>
+                              />
                             </div>
-                          </div>
-                        </div>
-                      </div>
-                      );
-                    })}
-                  </div>
+
+                            {restArticles.length > 0 && (
+                              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                                {restArticles.map((art: any, sliceIdx: number) => {
+                                  const idx = sliceIdx + 1;
+                                  const isVideoArt =
+                                    art.mediaType === "video" ||
+                                    /\.(mp4|webm|mov|m4v)(\?|$)/i.test(String(art.image || "")) ||
+                                    String(art.image || "").includes("/video/");
+                                  return (
+                                    <div
+                                      key={art.id || art._id || idx}
+                                      {...getDragProps("journal", idx)}
+                                      className={`transition-all ${getDragHighlightClass("journal", idx)}`}
+                                    >
+                                      <AdminJournalVisualCard
+                                        art={art}
+                                        index={idx}
+                                        reorderControls={renderReorderControls("journal", idx, articles.length)}
+                                        onToggleStatus={() => handleTogglePublishStatus("journal", art)}
+                                        onEdit={() =>
+                                          setEditModal({
+                                            section: "journal",
+                                            isNew: false,
+                                            data: {
+                                              ...art,
+                                              mediaType: isVideoArt ? "video" : "image",
+                                            },
+                                          })
+                                        }
+                                        onDelete={() =>
+                                          setDeleteModal({
+                                            type: "journal",
+                                            id: art.id || art._id,
+                                            title: art.title,
+                                          })
+                                        }
+                                      />
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                            )}
+                          </>
+                        );
+                      })()}
+                    </div>
+                  )}
                 </div>
               )}
 
@@ -4302,78 +4398,41 @@ export default function AdminPage() {
                     </button>
                   </div>
 
-                  <div className="space-y-4">
-                    {(content?.faqs || []).map((faq: any, idx: number) => (
-                      <div
-                        key={faq.id || faq._id || idx}
-                        {...getDragProps("faqs", idx)}
-                        className={`p-5 sm:p-6 rounded-2xl border border-[#E9E0D2] bg-white hover:border-[#8B5E35]/40 transition-all shadow-sm hover:shadow-md space-y-3 ${getDragHighlightClass("faqs", idx)}`}
-                      >
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                          <div className="flex items-center gap-3">
-                            <span className="w-7 h-7 rounded-full bg-[#183D2B]/5 text-[#183D2B] font-serif font-bold text-xs flex items-center justify-center shrink-0">
-                              {(idx + 1).toString().padStart(2, "0")}
-                            </span>
-                            {faq.category && (
-                              <span className="px-2.5 py-1 rounded-full bg-[#8B5E35]/10 text-[#8B5E35] text-[10px] uppercase tracking-wider font-semibold">
-                                {faq.category}
-                              </span>
-                            )}
-                            <button
-                              type="button"
-                              onClick={() => handleTogglePublishStatus("faq", faq)}
-                              className={`text-[10px] uppercase tracking-wider font-bold px-2.5 py-0.5 rounded-full cursor-pointer ${
-                                faq.status === "draft"
-                                  ? "bg-amber-100 text-amber-800 border border-amber-300"
-                                  : "bg-emerald-100 text-emerald-800 border border-emerald-300"
-                              }`}
-                            >
-                              {faq.status === "draft" ? "Hidden Draft" : "Visible"}
-                            </button>
-                          </div>
-
-                          <div className="flex items-center gap-2 self-end sm:self-auto">
-                            {renderReorderControls("faqs", idx, content?.faqs?.length || 0)}
-                            <button
-                              onClick={() =>
-                                setEditModal({
-                                  section: "faq",
-                                  isNew: false,
-                                  data: { ...faq },
-                                })
-                              }
-                              className="p-2 rounded-xl text-[#183D2B] hover:bg-[#183D2B]/10 transition-colors cursor-pointer"
-                              title="Edit Question"
-                            >
-                              <Edit2 className="w-4 h-4" />
-                            </button>
-                            <button
-                              onClick={() =>
-                                setDeleteModal({
-                                  type: "faq",
-                                  id: faq.id || faq._id,
-                                  title: faq.question,
-                                })
-                              }
-                              className="p-2 rounded-xl text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
-                              title="Delete Question"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </button>
-                          </div>
+                  <PreviewStageFrame
+                    title="Questions (FAQ) — Homepage Accordion View"
+                    subtitle="Tap any question to expand the answer, just like visitors do on your site"
+                  >
+                    <div className="rounded-xl border border-[#E9E0D2] overflow-hidden bg-white">
+                      {(content?.faqs || []).map((faq: any, idx: number) => (
+                        <div
+                          key={faq.id || faq._id || idx}
+                          {...getDragProps("faqs", idx)}
+                          className={`transition-all ${getDragHighlightClass("faqs", idx)}`}
+                        >
+                          <AdminFaqVisualRow
+                            faq={faq}
+                            index={idx}
+                            reorderControls={renderReorderControls("faqs", idx, content?.faqs?.length || 0)}
+                            onToggleStatus={() => handleTogglePublishStatus("faq", faq)}
+                            onEdit={() =>
+                              setEditModal({
+                                section: "faq",
+                                isNew: false,
+                                data: { ...faq },
+                              })
+                            }
+                            onDelete={() =>
+                              setDeleteModal({
+                                type: "faq",
+                                id: faq.id || faq._id,
+                                title: faq.question,
+                              })
+                            }
+                          />
                         </div>
-
-                        <div>
-                          <h3 className="text-base sm:text-lg font-medium text-[#183D2B] leading-snug">
-                            {faq.question}
-                          </h3>
-                          <p className="text-xs sm:text-sm text-[#242424]/80 font-light mt-2 leading-relaxed bg-[#FFFCF5] p-3.5 rounded-xl border border-[#E9E0D2]/60">
-                            {faq.answer}
-                          </p>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
+                      ))}
+                    </div>
+                  </PreviewStageFrame>
                 </div>
               )}
             </>
@@ -4449,6 +4508,9 @@ export default function AdminPage() {
                   </div>
                 </div>
               )}
+
+              {/* Live Website Card Preview inside Edit/Add Modal */}
+              <AdminModalLiveCardPreview section={editModal.section} data={editModal.data} />
 
               {/* Destination Form Fields */}
               {editModal.section === "destination" && (

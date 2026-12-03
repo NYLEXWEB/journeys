@@ -5,6 +5,7 @@ import { getPublicWebsiteContent } from "@/lib/contentService";
 import { WebsiteContentProvider } from "@/hooks/useWebsiteContent";
 import AssetPreloader from "@/components/AssetPreloader";
 import NavigationProgressBar from "@/components/NavigationProgressBar";
+import LaunchCountdownGate from "@/components/LaunchCountdownGate";
 import { SITE_URL, BUSINESS_INFO } from "@/lib/seo";
 
 const inter = Inter({
@@ -198,6 +199,7 @@ export default async function RootLayout({
   children: React.ReactNode;
 }) {
   const initialContent = await getPublicWebsiteContent();
+  const initialServerNowMs = Date.now();
 
   return (
     <html
@@ -219,7 +221,9 @@ export default async function RootLayout({
         <NavigationProgressBar />
         <WebsiteContentProvider initialContent={initialContent}>
           <AssetPreloader />
-          {children}
+          <LaunchCountdownGate initialServerNowMs={initialServerNowMs}>
+            {children}
+          </LaunchCountdownGate>
         </WebsiteContentProvider>
       </body>
     </html>

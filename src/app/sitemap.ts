@@ -1,100 +1,74 @@
 import { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/seo";
-import { connectDB } from "@/lib/db";
-import { JournalModel } from "@/models/Journal";
-import { INITIAL_JOURNAL } from "@/lib/seedData";
+import { getLiveWebsiteContent } from "@/lib/contentService";
+import { isPubliclyPublished } from "@/lib/businessConfig";
+
+export const revalidate = 60;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  // Base core canonical indexable pages
+  const now = new Date();
+
   const staticRoutes: MetadataRoute.Sitemap = [
-    {
-      url: `${SITE_URL}`,
-      lastModified: new Date(),
-      changeFrequency: "daily",
-      priority: 1.0,
-    },
-    {
-      url: `${SITE_URL}/plan-your-journey`,
-      lastModified: new Date(),
-      changeFrequency: "daily",
-      priority: 0.95,
-    },
-    {
-      url: `${SITE_URL}/destinations`,
-      lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 0.9,
-    },
-    {
-      url: `${SITE_URL}/journeys`,
-      lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 0.9,
-    },
-    {
-      url: `${SITE_URL}/experiences`,
-      lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 0.9,
-    },
-    {
-      url: `${SITE_URL}/blog`,
-      lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 0.9,
-    },
-    {
-      url: `${SITE_URL}/journal`,
-      lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 0.85,
-    },
-    {
-      url: `${SITE_URL}/about`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.85,
-    },
-    {
-      url: `${SITE_URL}/reviews`,
-      lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 0.85,
-    },
-    {
-      url: `${SITE_URL}/contact`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
+    { url: `${SITE_URL}`, lastModified: now, changeFrequency: "daily", priority: 1.0 },
+    { url: `${SITE_URL}/plan-your-journey`, lastModified: now, changeFrequency: "weekly", priority: 0.95 },
+    { url: `${SITE_URL}/destinations`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
+    { url: `${SITE_URL}/journeys`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
+    { url: `${SITE_URL}/experiences`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
+    { url: `${SITE_URL}/blog`, lastModified: now, changeFrequency: "weekly", priority: 0.85 },
+    { url: `${SITE_URL}/journal`, lastModified: now, changeFrequency: "weekly", priority: 0.85 },
+    { url: `${SITE_URL}/about`, lastModified: now, changeFrequency: "monthly", priority: 0.85 },
+    { url: `${SITE_URL}/reviews`, lastModified: now, changeFrequency: "weekly", priority: 0.85 },
+    { url: `${SITE_URL}/contact`, lastModified: now, changeFrequency: "monthly", priority: 0.8 },
+    { url: `${SITE_URL}/booking-policy`, lastModified: now, changeFrequency: "yearly", priority: 0.3 },
+    { url: `${SITE_URL}/cancellation-refund-policy`, lastModified: now, changeFrequency: "yearly", priority: 0.3 },
+    { url: `${SITE_URL}/privacy-policy`, lastModified: now, changeFrequency: "yearly", priority: 0.3 },
+    { url: `${SITE_URL}/terms-and-conditions`, lastModified: now, changeFrequency: "yearly", priority: 0.3 },
+    { url: `${SITE_URL}/cookie-policy`, lastModified: now, changeFrequency: "yearly", priority: 0.3 },
   ];
 
-  // Dynamic individual blog stories
-  let journalIds: string[] = [];
-  try {
-    const conn = await connectDB();
-    if (conn) {
-      const articles = await JournalModel.find({ isPublished: true })
-        .select("id updatedAt")
-        .lean();
-      if (articles && articles.length > 0) {
-        journalIds = articles.map((a: any) => a.id);
-      } else {
-        journalIds = INITIAL_JOURNAL.map((j) => j.id);
-      }
-    } else {
-      journalIds = INITIAL_JOURNAL.map((j) => j.id);
-    }
-  } catch {
-    journalIds = INITIAL_JOURNAL.map((j) => j.id);
-  }
+  const content = await getLiveWebsiteContent();
 
-  const blogRoutes: MetadataRoute.Sitemap = journalIds.map((id) => ({
-    url: `${SITE_URL}/blog/${id}`,
-    lastModified: new Date(),
-    changeFrequency: "weekly",
-    priority: 0.8,
-  }));
+  const destinationRoutes: MetadataRoute.Sitemap = (content.destinations || [])
+    .filter((d: any) => isPubliclyPublished(d) && d?.id)
+    .map((d: any) => ({
+      url: `${SITE_URL}/destinations/${d.id}`,
+      lastModified: d.updatedAt ? new Date(d.updatedAt) : now,
+      changeFrequency: "weekly",
+      priority: 0.85,
+    }));
 
-  return [...staticRoutes, ...blogRoutes];
+  const experienceRoutes: MetadataRoute.Sitemap = (content.experiences || [])
+    .filter((e: any) => isPubliclyPublished(e) && e?.id)
+    .map((e: any) => ({
+      url: `${SITE_URL}/experiences/${e.id}`,
+      lastModified: e.updatedAt ? new Date(e.updatedAt) : now,
+      changeFrequency: "weekly",
+      priority: 0.85,
+    }));
+
+  const journeyRoutes: MetadataRoute.Sitemap = (content.journeys || [])
+    .filter((j: any) => isPubliclyPublished(j) && j?.id)
+    .map((j: any) => ({
+      url: `${SITE_URL}/journeys/${j.id}`,
+      lastModified: j.updatedAt ? new Date(j.updatedAt) : now,
+      changeFrequency: "weekly",
+      priority: 0.88,
+    }));
+
+  const blogRoutes: MetadataRoute.Sitemap = (content.journal || [])
+    .filter((a: any) => isPubliclyPublished(a) && a?.id)
+    .map((a: any) => ({
+      url: `${SITE_URL}/blog/${a.id}`,
+      lastModified: a.updatedAt ? new Date(a.updatedAt) : now,
+      changeFrequency: "weekly",
+      priority: 0.8,
+    }));
+
+  return [
+    ...staticRoutes,
+    ...destinationRoutes,
+    ...journeyRoutes,
+    ...experienceRoutes,
+    ...blogRoutes,
+  ];
 }

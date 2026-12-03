@@ -17,19 +17,26 @@ import StackingSection from "@/components/StackingSection";
 import CurtainVideoReveal from "@/components/CurtainVideoReveal";
 import CurtainImageReveal from "@/components/CurtainImageReveal";
 import { INITIAL_FAQS } from "@/lib/seedData";
+import { getLiveWebsiteContent } from "@/lib/contentService";
+import { isPubliclyPublished } from "@/lib/businessConfig";
 import { generateFAQSchema } from "@/lib/schemas";
 import { SITE_URL } from "@/lib/seo";
 
-export default function Home() {
-  const faqSchema = generateFAQSchema(INITIAL_FAQS);
+export default async function Home() {
+  const content = await getLiveWebsiteContent();
+  const activeFaqs = (content.faqs?.length ? content.faqs : INITIAL_FAQS).filter((f: any) =>
+    isPubliclyPublished(f)
+  );
+  const faqSchema = generateFAQSchema(activeFaqs);
   const homePageSchema = {
     "@context": "https://schema.org",
     "@type": "WebPage",
     "@id": `${SITE_URL}/#webpage`,
     url: SITE_URL,
-    name: "Journeys by Jibu Thomas | Kerala Tour Operator | South India Travel",
+    name: "Journeys by Jibu Thomas | Calicut & Kerala Private Tour Operator",
     description:
-      "Journeys by Jibu Thomas is a trusted Kerala tour operator. Founder Jibu designs tailor-made, private South India holidays with genuine local care. Enquire today.",
+      "Owner-led Calicut (Kozhikode) & Kerala private tour operator run by Jibu Thomas. Tailor-made, chauffeur-driven holidays across Malabar, Kerala, Tamil Nadu & Karnataka.",
+    inLanguage: "en-IN",
     isPartOf: { "@id": `${SITE_URL}/#website` },
     about: { "@id": `${SITE_URL}/#organization` },
   };

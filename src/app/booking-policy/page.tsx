@@ -6,7 +6,7 @@ import { INITIAL_POLICIES } from "@/data/policies";
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: "Booking & Payment Policy | Journeys by Jibu Thomas",
+  title: "Booking & Payment Policy",
   description:
     "How bespoke itinerary confirmations, accommodation holds, and milestone payments are structured at Journeys by Jibu Thomas.",
   alternates: { canonical: "/booking-policy" },

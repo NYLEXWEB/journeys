@@ -7,40 +7,42 @@ import ExperiencesClient from "./ExperiencesClient";
 import { generateBreadcrumbSchema, SITE_URL } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "Curated Kerala Experiences & Cultural Encounters | Jibu Thomas",
+  title: "Curated Kerala & Malabar Experiences — Culture, Food & Nature",
   description:
-    "Authentic, privately guided Kerala experiences curated by founder Jibu Thomas. Traditional kettuvallam houseboats, tea estate walks, spice kitchen masterclasses, and temple rituals.",
+    "Authentic, privately guided experiences across Calicut (Kozhikode), Malabar, Kerala & South India: houseboats, Malabar food trails, spice walks, Theyyam rituals, and hillside tea estates.",
   keywords: [
     "Kerala cultural experiences",
-    "Private houseboat Alleppey",
+    "Malabar food trails Calicut",
+    "Kannur Theyyam cultural tours",
+    "Private houseboat Alleppey Kumarakom",
     "Munnar tea plantation walks",
     "Periyar wildlife boat safari",
-    "Theyyam ritual dance Kannur",
-    "Traditional Kerala sadhya feast",
-    "Varkala Ayurvedic rejuvenation",
+    "Kozhikode heritage walking tour",
+    "Kerala spice & cooking experiences",
   ],
   alternates: {
     canonical: "/experiences",
   },
   openGraph: {
-    title: "Curated Kerala Experiences & Cultural Encounters | Journeys by Jibu Thomas",
+    title: "Curated Kerala & Malabar Experiences | Journeys by Jibu Thomas",
     description:
-      "Deep local access, behind-the-scenes cultural encounters, and private nature expeditions across Kerala and South India.",
+      "Privately guided cultural encounters, Malabar food walks, houseboats, and nature experiences across Kerala & South India.",
     url: `${SITE_URL}/experiences`,
     type: "website",
+    locale: "en_IN",
     images: [
       {
         url: "/images/generated/coastal-varkala.webp",
         width: 1200,
         height: 630,
-        alt: "Curated Kerala coastal and cultural experiences",
+        alt: "Curated Kerala & Malabar private experiences",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Curated Kerala Experiences | Journeys by Jibu Thomas",
-    description: "Privately guided authentic experiences across South India.",
+    title: "Curated Kerala & Malabar Experiences | Journeys by Jibu Thomas",
+    description: "Privately guided authentic experiences across Kerala & South India.",
     images: ["/images/generated/coastal-varkala.webp"],
   },
 };

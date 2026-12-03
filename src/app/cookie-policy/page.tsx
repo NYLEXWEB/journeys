@@ -6,7 +6,7 @@ import { INITIAL_POLICIES } from "@/data/policies";
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: "Cookie Policy | Journeys by Jibu Thomas",
+  title: "Cookie Policy",
   description:
     "Overview of essential cookies and browser storage used on the Journeys by Jibu Thomas website.",
   alternates: { canonical: "/cookie-policy" },

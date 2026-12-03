@@ -15,14 +15,6 @@ export const siteConfig = {
     homeBase: "Calicut (Kozhikode), Kerala, India",
   },
 
-  launch: {
-    enabled: process.env.NEXT_PUBLIC_LAUNCH_ENABLED !== "false",
-    // Launches tonight at 12:30 AM IST (2026-12-04T00:30:00+05:30)
-    publishAtIso:
-      process.env.NEXT_PUBLIC_LAUNCH_AT || "2026-12-04T00:30:00+05:30",
-    displayTimeLabel: "12:30 AM IST · 4 Dec 2026",
-  },
-
   contact: {
     // PROVISIONAL: Pending final confirmation from Jibu Thomas.
     // Note: Preferred mailbox may change to "hello@journeysbyjibuthomas.com" — switching is a one-line edit below.

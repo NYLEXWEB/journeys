@@ -6,7 +6,11 @@ import { WebsiteContentProvider } from "@/hooks/useWebsiteContent";
 import AssetPreloader from "@/components/AssetPreloader";
 import NavigationProgressBar from "@/components/NavigationProgressBar";
 import LaunchCountdownGate from "@/components/LaunchCountdownGate";
-import { SITE_URL, BUSINESS_INFO } from "@/lib/seo";
+import {
+  ALL_LOCAL_KEYWORDS,
+  buildRootJsonLdGraph,
+  SITE_URL,
+} from "@/lib/seo";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -44,26 +48,16 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Journeys by Jibu Thomas | Kerala Tour Operator | South India Travel",
+    default: "Journeys by Jibu Thomas | Calicut & Kerala Private Tour Operator",
     template: "%s | Journeys by Jibu Thomas",
   },
   description:
-    "Journeys by Jibu Thomas is a trusted Kerala tour operator. Founder Jibu designs tailor-made, private South India holidays with genuine local care. Enquire today.",
-  keywords: [
-    "Kerala tour operator",
-    "Kerala travel agency",
-    "Journeys by Jibu Thomas",
-    "Private tour operator Kerala",
-    "South India tour operator",
-    "Tailor-made Kerala tours",
-    "Kerala travel specialist",
-    "Private chauffeur tour Kerala",
-    "Best tour planner in Kerala",
-    "Kerala private travel experiences",
-  ],
-  authors: [{ name: "Jibu Thomas", url: SITE_URL }],
+    "Owner-led Calicut (Kozhikode) & Kerala private tour operator run by Jibu Thomas. Tailor-made, chauffeur-driven holidays across Malabar, Wayanad, Munnar, Alleppey, Kochi & South India with handpicked stays.",
+  keywords: ALL_LOCAL_KEYWORDS,
+  authors: [{ name: "Jibu Thomas", url: `${SITE_URL}/about` }],
   creator: "Jibu Thomas",
   publisher: "Journeys by Jibu Thomas",
+  category: "Travel & Tourism",
   formatDetection: {
     email: false,
     address: false,
@@ -73,27 +67,28 @@ export const metadata: Metadata = {
     canonical: "/",
   },
   openGraph: {
-    title: "Journeys by Jibu Thomas | Kerala Tour Operator | South India Travel",
+    title: "Journeys by Jibu Thomas | Calicut, Malabar & Kerala Private Tour Operator",
     description:
-      "Journeys by Jibu Thomas is a trusted Kerala tour operator. Founder Jibu designs tailor-made, private South India holidays with genuine local care. Enquire today.",
+      "Tailor-made, private chauffeur-driven journeys across Calicut, Malabar, Kerala, Tamil Nadu & Karnataka — planned personally by Jibu Thomas.",
     url: SITE_URL,
     siteName: "Journeys by Jibu Thomas",
-    locale: "en_US",
+    locale: "en_IN",
+    alternateLocale: ["en_US", "en_GB"],
     type: "website",
     images: [
       {
         url: "/images/loading-screen-bg.webp",
         width: 1200,
         height: 630,
-        alt: "Journeys by Jibu Thomas - Kerala Tour Operator & South India Travel Specialist",
+        alt: "Journeys by Jibu Thomas — Calicut & Kerala Private Tour Operator",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Journeys by Jibu Thomas | Kerala Tour Operator",
+    title: "Journeys by Jibu Thomas | Calicut & Kerala Private Tour Operator",
     description:
-      "Founder-led Kerala tour operator crafting private, tailor-made South India journeys with unhurried local care.",
+      "Private, chauffeur-driven Kerala & South India journeys from Calicut (Kozhikode) curated personally by Jibu Thomas.",
     images: ["/images/loading-screen-bg.webp"],
   },
   robots: {
@@ -107,90 +102,13 @@ export const metadata: Metadata = {
       "max-snippet": -1,
     },
   },
-};
-
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": ["TravelAgency", "LocalBusiness"],
-      "@id": `${SITE_URL}/#organization`,
-      name: BUSINESS_INFO.name,
-      legalName: BUSINESS_INFO.legalName,
-      alternateName: BUSINESS_INFO.alternateName,
-      url: SITE_URL,
-      logo: BUSINESS_INFO.logo,
-      image: BUSINESS_INFO.image,
-      description:
-        "Founder-led Kerala tour operator and South India travel specialist. Specialising in private tailor-made holidays, handpicked boutique stays, and dedicated private chauffeurs designed directly by Jibu Thomas.",
-      founder: {
-        "@type": "Person",
-        "@id": `${SITE_URL}/#founder`,
-        name: "Jibu Thomas",
-        jobTitle: "Founder & Travel Curator",
-        description:
-          "Founder & Travel Curator based in Calicut (Kozhikode), Kerala, designing personalised, private, chauffeur-driven journeys across Kerala and South India.",
-        url: `${SITE_URL}/about`,
-      },
-      telephone: BUSINESS_INFO.telephone,
-      email: BUSINESS_INFO.email,
-      address: BUSINESS_INFO.address,
-      geo: BUSINESS_INFO.geo,
-      areaServed: BUSINESS_INFO.areaServed,
-      priceRange: BUSINESS_INFO.priceRange,
-      currenciesAccepted: BUSINESS_INFO.currenciesAccepted,
-      paymentAccepted: BUSINESS_INFO.paymentAccepted,
-      openingHoursSpecification: BUSINESS_INFO.openingHoursSpecification,
-      sameAs: BUSINESS_INFO.sameAs,
-      hasOfferCatalog: {
-        "@type": "OfferCatalog",
-        name: "Bespoke South India Travel Services",
-        itemListElement: [
-          {
-            "@type": "Offer",
-            itemOffered: {
-              "@type": "Service",
-              name: "Custom Itinerary Design & Private Kerala Travel",
-              description: "Day-by-day bespoke itineraries with breathing room, handpicked stays, and dedicated private chauffeurs.",
-            },
-          },
-          {
-            "@type": "Offer",
-            itemOffered: {
-              "@type": "Service",
-              name: "Handpicked Stays & Luxury Accommodations",
-              description: "Curated collection of boutique heritage estates, tea plantation bungalows, and private luxury houseboats.",
-            },
-          },
-          {
-            "@type": "Offer",
-            itemOffered: {
-              "@type": "Service",
-              name: "Private Chauffeur & Vehicle Hire",
-              description: "Pristine fleet of sedans, luxury SUVs, and tempo travellers with vetted, seasoned English-speaking chauffeurs.",
-            },
-          },
-        ],
-      },
-    },
-    {
-      "@type": "WebSite",
-      "@id": `${SITE_URL}/#website`,
-      url: SITE_URL,
-      name: "Journeys by Jibu Thomas",
-      publisher: {
-        "@id": `${SITE_URL}/#organization`,
-      },
-      potentialAction: {
-        "@type": "SearchAction",
-        target: {
-          "@type": "EntryPoint",
-          urlTemplate: `${SITE_URL}/blog?q={search_term_string}`,
-        },
-        "query-input": "required name=search_term_string",
-      },
-    },
-  ],
+  other: {
+    "geo.region": "IN-KL",
+    "geo.placename": "Calicut (Kozhikode), Kerala",
+    "geo.position": "11.2588;75.7804",
+    ICBM: "11.2588, 75.7804",
+    "content-language": "en-IN",
+  },
 };
 
 export default async function RootLayout({
@@ -200,6 +118,7 @@ export default async function RootLayout({
 }) {
   const initialContent = await getPublicWebsiteContent();
   const initialServerNowMs = Date.now();
+  const rootJsonLd = buildRootJsonLdGraph(initialContent);
 
   return (
     <html
@@ -211,7 +130,7 @@ export default async function RootLayout({
         <link rel="preconnect" href="https://5qf3311jjg.ufs.sh" crossOrigin="anonymous" />
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(rootJsonLd) }}
         />
       </head>
       <body

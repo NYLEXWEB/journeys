@@ -4,39 +4,41 @@ import ContactClient from "@/app/contact/ContactClient";
 import { generateBreadcrumbSchema, SITE_URL } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "Plan Your Journey | Bespoke Kerala Travel Atelier",
+  title: "Plan Your Private Kerala Journey — Custom Itinerary Desk",
   description:
-    "Begin your bespoke Kerala journey consultation with founder Jibu Thomas. Tailored itineraries, handpicked stays, and unhurried South India holidays designed from a blank canvas.",
+    "Share your dates, preferred Kerala or South India destinations, pace, and stay preferences with Jibu Thomas in Calicut for a personalised chauffeur-driven itinerary.",
   keywords: [
     "Plan Kerala itinerary",
-    "Bespoke Kerala holiday planner",
-    "Custom South India tour consultation",
-    "Private chauffeur holiday Kerala",
-    "Jibu Thomas travel planner",
+    "Custom Kerala holiday planner",
+    "Calicut South India tour planner",
+    "Private chauffeur Kerala trip",
+    "Tailor-made Kerala tour quote",
+    "Jibu Thomas trip planner",
   ],
   alternates: {
     canonical: "/plan-your-journey",
   },
   openGraph: {
-    title: "Plan Your Journey | Journeys by Jibu Thomas",
+    title: "Plan Your Private Kerala Journey | Journeys by Jibu Thomas",
     description:
-      "Share your travel dates and dreams. Jibu Thomas personally designs every private itinerary from a blank canvas around your rhythm.",
+      "Share your dates and travel preferences so Jibu Thomas can design a calm, private Kerala or South India route around you.",
     url: `${SITE_URL}/plan-your-journey`,
     type: "website",
+    locale: "en_IN",
     images: [
       {
         url: "/images/loading-screen-bg.webp",
         width: 1200,
         height: 630,
-        alt: "Plan your journey with Jibu Thomas",
+        alt: "Plan your private Kerala journey with Jibu Thomas",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Plan Your Journey | Journeys by Jibu Thomas",
+    title: "Plan Your Private Kerala Journey | Journeys by Jibu Thomas",
     description:
-      "Custom South India travel planning with founder Jibu Thomas.",
+      "Custom Calicut, Kerala & South India private journey planning with Jibu Thomas.",
     images: ["/images/loading-screen-bg.webp"],
   },
 };

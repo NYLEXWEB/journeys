@@ -17,6 +17,8 @@ import {
   isPubliclyPublished,
   resolveContactInfo,
 } from "@/lib/businessConfig";
+import { generateBreadcrumbSchema, SITE_URL } from "@/lib/seo";
+import { generateJourneyDetailSchema } from "@/lib/schemas";
 
 export const dynamic = "force-dynamic";
 
@@ -38,15 +40,44 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   if (!journey) {
     return {
-      title: "Journey Not Found | Journeys by Jibu Thomas",
+      title: "Journey Not Found",
       robots: { index: false, follow: true },
     };
   }
 
+  const routeStr = Array.isArray(journey.route) ? journey.route.join(" – ") : String(journey.route || "");
+  const pageTitle = `${journey.title}${journey.duration ? ` (${journey.duration})` : ""} — Private Kerala Route`;
+  const desc = journey.shortVibe || journey.overview || routeStr;
+  const imgUrl = journey.image?.startsWith("http")
+    ? journey.image
+    : `${SITE_URL}${journey.image || "/images/generated/houseboat-backwaters.webp"}`;
+
   return {
-    title: `${journey.title} (${journey.duration}) | Journeys by Jibu Thomas`,
-    description: journey.shortVibe || journey.overview,
+    title: pageTitle,
+    description: desc,
+    keywords: [
+      journey.title,
+      `${journey.title} Kerala itinerary`,
+      routeStr,
+      "Private chauffeur Kerala tour",
+      "Calicut Kerala private trip planner",
+      "Journeys by Jibu Thomas",
+    ],
     alternates: { canonical: `/journeys/${journey.id}` },
+    openGraph: {
+      title: `${pageTitle} | Journeys by Jibu Thomas`,
+      description: desc,
+      url: `${SITE_URL}/journeys/${journey.id}`,
+      type: "article",
+      locale: "en_IN",
+      images: [{ url: imgUrl, width: 1200, height: 630, alt: journey.title }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${journey.title} | Journeys by Jibu Thomas`,
+      description: desc,
+      images: [imgUrl],
+    },
   };
 }
 
@@ -114,9 +145,23 @@ export default async function JourneyDetailPage({ params }: Props) {
     contact,
     `Hello Jibu, I am interested in tailoring the "${journey.title}" (${journey.duration}) itinerary.`
   );
+  const journeySchema = generateJourneyDetailSchema(journey);
+  const breadcrumbSchema = generateBreadcrumbSchema([
+    { name: "Home", path: "/" },
+    { name: "Journeys", path: "/journeys" },
+    { name: journey.title, path: `/journeys/${journey.id}` },
+  ]);
 
   return (
     <div className="min-h-screen bg-[#FFFCF5] text-[#242424] flex flex-col font-sans selection:bg-[#183D2B] selection:text-[#FFFCF5]">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(journeySchema) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+      />
       <Navbar />
 
       <main className="flex-1 pt-28 sm:pt-36 pb-20">

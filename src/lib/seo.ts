@@ -1,43 +1,137 @@
 /**
- * Centralized SEO, AEO, and GEO Configuration
- * Journeys by Jibu Thomas - Kerala Bespoke Travel Atelier
+ * Centralized Local SEO, Geo-Targeting, AEO, and Structured Data Config
+ * Journeys by Jibu Thomas — Calicut (Kozhikode), Malabar, Kerala & South India
  */
+
+import { siteConfig } from "@/config/siteConfig";
+import {
+  resolveContactInfo,
+  resolveFooterContent,
+  isGenuinePublishedReview,
+} from "@/lib/businessConfig";
 
 export const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ||
   "https://www.journeysbyjibuthomas.com";
 
-export const BRAND_NAME = "Journeys by Jibu Thomas";
+export const BRAND_NAME = siteConfig.brand.name;
 export const FOUNDER_NAME = "Jibu Thomas";
 export const FOUNDER_TITLE = "Founder & Travel Curator";
 
+/** High-intent Local SEO, Calicut/Malabar, Kerala & South India keyword clusters. */
+export const LOCAL_SEO_KEYWORDS = {
+  coreLocal: [
+    "Tour operator in Calicut",
+    "Travel agency in Kozhikode",
+    "Calicut travel planner",
+    "Kozhikode tour operator",
+    "Malabar tour operator",
+    "North Kerala private tour planner",
+    "Calicut private chauffeur tours",
+    "Calicut airport pickup Kerala tour",
+    "Kerala tour operator",
+    "Best travel agency in Kerala",
+    "Private tour operator Kerala",
+    "Tailor-made Kerala holidays",
+    "Chauffeur-driven Kerala tours",
+    "Kerala private car and driver",
+    "South India private tour operator",
+    "Kochi airport pickup Kerala tour",
+    "Trivandrum airport Kerala tours",
+    "Journeys by Jibu Thomas",
+    "Jibu Thomas Kerala travel",
+  ],
+  keralaPlaces: [
+    "Wayanad tour from Calicut",
+    "Munnar tea plantation holidays",
+    "Alleppey private houseboat tours",
+    "Kumarakom backwater retreats",
+    "Fort Kochi heritage tour",
+    "Thekkady Periyar wildlife tour",
+    "Bekal Fort coastal holidays",
+    "Kannur Theyyam cultural tours",
+    "Thalassery Malabar heritage walk",
+    "Varkala cliff beach holiday",
+    "Kovalam serene coastal stay",
+    "Athirappilly waterfalls tour",
+    "Vagamon & Marari beach escapes",
+  ],
+  southIndiaAndThemes: [
+    "South India heritage tour from Kerala",
+    "Kerala Tamil Nadu Karnataka circuit",
+    "Mysore Coorg private car tour from Calicut",
+    "Madurai Rameswaram Chettinad tour",
+    "Ooty Kodaikanal hill station package",
+    "Hampi UNESCO heritage tour",
+    "Kerala family holiday senior friendly",
+    "Kerala romantic honeymoon private tour",
+    "Malabar food trails & spice tours",
+    "Kerala Ayurveda & wellness retreats",
+    "Monsoon travel Kerala itineraries",
+    "Handpicked Kerala tea bungalows",
+  ],
+} as const;
+
+export const ALL_LOCAL_KEYWORDS: string[] = [
+  ...LOCAL_SEO_KEYWORDS.coreLocal,
+  ...LOCAL_SEO_KEYWORDS.keralaPlaces,
+  ...LOCAL_SEO_KEYWORDS.southIndiaAndThemes,
+];
+
+const LOCAL_CITIES_SERVED = [
+  "Kozhikode",
+  "Calicut",
+  "Malabar",
+  "Wayanad",
+  "Kannur",
+  "Thalassery",
+  "Bekal",
+  "Kochi",
+  "Fort Kochi",
+  "Munnar",
+  "Alleppey",
+  "Alappuzha",
+  "Kumarakom",
+  "Thekkady",
+  "Mararikulam",
+  "Varkala",
+  "Kovalam",
+  "Thiruvananthapuram",
+  "Athirappilly",
+  "Thrissur",
+  "Mysuru",
+  "Coorg",
+  "Chikmagalur",
+  "Hampi",
+  "Madurai",
+  "Ooty",
+  "Kodaikanal",
+  "Chettinad",
+];
+
 export const BUSINESS_INFO = {
   name: BRAND_NAME,
-  legalName: "Journeys by Jibu Thomas Tour Operator & Destination Management",
+  legalName: "Journeys by Jibu Thomas",
   alternateName: "Journeys by Jibu",
   url: SITE_URL,
   logo: `${SITE_URL}/images/logo.webp`,
   image: `${SITE_URL}/images/loading-screen-bg.webp`,
-  telephone: "+91 98470 30110",
-  email: "hello@journeysbyjibuthomas.com",
+  telephone: siteConfig.contact.phoneDisplay,
+  email: siteConfig.contact.email,
   founder: {
     "@type": "Person",
     "@id": `${SITE_URL}/#founder`,
     name: FOUNDER_NAME,
     jobTitle: FOUNDER_TITLE,
     description:
-      "Founder & Travel Curator based in Calicut (Kozhikode), Kerala, specialising in personalised, private, chauffeur-driven journeys across Kerala and South India.",
+      "Founder & Travel Curator based in Calicut (Kozhikode), Kerala, specialising in personalised, private, chauffeur-driven journeys across Malabar, Kerala, and South India.",
     url: `${SITE_URL}/about`,
-    sameAs: [
-      "https://www.linkedin.com/in/jibutravels",
-      "https://www.instagram.com/journeysbyjibu",
-    ],
   },
   address: {
     "@type": "PostalAddress",
     streetAddress: "Calicut (Kozhikode)",
     addressLocality: "Kozhikode",
-    addressRegion: "Kerala",
+    addressRegion: "KL",
     postalCode: "673001",
     addressCountry: "IN",
   },
@@ -47,6 +141,7 @@ export const BUSINESS_INFO = {
     longitude: 75.7804,
   },
   areaServed: [
+    ...LOCAL_CITIES_SERVED.map((city) => ({ "@type": "City", name: city })),
     { "@type": "AdministrativeArea", name: "Kerala" },
     { "@type": "AdministrativeArea", name: "Tamil Nadu" },
     { "@type": "AdministrativeArea", name: "Karnataka" },
@@ -54,7 +149,7 @@ export const BUSINESS_INFO = {
   ],
   priceRange: "$$ - $$$$",
   currenciesAccepted: "INR, USD, EUR, GBP, AUD, AED",
-  paymentAccepted: "Bank Transfer, Credit Card, Wire Transfer",
+  paymentAccepted: "Bank Transfer, Credit Card, Wire Transfer, UPI",
   openingHoursSpecification: [
     {
       "@type": "OpeningHoursSpecification",
@@ -65,17 +160,174 @@ export const BUSINESS_INFO = {
         "Thursday",
         "Friday",
         "Saturday",
-        "Sunday",
       ],
-      opens: "08:00",
-      closes: "20:00",
+      opens: "09:00",
+      closes: "19:00",
     },
   ],
-  sameAs: [
-    "https://instagram.com/journeysbyjibu",
-    "https://facebook.com/journeysbyjibu",
-  ],
+  sameAs: [] as string[],
 };
+
+/** Collects only genuine verified non-empty profile URLs (zero broken placeholder links). */
+export function resolveVerifiedSameAsUrls(content?: any): string[] {
+  const urls = new Set<string>();
+  const contact = resolveContactInfo(content?.contactInfo);
+  const footer = resolveFooterContent(content?.footerContent);
+
+  if (contact.googleBusinessProfileUrl) urls.add(contact.googleBusinessProfileUrl);
+  if (contact.tripAdvisorUrl) urls.add(contact.tripAdvisorUrl);
+
+  for (const s of footer.socialLinks || []) {
+    if (s?.active !== false && s?.url?.trim()) {
+      urls.add(s.url.trim());
+    }
+  }
+  return Array.from(urls);
+}
+
+/** Builds live LocalBusiness + TravelAgency + WebSite JSON-LD graph. */
+export function buildRootJsonLdGraph(content?: any) {
+  const contact = resolveContactInfo(content?.contactInfo);
+  const sameAs = resolveVerifiedSameAsUrls(content);
+
+  const publishedReviews = Array.isArray(content?.reviews)
+    ? content.reviews.filter((r: any) => isGenuinePublishedReview(r))
+    : [];
+
+  const aggregateRating =
+    publishedReviews.length > 0
+      ? {
+          "@type": "AggregateRating",
+          ratingValue: (
+            publishedReviews.reduce(
+              (acc: number, r: any) => acc + (Number(r.rating) || 5),
+              0
+            ) / publishedReviews.length
+          ).toFixed(1),
+          reviewCount: publishedReviews.length,
+          bestRating: 5,
+          worstRating: 1,
+        }
+      : undefined;
+
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": ["TravelAgency", "LocalBusiness", "ProfessionalService"],
+        "@id": `${SITE_URL}/#organization`,
+        name: BRAND_NAME,
+        legalName: BRAND_NAME,
+        alternateName: ["JBJT", "Journeys by Jibu"],
+        url: SITE_URL,
+        logo: BUSINESS_INFO.logo,
+        image: BUSINESS_INFO.image,
+        description:
+          "Owner-led Calicut (Kozhikode) and Kerala private travel company run by Jibu Thomas. Personalised, chauffeur-driven holidays across Malabar, Kerala, Tamil Nadu, and Karnataka with handpicked character stays.",
+        slogan: siteConfig.brand.tagline,
+        founder: {
+          ...BUSINESS_INFO.founder,
+          ...(sameAs.length > 0 ? { sameAs } : {}),
+        },
+        telephone: contact.phoneNumber,
+        email: contact.email,
+        address: {
+          ...BUSINESS_INFO.address,
+          streetAddress: contact.address || "Calicut (Kozhikode), Kerala, India",
+        },
+        geo: BUSINESS_INFO.geo,
+        hasMap:
+          contact.googleBusinessProfileUrl ||
+          "https://www.google.com/maps/search/?api=1&query=Kozhikode+Kerala+India",
+        areaServed: BUSINESS_INFO.areaServed,
+        serviceArea: {
+          "@type": "GeoCircle",
+          geoMidpoint: BUSINESS_INFO.geo,
+          geoRadius: 500000,
+        },
+        knowsAbout: [
+          "Calicut and Malabar Heritage Travel",
+          "Private Chauffeur-Driven Kerala Tours",
+          "Wayanad & Munnar Tea Estate Stays",
+          "Alleppey & Kumarakom Backwater Houseboats",
+          "Kochi, Kannur & Thalassery Cultural Circuits",
+          "South India Cross-Border Routes (Tamil Nadu & Karnataka)",
+          "Custom Family, Couple & Senior-Friendly Kerala Holidays",
+        ],
+        contactPoint: [
+          {
+            "@type": "ContactPoint",
+            contactType: "customer service",
+            telephone: contact.phoneNumber,
+            email: contact.email,
+            areaServed: ["IN", "Worldwide"],
+            availableLanguage: ["English", "Malayalam", "Hindi"],
+          },
+        ],
+        priceRange: BUSINESS_INFO.priceRange,
+        currenciesAccepted: BUSINESS_INFO.currenciesAccepted,
+        paymentAccepted: BUSINESS_INFO.paymentAccepted,
+        openingHoursSpecification: BUSINESS_INFO.openingHoursSpecification,
+        ...(sameAs.length > 0 ? { sameAs } : {}),
+        ...(aggregateRating ? { aggregateRating } : {}),
+        hasOfferCatalog: {
+          "@type": "OfferCatalog",
+          name: "Calicut, Kerala & South India Private Travel Services",
+          itemListElement: [
+            {
+              "@type": "Offer",
+              itemOffered: {
+                "@type": "Service",
+                name: "Private Chauffeur-Driven Kerala & Malabar Tours",
+                areaServed: "Kerala, Tamil Nadu, Karnataka",
+                description:
+                  "Comfortable air-conditioned cars, SUVs, and tempo travellers with experienced English-speaking chauffeurs starting from Calicut (CCJ), Kochi (COK), or Trivandrum (TRV).",
+              },
+            },
+            {
+              "@type": "Offer",
+              itemOffered: {
+                "@type": "Service",
+                name: "Tailor-Made Multi-Day Kerala & South India Itineraries",
+                areaServed: "Kerala & South India",
+                description:
+                  "Individually paced itineraries across Munnar, Wayanad, Alleppey, Kumarakom, Fort Kochi, Kannur, Bekal, Mysuru, Coorg, Hampi, and Madurai.",
+              },
+            },
+            {
+              "@type": "Offer",
+              itemOffered: {
+                "@type": "Service",
+                name: "Handpicked Heritage Bungalows, Resorts & Backwater Stays",
+                areaServed: "Kerala & South India",
+                description:
+                  "Personally matched tea planters' bungalows, heritage homes, boutique resorts, and private houseboats suited to your pace and comfort.",
+              },
+            },
+          ],
+        },
+      },
+      {
+        "@type": "WebSite",
+        "@id": `${SITE_URL}/#website`,
+        url: SITE_URL,
+        name: BRAND_NAME,
+        inLanguage: "en-IN",
+        publisher: {
+          "@id": `${SITE_URL}/#organization`,
+        },
+        potentialAction: {
+          "@type": "SearchAction",
+          target: {
+            "@type": "EntryPoint",
+            urlTemplate: `${SITE_URL}/blog?q={search_term_string}`,
+          },
+          "query-input": "required name=search_term_string",
+        },
+      },
+    ],
+  };
+}
 
 /**
  * Clean canonical URL generator

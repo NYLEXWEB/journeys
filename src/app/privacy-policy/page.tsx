@@ -6,7 +6,7 @@ import { INITIAL_POLICIES } from "@/data/policies";
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: "Privacy Policy | Journeys by Jibu Thomas",
+  title: "Privacy Policy",
   description:
     "How Journeys by Jibu Thomas handles personal travel enquiry details, itinerary preferences, and communication privacy.",
   alternates: { canonical: "/privacy-policy" },

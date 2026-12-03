@@ -7,32 +7,34 @@ import JournalClient from "./JournalClient";
 import { generateBreadcrumbSchema, SITE_URL } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "Kerala Travel Planning Guide & Dispatches | Jibu Thomas",
+  title: "Kerala & South India Travel Planning Guide",
   description:
-    "Expert, unhurried guidance on planning your trip to Kerala and South India. Best seasons to visit, realistic travel times, boutique stay standards, and slow travel advice by founder Jibu Thomas.",
+    "Unhurried, practical guidance on planning your trip across Calicut, Malabar, Kerala & South India: best seasons, realistic driving times, stays, and routes by Jibu Thomas.",
   keywords: [
     "Kerala travel guide",
     "Best time to visit Kerala",
     "How many days in Kerala",
     "Munnar vs Wayanad",
-    "Kerala houseboat etiquette",
-    "Kerala family vacation advice",
+    "Calicut Kozhikode travel tips",
+    "Kerala houseboat guide",
+    "Kerala family holiday planning",
   ],
   alternates: {
     canonical: "/journal",
   },
   openGraph: {
-    title: "Kerala Travel Planning Guide & Dispatches | Journeys by Jibu Thomas",
+    title: "Kerala & South India Travel Planning Guide | Journeys by Jibu Thomas",
     description:
-      "Expert editorial guides to Kerala: Munnar vs Wayanad, houseboat etiquette, monsoon travel, and family advice by a local founder.",
+      "Practical guides to Kerala & Malabar: Munnar vs Wayanad, houseboat stays, monsoon seasons, and route pacing by a Calicut-based founder.",
     url: `${SITE_URL}/journal`,
     type: "website",
+    locale: "en_IN",
     images: [
       {
         url: "/images/generated/tea-plantation-approach.webp",
         width: 1200,
         height: 630,
-        alt: "Kerala travel planning guide and advice",
+        alt: "Kerala & South India travel planning guide",
       },
     ],
   },

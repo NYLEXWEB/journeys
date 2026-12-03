@@ -6,7 +6,7 @@ import { INITIAL_POLICIES } from "@/data/policies";
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: "Terms & Conditions | Journeys by Jibu Thomas",
+  title: "Terms & Conditions",
   description:
     "General terms and service framework for bespoke private journeys curated by Journeys by Jibu Thomas across Kerala and South India.",
   alternates: { canonical: "/terms-and-conditions" },

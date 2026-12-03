@@ -25,6 +25,8 @@ import {
   isPubliclyPublished,
   resolveContactInfo,
 } from "@/lib/businessConfig";
+import { generateBreadcrumbSchema, SITE_URL } from "@/lib/seo";
+import { generateDestinationDetailSchema } from "@/lib/schemas";
 
 export const dynamic = "force-dynamic";
 
@@ -46,15 +48,47 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   if (!dest) {
     return {
-      title: "Destination Not Found | Journeys by Jibu Thomas",
+      title: "Destination Not Found",
       robots: { index: false, follow: true },
     };
   }
 
+  const placeTitle = `${dest.name}, ${dest.state} — Private Chauffeur Travel Guide`;
+  const desc =
+    dest.shortVibe ||
+    dest.overview ||
+    `Explore ${dest.name} (${dest.region}, ${dest.state}) with private chauffeur-driven journeys curated from Calicut by Jibu Thomas.`;
+  const imgUrl = dest.image?.startsWith("http")
+    ? dest.image
+    : `${SITE_URL}${dest.image || "/images/generated/tea-plantation-approach.webp"}`;
+
   return {
-    title: `${dest.name}, ${dest.state} | Journeys by Jibu Thomas`,
-    description: dest.shortVibe || dest.overview,
+    title: placeTitle,
+    description: desc,
+    keywords: [
+      `${dest.name} tour`,
+      `${dest.name} ${dest.state} private holiday`,
+      `${dest.name} tour from Calicut`,
+      `${dest.name} chauffeur tour`,
+      `${dest.region} ${dest.state} travel guide`,
+      `Handpicked stays in ${dest.name}`,
+      "Journeys by Jibu Thomas",
+    ],
     alternates: { canonical: `/destinations/${dest.id}` },
+    openGraph: {
+      title: `${placeTitle} | Journeys by Jibu Thomas`,
+      description: desc,
+      url: `${SITE_URL}/destinations/${dest.id}`,
+      type: "article",
+      locale: "en_IN",
+      images: [{ url: imgUrl, width: 1200, height: 630, alt: `${dest.name}, ${dest.state}` }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${dest.name}, ${dest.state} | Journeys by Jibu Thomas`,
+      description: desc,
+      images: [imgUrl],
+    },
   };
 }
 
@@ -122,9 +156,23 @@ export default async function DestinationDetailPage({ params }: Props) {
   );
 
   const destinationFaqs = Array.isArray(dest.faqs) ? dest.faqs.filter((f: any) => f?.question && f?.answer) : [];
+  const destSchema = generateDestinationDetailSchema(dest);
+  const breadcrumbSchema = generateBreadcrumbSchema([
+    { name: "Home", path: "/" },
+    { name: "Destinations", path: "/destinations" },
+    { name: `${dest.name}, ${dest.state}`, path: `/destinations/${dest.id}` },
+  ]);
 
   return (
     <div className="min-h-screen bg-[#FFFCF5] text-[#242424] flex flex-col font-sans selection:bg-[#183D2B] selection:text-[#FFFCF5]">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(destSchema) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+      />
       <Navbar />
 
       <main className="flex-1 pt-28 sm:pt-36 pb-20">

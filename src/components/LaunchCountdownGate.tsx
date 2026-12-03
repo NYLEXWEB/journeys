@@ -4,10 +4,77 @@ import React, { useEffect, useMemo, useState } from "react";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, Compass, Sparkles } from "lucide-react";
-import { siteConfig } from "@/config/siteConfig";
 import { useWebsiteContent } from "@/hooks/useWebsiteContent";
 import { buildWhatsAppUrl, resolveContactInfo } from "@/lib/businessConfig";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
+
+// ============================================================================
+// EDIT LAUNCH DATE & TIME HERE (IST / +05:30)
+// ----------------------------------------------------------------------------
+// 1. To change the publish time, just update `publishAtIso`:
+//    Format: "YYYY-MM-DDTHH:mm:ss+05:30" (24-hour clock in IST)
+//    Examples:
+//      - 12:30 AM IST -> "2026-12-04T00:30:00+05:30"
+//      -  1:00 AM IST -> "2026-12-04T01:00:00+05:30"
+//      -  9:30 AM IST -> "2026-12-04T09:30:00+05:30"
+//      -  8:00 PM IST -> "2026-12-04T20:00:00+05:30"
+// 2. All "12:30 AM IST" & date labels on screen update automatically!
+// 3. To turn off the countdown anytime, set `enabled: false`.
+// ============================================================================
+export const LAUNCH_COUNTDOWN_CONFIG = {
+  enabled: true,
+  publishAtIso: "2026-12-04T00:30:00+05:30",
+  eyebrow: "Calicut · Kerala & South India",
+  headingLead: "Your Unhurried Journey",
+  subtitle:
+    "Private, tailor-made, chauffeur-driven journeys personally curated by Jibu Thomas. The website opens automatically in moments.",
+  // Optional manual text overrides (leave empty "" to auto-generate from `publishAtIso`)
+  customHeadingAccent: "",
+  customBadgeLabel: "",
+} as const;
+
+const MONTH_SHORT_NAMES = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+] as const;
+
+/** Formats an ISO timestamp deterministically in IST (+05:30) for SSR + client consistency. */
+function formatIstLaunchLabels(iso: string) {
+  const epochMs = Date.parse(iso);
+  if (!Number.isFinite(epochMs)) {
+    return {
+      shortTime: "12:30 AM",
+      timeWithZone: "12:30 AM IST",
+      badgeLabel: LAUNCH_COUNTDOWN_CONFIG.customBadgeLabel || "Launching Soon",
+      headingAccent: LAUNCH_COUNTDOWN_CONFIG.customHeadingAccent || "Unfolds Soon.",
+    };
+  }
+  const istShifted = new Date(epochMs + 330 * 60 * 1000);
+  const hour24 = istShifted.getUTCHours();
+  const minute = String(istShifted.getUTCMinutes()).padStart(2, "0");
+  const period = hour24 >= 12 ? "PM" : "AM";
+  const hour12 = hour24 % 12 === 0 ? 12 : hour24 % 12;
+  const shortTime = `${hour12}:${minute} ${period}`;
+  const timeWithZone = `${shortTime} IST`;
+  const dateText = `${istShifted.getUTCDate()} ${MONTH_SHORT_NAMES[istShifted.getUTCMonth()]} ${istShifted.getUTCFullYear()}`;
+
+  return {
+    shortTime,
+    timeWithZone,
+    badgeLabel: LAUNCH_COUNTDOWN_CONFIG.customBadgeLabel || `${timeWithZone} · ${dateText}`,
+    headingAccent: LAUNCH_COUNTDOWN_CONFIG.customHeadingAccent || `Unfolds at ${shortTime}.`,
+  };
+}
 
 interface CountdownBreakdown {
   totalMs: number;
@@ -112,11 +179,13 @@ export default function LaunchCountdownGate({
     Boolean(pathname?.startsWith("/admin")) ||
     Boolean(pathname?.startsWith("/api"));
 
-  const targetMs = useMemo(
-    () => Date.parse(siteConfig.launch.publishAtIso),
-    []
-  );
-  const isValidTarget = Number.isFinite(targetMs) && siteConfig.launch.enabled;
+  const effectiveIso = process.env.NEXT_PUBLIC_LAUNCH_AT || LAUNCH_COUNTDOWN_CONFIG.publishAtIso;
+  const effectiveEnabled =
+    LAUNCH_COUNTDOWN_CONFIG.enabled && process.env.NEXT_PUBLIC_LAUNCH_ENABLED !== "false";
+
+  const targetMs = useMemo(() => Date.parse(effectiveIso), [effectiveIso]);
+  const istLabels = useMemo(() => formatIstLaunchLabels(effectiveIso), [effectiveIso]);
+  const isValidTarget = Number.isFinite(targetMs) && effectiveEnabled;
 
   // Detect preview query param (?preview-launch=1) safely after mount
   const [isPreviewMode, setIsPreviewMode] = useState(false);
@@ -264,7 +333,7 @@ export default function LaunchCountdownGate({
 
               <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#0F291C]/80 border border-[#C49A58]/40 text-[10px] sm:text-[11px] uppercase tracking-[0.2em] text-[#E9E0D2] font-medium">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#C49A58] animate-pulse" />
-                <span>{siteConfig.launch.displayTimeLabel}</span>
+                <span suppressHydrationWarning>{istLabels.badgeLabel}</span>
               </div>
             </header>
 
@@ -304,20 +373,22 @@ export default function LaunchCountdownGate({
                   <div className="space-y-3 sm:space-y-4 max-w-2xl">
                     <div className="inline-flex items-center gap-2.5 text-[10.5px] sm:text-xs uppercase tracking-[0.24em] text-[#C49A58] font-medium">
                       <span className="h-[1px] w-6 bg-[#C49A58]/50" />
-                      <span>Calicut &middot; Kerala &amp; South India</span>
+                      <span>{LAUNCH_COUNTDOWN_CONFIG.eyebrow}</span>
                       <span className="h-[1px] w-6 bg-[#C49A58]/50" />
                     </div>
 
                     <h1 className="font-serif font-light text-[2rem] min-[400px]:text-4xl sm:text-5xl lg:text-[3.6rem] text-[#FFFCF5] tracking-[-0.02em] leading-[1.12] drop-shadow-[0_4px_24px_rgba(0,0,0,0.45)]">
-                      Your Unhurried Journey{" "}
-                      <span className="block sm:inline italic font-normal text-[#E9E0D2]">
-                        Unfolds at 12:30 AM.
+                      {LAUNCH_COUNTDOWN_CONFIG.headingLead}{" "}
+                      <span
+                        suppressHydrationWarning
+                        className="block sm:inline italic font-normal text-[#E9E0D2]"
+                      >
+                        {istLabels.headingAccent}
                       </span>
                     </h1>
 
                     <p className="text-xs sm:text-sm md:text-base text-[#FFFCF5]/80 font-light leading-relaxed max-w-xl mx-auto">
-                      Private, tailor-made, chauffeur-driven journeys personally curated by Jibu Thomas.
-                      The website opens automatically in moments.
+                      {LAUNCH_COUNTDOWN_CONFIG.subtitle}
                     </p>
                   </div>
 
@@ -365,7 +436,7 @@ export default function LaunchCountdownGate({
                         <Compass className="w-3 h-3 text-[#C49A58]" />
                         <span>Auto-Publish Ready</span>
                       </span>
-                      <span>12:30 AM IST</span>
+                      <span suppressHydrationWarning>{istLabels.timeWithZone}</span>
                     </div>
                   </div>
                 </>

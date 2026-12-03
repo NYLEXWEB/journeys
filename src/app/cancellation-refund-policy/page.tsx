@@ -6,7 +6,7 @@ import { INITIAL_POLICIES } from "@/data/policies";
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: "Cancellation & Refund Policy | Journeys by Jibu Thomas",
+  title: "Cancellation & Refund Policy",
   description:
     "Transparent framework for itinerary modifications, postponements, cancellations, and applicable supplier refunds.",
   alternates: { canonical: "/cancellation-refund-policy" },

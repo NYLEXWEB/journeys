@@ -17,6 +17,8 @@ import {
   isPubliclyPublished,
   resolveContactInfo,
 } from "@/lib/businessConfig";
+import { generateBreadcrumbSchema, SITE_URL } from "@/lib/seo";
+import { generateExperienceDetailSchema } from "@/lib/schemas";
 
 export const dynamic = "force-dynamic";
 
@@ -38,15 +40,42 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   if (!exp) {
     return {
-      title: "Experience Not Found | Journeys by Jibu Thomas",
+      title: "Experience Not Found",
       robots: { index: false, follow: true },
     };
   }
 
+  const place = exp.locations || exp.location || "Kerala & South India";
+  const pageTitle = `${exp.title} — ${place}`;
+  const imgUrl = exp.image?.startsWith("http")
+    ? exp.image
+    : `${SITE_URL}${exp.image || "/images/generated/coastal-varkala.webp"}`;
+
   return {
-    title: `${exp.title} | Journeys by Jibu Thomas`,
+    title: pageTitle,
     description: exp.description,
+    keywords: [
+      exp.title,
+      `${exp.title} Kerala`,
+      `${place} private experiences`,
+      "Calicut Kerala private tour experiences",
+      "Journeys by Jibu Thomas",
+    ],
     alternates: { canonical: `/experiences/${exp.id}` },
+    openGraph: {
+      title: `${exp.title} | Journeys by Jibu Thomas`,
+      description: exp.description,
+      url: `${SITE_URL}/experiences/${exp.id}`,
+      type: "article",
+      locale: "en_IN",
+      images: [{ url: imgUrl, width: 1200, height: 630, alt: exp.title }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${exp.title} | Journeys by Jibu Thomas`,
+      description: exp.description,
+      images: [imgUrl],
+    },
   };
 }
 
@@ -105,9 +134,23 @@ export default async function ExperienceDetailPage({ params }: Props) {
     contact,
     `Hello Jibu, I would like to include "${exp.title}" in my South India itinerary.`
   );
+  const expSchema = generateExperienceDetailSchema(exp);
+  const breadcrumbSchema = generateBreadcrumbSchema([
+    { name: "Home", path: "/" },
+    { name: "Experiences", path: "/experiences" },
+    { name: exp.title, path: `/experiences/${exp.id}` },
+  ]);
 
   return (
     <div className="min-h-screen bg-[#FFFCF5] text-[#242424] flex flex-col font-sans selection:bg-[#183D2B] selection:text-[#FFFCF5]">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(expSchema) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+      />
       <Navbar />
 
       <main className="flex-1 pt-28 sm:pt-36 pb-20">

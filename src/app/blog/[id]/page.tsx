@@ -59,7 +59,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   if (!article) {
     return {
-      title: "Story Not Found | Journeys by Jibu Thomas",
+      title: "Story Not Found",
       robots: { index: false, follow: true },
     };
   }
@@ -69,17 +69,25 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     : `${SITE_URL}${article.image}`;
 
   return {
-    title: `${article.title} | Kerala Travel Journal`,
+    title: `${article.title} — Kerala Travel Story`,
     description: article.summary,
+    keywords: [
+      article.title,
+      article.category || "Kerala Travel Guide",
+      "Kerala & Malabar travel guide",
+      "Calicut Kerala travel advice",
+      "Journeys by Jibu Thomas",
+    ],
     alternates: {
       canonical: `/blog/${article.id}`,
     },
     authors: [{ name: article.author || "Jibu Thomas", url: `${SITE_URL}/about` }],
     openGraph: {
-      title: `${article.title} | Kerala Travel Journal`,
+      title: `${article.title} | Journeys by Jibu Thomas`,
       description: article.summary,
       url: `${SITE_URL}/blog/${article.id}`,
       type: "article",
+      locale: "en_IN",
       publishedTime: article.publishedDate || "2026-01-15T08:00:00+05:30",
       authors: [article.author || "Jibu Thomas"],
       images: [
@@ -93,7 +101,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     },
     twitter: {
       card: "summary_large_image",
-      title: article.title,
+      title: `${article.title} | Journeys by Jibu Thomas`,
       description: article.summary,
       images: [imageUrl],
     },

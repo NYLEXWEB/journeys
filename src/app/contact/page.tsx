@@ -1,43 +1,44 @@
 import React from "react";
 import type { Metadata } from "next";
 import ContactClient from "./ContactClient";
-import { generateBreadcrumbSchema, SITE_URL, BUSINESS_INFO } from "@/lib/seo";
+import { generateBreadcrumbSchema, SITE_URL } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "Contact Atelier & Consultation | Journeys by Jibu Thomas",
+  title: "Contact & Direct Consultation — Calicut & Kerala Travel Desk",
   description:
-    "Direct personal consultation with Kerala travel architect Jibu Thomas. Begin your custom South India holiday planning via WhatsApp or enquiry form with 100% direct founder accountability.",
+    "Speak directly with Jibu Thomas in Calicut (Kozhikode), Kerala. Plan private, chauffeur-driven holidays across Malabar, Kerala, Tamil Nadu & Karnataka via WhatsApp, phone, or enquiry form.",
   keywords: [
-    "Contact Jibu Thomas",
+    "Contact Jibu Thomas Calicut",
+    "Tour operator Kozhikode contact",
     "Kerala travel consultation",
     "Plan bespoke Kerala trip",
-    "Kerala luxury travel advisor",
-    "South India travel designer",
-    "WhatsApp Kerala travel concierge",
+    "Calicut private tour planner phone",
+    "WhatsApp Kerala travel planner",
   ],
   alternates: {
     canonical: "/contact",
   },
   openGraph: {
-    title: "Contact & Bespoke Journey Planning | Journeys by Jibu Thomas",
+    title: "Contact & Private Consultation | Journeys by Jibu Thomas",
     description:
-      "Connect directly with founder Jibu Thomas. Tailor-made itineraries, handpicked boutique stays, and dedicated private chauffeurs across Kerala.",
+      "Connect directly with Jibu Thomas in Calicut (Kozhikode) for tailor-made itineraries, handpicked stays, and private chauffeurs across Kerala.",
     url: `${SITE_URL}/contact`,
     type: "website",
+    locale: "en_IN",
     images: [
       {
         url: "/images/loading-screen-bg.webp",
         width: 1200,
         height: 630,
-        alt: "Contact Journeys by Jibu Thomas - Kerala Travel Atelier",
+        alt: "Contact Journeys by Jibu Thomas in Calicut, Kerala",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Contact Atelier | Journeys by Jibu Thomas",
+    title: "Contact & Consultation | Journeys by Jibu Thomas",
     description:
-      "Direct consultation with founder Jibu Thomas. Tailor-made itineraries across Kerala and South India.",
+      "Direct consultation with Jibu Thomas in Calicut for tailor-made Kerala & South India journeys.",
     images: ["/images/loading-screen-bg.webp"],
   },
 };
@@ -45,7 +46,7 @@ export const metadata: Metadata = {
 export default function ContactPage() {
   const breadcrumbSchema = generateBreadcrumbSchema([
     { name: "Home", path: "/" },
-    { name: "Contact Atelier", path: "/contact" },
+    { name: "Contact", path: "/contact" },
   ]);
 
   const contactPageSchema = {
@@ -55,16 +56,9 @@ export default function ContactPage() {
     url: `${SITE_URL}/contact`,
     name: "Contact Journeys by Jibu Thomas",
     description:
-      "Direct personal consultation with founder Jibu Thomas for tailor-made Kerala holidays and private chauffeur journeys.",
+      "Direct personal consultation with Jibu Thomas in Calicut (Kozhikode) for tailor-made Kerala holidays and private chauffeur journeys.",
     isPartOf: { "@id": `${SITE_URL}/#website` },
-    mainEntity: {
-      "@type": "TravelAgency",
-      "@id": `${SITE_URL}/#organization`,
-      name: BUSINESS_INFO.name,
-      telephone: BUSINESS_INFO.telephone,
-      email: BUSINESS_INFO.email,
-      address: BUSINESS_INFO.address,
-    },
+    mainEntity: { "@id": `${SITE_URL}/#organization` },
   };
 
   return (

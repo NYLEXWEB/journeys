@@ -6,50 +6,53 @@ import FloatingWhatsApp from "@/components/FloatingWhatsApp";
 import JourneysClient from "./JourneysClient";
 import { SIGNATURE_JOURNEYS } from "@/data/journeys";
 import { generateJourneysSchema } from "@/lib/schemas";
-import { generateBreadcrumbSchema, SITE_URL } from "@/lib/seo";
+import { generateBreadcrumbSchema, LOCAL_SEO_KEYWORDS, SITE_URL } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "Bespoke Kerala & South India Private Journeys | Tailor-Made Holidays",
+  title: "Tailor-Made Kerala & South India Private Chauffeur Itineraries",
   description:
-    "Explore 5 signature journeys across Kerala, Tamil Nadu, and Karnataka. Privately designed by founder Jibu Thomas with handpicked heritage retreats, unhurried pacing, and dedicated private chauffeurs.",
+    "Explore private chauffeur-driven multi-day routes across Calicut, Malabar, Munnar, Wayanad, Alleppey, Kochi, Tamil Nadu & Karnataka — planned personally by Jibu Thomas.",
   keywords: [
-    "Bespoke Kerala journeys",
-    "Private chauffeur tour Kerala",
-    "Classic Kerala leisure itinerary",
-    "Romantic Kerala honeymoon escapes",
-    "Family holiday Kerala senior friendly",
-    "South India heritage tour itinerary",
-    "Western Ghats wildlife safari",
+    ...LOCAL_SEO_KEYWORDS.coreLocal.slice(0, 10),
+    ...LOCAL_SEO_KEYWORDS.southIndiaAndThemes.slice(0, 8),
   ],
   alternates: {
     canonical: "/journeys",
   },
   openGraph: {
-    title: "Bespoke Kerala & South India Journeys | Journeys by Jibu Thomas",
+    title: "Tailor-Made Kerala & South India Private Journeys | Journeys by Jibu Thomas",
     description:
-      "Handcrafted travel itineraries across Kerala, Tamil Nadu, and Karnataka. Dedicated private chauffeurs, boutique plantation bungalows, and authentic backwater houseboats.",
+      "Handcrafted multi-day private chauffeur itineraries across Kerala, Malabar, Tamil Nadu, and Karnataka with handpicked character stays.",
     url: `${SITE_URL}/journeys`,
     type: "website",
+    locale: "en_IN",
     images: [
       {
         url: "/images/generated/houseboat-backwaters.webp",
         width: 1200,
         height: 630,
-        alt: "Private luxury houseboat in Kerala backwaters",
+        alt: "Private houseboat & chauffeur holiday across Kerala",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Bespoke Kerala & South India Journeys | Journeys by Jibu Thomas",
+    title: "Tailor-Made Kerala & South India Journeys | Journeys by Jibu Thomas",
     description:
-      "Privately designed South India travel itineraries by founder Jibu Thomas.",
+      "Privately planned chauffeur-driven South India itineraries from Calicut by founder Jibu Thomas.",
     images: ["/images/generated/houseboat-backwaters.webp"],
   },
 };
 
-export default function JourneysPage() {
-  const journeysSchema = generateJourneysSchema(SIGNATURE_JOURNEYS);
+import { getLiveWebsiteContent } from "@/lib/contentService";
+import { isPubliclyPublished } from "@/lib/businessConfig";
+
+export default async function JourneysPage() {
+  const content = await getLiveWebsiteContent();
+  const list = (
+    content.journeys?.length ? content.journeys : SIGNATURE_JOURNEYS
+  ).filter((j) => isPubliclyPublished(j));
+  const journeysSchema = generateJourneysSchema(list);
   const breadcrumbSchema = generateBreadcrumbSchema([
     { name: "Home", path: "/" },
     { name: "Bespoke Journeys", path: "/journeys" },

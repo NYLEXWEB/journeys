@@ -9,39 +9,42 @@ import { generateBreadcrumbSchema, SITE_URL } from "@/lib/seo";
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: "Kerala Travel Blog & Journal | Stories & Field Dispatches by Jibu Thomas",
+  title: "Kerala Travel Blog & Malabar Stories",
   description:
-    "Expert travel stories, packing guidance, seasonal advice, and destination perspectives from Kerala bespoke travel designer Jibu Thomas.",
+    "Stories, seasonal travel notes, packing advice, and regional guides across Calicut (Kozhikode), Malabar, Kerala, and South India — curated by Jibu Thomas.",
   keywords: [
     "Kerala travel blog",
+    "Malabar travel stories",
+    "Calicut Kozhikode guide",
     "Munnar travel guide",
     "Kerala monsoon travel tips",
-    "Kettuvallam wooden boat building",
+    "Kettuvallam houseboat story",
     "Kerala slow travel advice",
-    "South India travel stories",
+    "South India travel journal",
   ],
   alternates: {
     canonical: "/blog",
   },
   openGraph: {
-    title: "Kerala Travel Blog & Stories | Journeys by Jibu Thomas",
+    title: "Kerala Travel Blog & Malabar Stories | Journeys by Jibu Thomas",
     description:
-      "Authentic Kerala travel stories, destination insights, and itinerary guides curated by founder Jibu Thomas.",
+      "Kerala & Malabar travel stories, destination notes, and seasonal planning guidance by Jibu Thomas.",
     url: `${SITE_URL}/blog`,
     type: "website",
+    locale: "en_IN",
     images: [
       {
         url: "/images/generated/tea-plantation-approach.webp",
         width: 1200,
         height: 630,
-        alt: "Kerala travel blog and stories",
+        alt: "Kerala & Malabar travel blog",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Kerala Travel Blog & Stories | Journeys by Jibu Thomas",
-    description: "Travel stories and field perspectives from South India.",
+    title: "Kerala Travel Blog & Malabar Stories | Journeys by Jibu Thomas",
+    description: "Travel stories and field perspectives across Kerala & South India.",
     images: ["/images/generated/tea-plantation-approach.webp"],
   },
 };

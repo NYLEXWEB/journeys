@@ -275,7 +275,7 @@ export default function TravelJournal() {
                           />
                         )}
 
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-black/10 transition-opacity duration-500 group-hover:from-black/95" />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-black/15 transition-opacity duration-500 group-hover:from-black/45" />
                         <div className="spotlight-sheen absolute inset-0 z-10" />
 
                         {/* Top Issue & Read Time Row */}
@@ -293,23 +293,25 @@ export default function TravelJournal() {
                         {/* Animated Bronze Bottom Accent Bar */}
                         <div className="absolute inset-x-0 bottom-0 h-[3px] bg-[#C49A58] scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] z-20" />
 
-                        {/* Bottom Copy & Unfolding Teaser */}
-                        <div className="absolute inset-x-0 bottom-0 z-20 p-5 flex flex-col justify-end space-y-2 min-w-0">
-                          <span className="text-[10px] uppercase tracking-[0.18em] text-[#E9E0D2]/90 font-medium truncate">
-                            {article.category}
-                          </span>
+                        {/* Bottom Floating Translucent Card & Unfolding Teaser */}
+                        <div className="absolute inset-x-3 bottom-3 z-20 rounded-2xl bg-[#141210]/55 backdrop-blur-md border border-white/15 shadow-[0_12px_32px_rgba(0,0,0,0.35)] p-4 flex flex-col justify-end min-w-0 transition-colors duration-500 group-hover:bg-[#141210]/65 group-hover:border-white/25">
+                          <div className="space-y-1.5 min-w-0">
+                            <span className="block text-[10px] uppercase tracking-[0.18em] text-[#E9E0D2]/90 font-medium truncate">
+                              {article.category}
+                            </span>
 
-                          <h3 className="text-xl font-serif text-white font-normal leading-snug group-hover:text-[#E9E0D2] transition-colors line-clamp-3 break-words">
-                            {article.title}
-                          </h3>
+                            <h3 className="text-xl font-serif text-white font-normal leading-snug group-hover:text-[#E9E0D2] transition-colors line-clamp-3 break-words">
+                              {article.title}
+                            </h3>
 
-                          <div className="grid grid-rows-[0fr] group-hover:grid-rows-[1fr] transition-[grid-template-rows] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]">
-                            <p className="overflow-hidden text-xs text-white/80 font-light leading-relaxed opacity-0 group-hover:opacity-100 transition-opacity duration-500 line-clamp-2 pt-0.5">
-                              {article.summary}
-                            </p>
+                            <div className="grid grid-rows-[0fr] group-hover:grid-rows-[1fr] transition-[grid-template-rows] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]">
+                              <p className="overflow-hidden text-xs text-white/80 font-light leading-relaxed opacity-0 group-hover:opacity-100 transition-opacity duration-500 line-clamp-2 pt-0.5">
+                                {article.summary}
+                              </p>
+                            </div>
                           </div>
 
-                          <div className="pt-1">
+                          <div className="mt-3 pt-2.5 border-t border-white/15">
                             <span className="editorial-link text-[11px] uppercase tracking-[0.18em] font-medium text-[#E9E0D2] group-hover:text-white transition-colors">
                               <span>Read Story</span>
                               <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />

@@ -303,7 +303,7 @@ export function AdminStayVisualCard({
         {/* Architectural Photo Frame */}
         <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#183D2B]/10 border-b border-[#E9E0D2]">
           <img
-            src={stay.image || "/images/WAYS TO TRAVEL & STAYS/30.jpg"}
+            src={stay.image || "/images/ways-to-travel/30.jpg"}
             alt={stay.name || "Handpicked stay"}
             className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
           />
@@ -496,7 +496,7 @@ export function AdminServicesStagePreview({
         <div className="lg:col-span-4 order-3">
           <div className="relative h-56 sm:h-64 lg:h-full min-h-[240px] rounded-xl overflow-hidden border border-[#E9E0D2] bg-[#183D2B]">
             <img
-              src={current.image || "/images/WAYS TO TRAVEL & STAYS/29.jpg"}
+              src={current.image || "/images/ways-to-travel/29.jpg"}
               alt={current.title || "Travel style"}
               className="w-full h-full object-cover"
             />
@@ -532,7 +532,7 @@ export function AdminServiceVisualCard({
       <div className="flex-1 flex flex-col">
         <div className="relative aspect-[16/10] w-full bg-[#183D2B]/10 overflow-hidden border-b border-[#E9E0D2]">
           <img
-            src={srv.image || "/images/WAYS TO TRAVEL & STAYS/29.jpg"}
+            src={srv.image || "/images/ways-to-travel/29.jpg"}
             alt={srv.title || "Travel Style"}
             className="w-full h-full object-cover"
           />

@@ -20,9 +20,9 @@ import {
 } from "@/lib/businessConfig";
 import { Clock, ArrowUpRight, CheckCircle2, Sparkles } from "lucide-react";
 import { generateArticleSchema } from "@/lib/schemas";
-import { generateBreadcrumbSchema, SITE_URL } from "@/lib/seo";
+import { clampSeoText, generateBreadcrumbSchema, SITE_URL } from "@/lib/seo";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 interface Props {
   params: Promise<{ id: string }>;
@@ -68,9 +68,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     ? article.image
     : `${SITE_URL}${article.image}`;
 
+  const clampedDesc = clampSeoText(article.summary);
+
   return {
-    title: `${article.title} — Kerala Travel Story`,
-    description: article.summary,
+    title: article.title,
+    description: clampedDesc,
     keywords: [
       article.title,
       article.category || "Kerala Travel Guide",
@@ -84,10 +86,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     authors: [{ name: article.author || "Jibu Thomas", url: `${SITE_URL}/about` }],
     openGraph: {
       title: `${article.title} | Journeys by Jibu Thomas`,
-      description: article.summary,
+      description: clampedDesc,
       url: `${SITE_URL}/blog/${article.id}`,
       type: "article",
       locale: "en_IN",
+      alternateLocale: ["en_GB", "en_US", "en_AU"],
       publishedTime: article.publishedDate || "2026-01-15T08:00:00+05:30",
       authors: [article.author || "Jibu Thomas"],
       images: [
@@ -102,7 +105,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     twitter: {
       card: "summary_large_image",
       title: `${article.title} | Journeys by Jibu Thomas`,
-      description: article.summary,
+      description: clampedDesc,
       images: [imageUrl],
     },
   };

@@ -14,16 +14,16 @@ import { resolveFounderPortrait, siteConfig } from "@/config/siteConfig";
 import { generateBreadcrumbSchema, SITE_URL } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "About Jibu Thomas — Calicut & Kerala Private Travel Curator",
+  title: "About Jibu Thomas — Kerala Curator",
   description:
-    "Meet Jibu Thomas in Calicut (Kozhikode). Owner-led Kerala & South India private travel planner designing personalised, chauffeur-driven holidays across Malabar, Kerala, Tamil Nadu & Karnataka.",
+    "Meet founder Jibu Thomas in Calicut (Kozhikode). Owner-led private, chauffeur-driven holidays across Kerala, Wayanad & South India built at your own pace.",
   keywords: [
     "Jibu Thomas Kerala",
     "About Journeys by Jibu Thomas",
     "Calicut tour operator",
     "Kozhikode travel planner",
-    "Malabar private travel curator",
-    "Owner-led Kerala travel agency",
+    "Wayanad local travel expert",
+    "Owner-led Kerala private tour operator",
     "Private chauffeur Kerala holidays",
     "South India local tour planner",
   ],
@@ -31,12 +31,13 @@ export const metadata: Metadata = {
     canonical: "/about",
   },
   openGraph: {
-    title: "About Jibu Thomas — Calicut & Kerala Private Travel Curator",
+    title: "About Jibu Thomas — Kerala Curator | Journeys by Jibu Thomas",
     description:
-      "Calicut-based Kerala & South India boutique travel company led personally by Jibu Thomas — Travel, Tailored Around You.",
+      "Calicut-based Kerala, Wayanad & South India private tour operator led personally by Jibu Thomas — Travel, Tailored Around You.",
     url: `${SITE_URL}/about`,
     type: "profile",
     locale: "en_IN",
+    alternateLocale: ["en_GB", "en_US", "en_AU"],
     images: [
       {
         url: "/images/generated/fort-kochi-heritage.webp",
@@ -48,7 +49,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "About Jibu Thomas | Journeys by Jibu Thomas",
+    title: "About Jibu Thomas — Kerala Curator | Journeys by Jibu Thomas",
     description: "Calicut & Kerala owner-led private travel curation — Travel, Tailored Around You.",
     images: ["/images/generated/fort-kochi-heritage.webp"],
   },
@@ -417,7 +418,7 @@ export default async function AboutPage() {
                   className="pt-5 border-t border-[#E9E0D2]"
                 >
                   <CheckCircle2 className="w-4 h-4 text-[#8B5E35] mb-3" />
-                  <h4 className="text-lg font-serif text-[#183D2B] font-medium mb-1.5">{std.title}</h4>
+                  <h3 className="text-lg font-serif text-[#183D2B] font-medium mb-1.5">{std.title}</h3>
                   <p className="text-xs sm:text-sm text-[#242424]/75 font-light leading-relaxed">{std.desc}</p>
                 </div>
               ))}

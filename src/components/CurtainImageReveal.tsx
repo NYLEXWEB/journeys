@@ -3,7 +3,8 @@
 import React, { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
-import { motion, useScroll, useTransform, useReducedMotion } from "framer-motion";
+import { motion, useScroll, useTransform } from "framer-motion";
+import { useHydratedReducedMotion } from "@/hooks/useHydratedReducedMotion";
 import { useWebsiteContent } from "@/hooks/useWebsiteContent";
 import { CurtainWaveEdges, CurtainCaptionOverlay } from "./CurtainWaveEdges";
 
@@ -41,7 +42,7 @@ export default function CurtainImageReveal({
   const [shouldPreloadPortal, setShouldPreloadPortal] = useState(false);
   const [isActive, setIsActive] = useState(false);
   const spacerRef = useRef<HTMLDivElement>(null);
-  const shouldReduceMotion = useReducedMotion();
+  const shouldReduceMotion = useHydratedReducedMotion();
 
   const { scrollYProgress } = useScroll({
     target: spacerRef,
@@ -147,10 +148,13 @@ export default function CurtainImageReveal({
         {!showParallaxPortal && (
           <div className="absolute inset-0 z-0 overflow-hidden">
             {isVideo ? (
-              <img
+              <Image
                 src="/images/generated/hero-kerala.webp"
                 alt={alt}
-                className="w-full h-full object-cover brightness-[1.08]"
+                fill
+                sizes="100vw"
+                quality={75}
+                className="object-cover brightness-[1.08]"
               />
             ) : (
               <Image

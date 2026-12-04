@@ -3,7 +3,8 @@
 import React, { useMemo, useRef, useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { motion, useScroll, useTransform, useSpring, useReducedMotion } from "framer-motion";
+import { motion, useScroll, useTransform, useSpring } from "framer-motion";
+import { useHydratedReducedMotion } from "@/hooks/useHydratedReducedMotion";
 import { ArrowUpRight } from "lucide-react";
 import { useWebsiteContent } from "@/hooks/useWebsiteContent";
 import { isPubliclyPublished } from "@/lib/businessConfig";
@@ -18,7 +19,7 @@ export const EXPERIENCES_DATA = STATIC_EXPERIENCES_DATA;
 
 export default function CuratedExperiences() {
   const content = useWebsiteContent();
-  const shouldReduceMotion = useReducedMotion();
+  const shouldReduceMotion = useHydratedReducedMotion();
 
   const experiencesData: ExperienceItem[] = useMemo(() => {
     const raw =

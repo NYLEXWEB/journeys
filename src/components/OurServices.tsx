@@ -27,7 +27,7 @@ export const SERVICES_DATA: ServiceItem[] = [
     number: "01",
     title: "Private Chauffeur-Driven Journeys",
     shortVibe: "Comfortable air-conditioned vehicles with experienced local chauffeurs.",
-    image: "/images/WAYS TO TRAVEL & STAYS/29.jpg",
+    image: "/images/ways-to-travel/29.jpg",
     description:
       "Travel across South India in a dedicated air-conditioned vehicle matched to your group size. Experienced chauffeurs familiar with mountain ghats and rural roads handle navigation so you can pause freely for scenic views or tea stops.",
     points: [
@@ -42,7 +42,7 @@ export const SERVICES_DATA: ServiceItem[] = [
     number: "02",
     title: "Handpicked Character Stays",
     shortVibe: "Heritage planters' bungalows, private houseboats & boutique retreats.",
-    image: "/images/WAYS TO TRAVEL & STAYS/30.jpg",
+    image: "/images/ways-to-travel/30.jpg",
     description:
       "We prioritise stays with a genuine sense of place over anonymous high-rise hotels: hillside plantation bungalows, backwater retreats, heritage homes in historic towns, and calm coastal properties.",
     points: [
@@ -57,7 +57,7 @@ export const SERVICES_DATA: ServiceItem[] = [
     number: "03",
     title: "Family & Senior-Friendly Pacing",
     shortVibe: "Balanced driving times, comfortable rooms & thoughtful pacing.",
-    image: "/images/WAYS TO TRAVEL & STAYS/31.jpg",
+    image: "/images/ways-to-travel/31.jpg",
     description:
       "Multi-generational holidays require realistic road distances and breathing room. We pace itineraries gently, factor in step-free or ground-floor room requests, and coordinate culinary preferences early.",
     points: [
@@ -72,7 +72,7 @@ export const SERVICES_DATA: ServiceItem[] = [
     number: "04",
     title: "Special Interest Exploration",
     shortVibe: "Birdwatching, culinary trails, heritage architecture & Ayurveda.",
-    image: "/images/WAYS TO TRAVEL & STAYS/32.jpg",
+    image: "/images/ways-to-travel/32.jpg",
     description:
       "Shape your itinerary around deeper interests—from early-morning birdwatching in lowland forests and Dravidian heritage architecture to home kitchens, textile weavers, and traditional wellness retreats.",
     points: [
@@ -87,7 +87,7 @@ export const SERVICES_DATA: ServiceItem[] = [
     number: "05",
     title: "Personal Ground Coordination",
     shortVibe: "Seamless arrivals, local support & direct guidance from Jibu.",
-    image: "/images/WAYS TO TRAVEL & STAYS/33.jpg",
+    image: "/images/ways-to-travel/33.jpg",
     description:
       "From airport pickup in Kochi, Thiruvananthapuram, Madurai, or Bengaluru through to departures, our logistics team coordinates chauffeurs, stays, and local experiences while Jibu stays accessible for direct guidance.",
     points: [
@@ -267,6 +267,7 @@ export default function OurServices() {
                       href={whatsAppHref}
                       target="_blank"
                       rel="noopener noreferrer"
+                      aria-label={`Ask Jibu on WhatsApp about ${currentService.title}`}
                       className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full border border-[#183D2B]/20 text-[#183D2B] hover:bg-[#183D2B]/5 text-xs uppercase tracking-[0.18em] font-medium transition-all duration-300 hover:-translate-y-0.5"
                     >
                       <WhatsAppIcon className="w-3.5 h-3.5 fill-current" />
@@ -416,7 +417,7 @@ export default function OurServices() {
                       className="relative h-80 sm:h-[420px] lg:h-full rounded-none overflow-hidden bg-[#E9E0D2]/40"
                     >
                       <Image
-                        src={currentService.image || "/images/WAYS TO TRAVEL & STAYS/29.jpg"}
+                        src={currentService.image || "/images/ways-to-travel/29.jpg"}
                         alt={currentService.title}
                         fill
                         sizes="(max-width: 1024px) 100vw, 33vw"
@@ -463,7 +464,7 @@ export default function OurServices() {
           >
             <div className="relative h-52 sm:h-60 w-full shrink-0 bg-[#183D2B]">
               <Image
-                src={detailService.image || "/images/WAYS TO TRAVEL & STAYS/29.jpg"}
+                src={detailService.image || "/images/ways-to-travel/29.jpg"}
                 alt={detailService.title}
                 fill
                 sizes="(max-width: 768px) 100vw, 672px"
@@ -517,6 +518,7 @@ export default function OurServices() {
                 )}
                 target="_blank"
                 rel="noopener noreferrer"
+                aria-label={`Ask Jibu on WhatsApp about ${detailService.title} details`}
                 className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full border border-[#183D2B]/25 hover:bg-[#183D2B]/5 text-[#183D2B] text-xs uppercase tracking-[0.16em] font-semibold"
               >
                 <WhatsAppIcon className="w-4 h-4 fill-[#25D366]" />

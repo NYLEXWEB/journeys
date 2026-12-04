@@ -241,7 +241,7 @@ export function AdminHomepageQuickLookStrip({
         >
           <div className="relative h-24 w-full bg-[#183D2B]/10 overflow-hidden">
             <img
-              src={firstStay?.image || "/images/WAYS TO TRAVEL & STAYS/30.jpg"}
+              src={firstStay?.image || "/images/ways-to-travel/30.jpg"}
               alt={firstStay?.name || "Handpicked Stays"}
               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
             />

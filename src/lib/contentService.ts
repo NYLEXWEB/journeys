@@ -1,4 +1,4 @@
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag, unstable_cache } from "next/cache";
 import { connectToDatabase } from "@/lib/db";
 import { seedInitialDataIfEmpty } from "@/lib/seedDatabase";
 import {
@@ -79,6 +79,7 @@ export function invalidateContentCache() {
   globalForCache.__jbjtCachedContent = null;
   globalForCache.__jbjtLastFetchTime = 0;
   try {
+    revalidateTag("website-content", { expire: 0 });
     revalidatePath("/", "layout");
     revalidatePath("/");
     revalidatePath("/destinations");
@@ -121,7 +122,11 @@ export function applyNumberedSectionImages(
 
   return items.map((item, idx) => {
     if (!item) return item;
-    const img = String(item.image || "");
+    let img = String(item.image || "");
+    if (img.startsWith("/images/WAYS TO TRAVEL & STAYS/")) {
+      img = img.replace("/images/WAYS TO TRAVEL & STAYS/", "/images/ways-to-travel/");
+      item = { ...item, image: img };
+    }
     const isLegacyOrEmpty =
       !img || LEGACY_IMAGE_PREFIXES.some((prefix) => img.startsWith(prefix));
     if (!isLegacyOrEmpty) return item;
@@ -136,23 +141,12 @@ export function applyNumberedSectionImages(
   });
 }
 
-export async function getLiveWebsiteContent(): Promise<WebsiteContentData> {
-  const now = Date.now();
-  const cached = globalForCache.__jbjtCachedContent;
-  const lastFetch = globalForCache.__jbjtLastFetchTime || 0;
-  if (cached && now - lastFetch < CACHE_TTL_MS) {
-    return cached;
-  }
-
+async function fetchWebsiteContentFromDb(): Promise<WebsiteContentData> {
   try {
     const db = await connectToDatabase();
 
     if (!db) {
-      if (!globalForCache.__jbjtCachedContent) {
-        globalForCache.__jbjtCachedContent = FALLBACK_CONTENT;
-        globalForCache.__jbjtLastFetchTime = now;
-      }
-      return globalForCache.__jbjtCachedContent || FALLBACK_CONTENT;
+      return FALLBACK_CONTENT;
     }
 
     await seedInitialDataIfEmpty().catch(() => {});
@@ -216,25 +210,38 @@ export async function getLiveWebsiteContent(): Promise<WebsiteContentData> {
       policies: policies.length ? policies : INITIAL_POLICIES,
     };
 
-    const serialized = JSON.parse(JSON.stringify(result));
-    globalForCache.__jbjtCachedContent = serialized;
-    globalForCache.__jbjtLastFetchTime = now;
-
-    return serialized;
+    return JSON.parse(JSON.stringify(result));
   } catch (err: any) {
     console.error("[getLiveWebsiteContent] Error:", err.message);
-    if (!globalForCache.__jbjtCachedContent) {
-      globalForCache.__jbjtCachedContent = FALLBACK_CONTENT;
-      globalForCache.__jbjtLastFetchTime = now;
-    }
-    return globalForCache.__jbjtCachedContent || FALLBACK_CONTENT;
+    return FALLBACK_CONTENT;
   }
+}
+
+const getCachedWebsiteContent = unstable_cache(
+  fetchWebsiteContentFromDb,
+  ["live-website-content-v1"],
+  { revalidate: 300, tags: ["website-content"] }
+);
+
+export async function getLiveWebsiteContent(): Promise<WebsiteContentData> {
+  const now = Date.now();
+  const cached = globalForCache.__jbjtCachedContent;
+  const lastFetch = globalForCache.__jbjtLastFetchTime || 0;
+  if (cached && now - lastFetch < CACHE_TTL_MS) {
+    return cached;
+  }
+
+  const data = await getCachedWebsiteContent();
+  globalForCache.__jbjtCachedContent = data;
+  globalForCache.__jbjtLastFetchTime = now;
+  return data;
 }
 
 export async function getPublicWebsiteContent(): Promise<WebsiteContentData> {
   const data = await getLiveWebsiteContent();
   return {
     ...data,
+    policies: [],
     destinations: (data.destinations || []).filter((d) => isPubliclyPublished(d)),
     experiences: (data.experiences || []).filter((e) => isPubliclyPublished(e)),
     journeys: (data.journeys || []).filter((j) => isPubliclyPublished(j)),

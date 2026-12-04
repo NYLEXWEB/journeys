@@ -5,7 +5,8 @@ import { useWebsiteContent } from "@/hooks/useWebsiteContent";
 import { isPubliclyPublished } from "@/lib/businessConfig";
 import Image from "next/image";
 import Link from "next/link";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
+import { useHydratedReducedMotion } from "@/hooks/useHydratedReducedMotion";
 import { ArrowUpRight, ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 import { TextReveal, SectionHeader } from "./motion/EditorialReveal";
 import {
@@ -35,7 +36,7 @@ const FEATURED_KERALA_ORDER = [
 
 export default function Destinations() {
   const content = useWebsiteContent();
-  const shouldReduceMotion = useReducedMotion();
+  const shouldReduceMotion = useHydratedReducedMotion();
   const [isPaused, setIsPaused] = useState(false);
   const rowOneRef = useRef<HTMLDivElement>(null);
   const rowTwoRef = useRef<HTMLDivElement>(null);

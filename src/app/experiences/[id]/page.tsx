@@ -17,10 +17,10 @@ import {
   isPubliclyPublished,
   resolveContactInfo,
 } from "@/lib/businessConfig";
-import { generateBreadcrumbSchema, SITE_URL } from "@/lib/seo";
+import { clampSeoText, generateBreadcrumbSchema, SITE_URL } from "@/lib/seo";
 import { generateExperienceDetailSchema } from "@/lib/schemas";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 interface Props {
   params: Promise<{ id: string }>;
@@ -46,14 +46,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 
   const place = exp.locations || exp.location || "Kerala & South India";
-  const pageTitle = `${exp.title} — ${place}`;
+  const pageTitle = `${exp.title}`;
+  const desc = clampSeoText(exp.description);
   const imgUrl = exp.image?.startsWith("http")
     ? exp.image
     : `${SITE_URL}${exp.image || "/images/generated/coastal-varkala.webp"}`;
 
   return {
     title: pageTitle,
-    description: exp.description,
+    description: desc,
     keywords: [
       exp.title,
       `${exp.title} Kerala`,
@@ -64,16 +65,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     alternates: { canonical: `/experiences/${exp.id}` },
     openGraph: {
       title: `${exp.title} | Journeys by Jibu Thomas`,
-      description: exp.description,
+      description: desc,
       url: `${SITE_URL}/experiences/${exp.id}`,
       type: "article",
       locale: "en_IN",
+      alternateLocale: ["en_GB", "en_US", "en_AU"],
       images: [{ url: imgUrl, width: 1200, height: 630, alt: exp.title }],
     },
     twitter: {
       card: "summary_large_image",
       title: `${exp.title} | Journeys by Jibu Thomas`,
-      description: exp.description,
+      description: desc,
       images: [imgUrl],
     },
   };

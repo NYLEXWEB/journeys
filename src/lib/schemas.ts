@@ -5,8 +5,16 @@
 
 import { SITE_URL, getCanonicalUrl } from "./seo";
 
+function clampDesc(text?: string, maxLen = 158): string {
+  const clean = String(text || "").replace(/\s+/g, " ").trim();
+  if (!clean || clean.length <= maxLen) return clean;
+  const sliced = clean.slice(0, maxLen - 1);
+  const idx = sliced.lastIndexOf(" ");
+  return `${(idx > 80 ? sliced.slice(0, idx) : sliced).replace(/[,:;.\-]+$/, "")}…`;
+}
+
 function toAbsoluteUrl(img?: string): string {
-  if (!img) return `${SITE_URL}/images/loading-screen-bg.webp`;
+  if (!img) return `${SITE_URL}/images/generated/hero-kerala.webp`;
   return img.startsWith("http") ? img : `${SITE_URL}${img.startsWith("/") ? img : `/${img}`}`;
 }
 
@@ -238,7 +246,7 @@ export function generateArticleSchema(article: {
     image: toAbsoluteUrl(article.image),
     datePublished: publishedTime,
     dateModified: modifiedTime,
-    inLanguage: "en-IN",
+    inLanguage: "en",
     about: {
       "@type": "Place",
       name: "Kerala & South India",
@@ -260,5 +268,101 @@ export function generateArticleSchema(article: {
     articleBody: Array.isArray(article.fullContent)
       ? article.fullContent.join(" ")
       : article.summary,
+  };
+}
+
+/**
+ * Curated Experiences Collection Schema for /experiences
+ */
+export function generateExperiencesSchema(
+  experiences: Array<{
+    id: string;
+    title: string;
+    description?: string;
+    locations?: string;
+    location?: string;
+    image?: string;
+  }>
+) {
+  const list = Array.isArray(experiences) ? experiences : [];
+  return {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "@id": `${SITE_URL}/experiences#collection`,
+    name: "Curated Kerala, Wayanad & South India Private Experiences",
+    description: clampDesc(
+      "Authentic cultural, culinary, backwater, wildlife, highland, and Ayurveda experiences curated by Jibu Thomas across Kerala and South India."
+    ),
+    url: `${SITE_URL}/experiences`,
+    inLanguage: "en",
+    isPartOf: { "@id": `${SITE_URL}/#website` },
+    about: list.map((exp) => ({
+      "@type": "Service",
+      "@id": `${SITE_URL}/experiences/${exp.id}#experience`,
+      name: exp.title,
+      url: getCanonicalUrl(`/experiences/${exp.id}`),
+      description: clampDesc(exp.description || exp.title),
+      areaServed: exp.locations || exp.location || "Kerala & South India",
+      provider: { "@id": `${SITE_URL}/#organization` },
+    })),
+  };
+}
+
+/**
+ * Travel Guide Collection + AEO FAQPage Schema for /journal
+ */
+export function generateJournalGuideSchema(
+  faqs: Array<{ question: string; answer: string }>
+) {
+  const list = Array.isArray(faqs) ? faqs.slice(0, 8) : [];
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        "@id": `${SITE_URL}/journal#collection`,
+        name: "Kerala, Wayanad & South India Travel Planning Guide",
+        description:
+          "Practical guidance on travel seasons, road times, houseboats, Wayanad & Munnar planning, and FAQs by Jibu Thomas.",
+        url: `${SITE_URL}/journal`,
+        inLanguage: "en",
+        isPartOf: { "@id": `${SITE_URL}/#website` },
+        about: { "@id": `${SITE_URL}/#organization` },
+      },
+      ...(list.length > 0
+        ? [
+            {
+              "@type": "FAQPage",
+              "@id": `${SITE_URL}/journal#faq`,
+              mainEntity: list.map((faq) => ({
+                "@type": "Question",
+                name: faq.question,
+                acceptedAnswer: {
+                  "@type": "Answer",
+                  text: faq.answer,
+                },
+              })),
+            },
+          ]
+        : []),
+    ],
+  };
+}
+
+/**
+ * Verified Guest Reviews Page Schema for /reviews (no fabricated aggregate rating)
+ */
+export function generateReviewsPageSchema() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "@id": `${SITE_URL}/reviews#webpage`,
+    url: `${SITE_URL}/reviews`,
+    name: "Guest Reviews — Journeys by Jibu Thomas",
+    description:
+      "Genuine traveller reflections and verified Google review links for private chauffeur holidays across Kerala, Wayanad, and South India.",
+    inLanguage: "en",
+    isPartOf: { "@id": `${SITE_URL}/#website` },
+    about: { "@id": `${SITE_URL}/#organization` },
   };
 }

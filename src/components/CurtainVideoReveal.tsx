@@ -2,7 +2,9 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
-import { motion, useScroll, useTransform, useReducedMotion } from "framer-motion";
+import Image from "next/image";
+import { motion, useScroll, useTransform } from "framer-motion";
+import { useHydratedReducedMotion } from "@/hooks/useHydratedReducedMotion";
 import { useWebsiteContent } from "@/hooks/useWebsiteContent";
 import { CurtainWaveEdges, CurtainCaptionOverlay } from "./CurtainWaveEdges";
 
@@ -54,7 +56,7 @@ export default function CurtainVideoReveal({
   const [isActive, setIsActive] = useState(false);
   const spacerRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
-  const shouldReduceMotion = useReducedMotion();
+  const shouldReduceMotion = useHydratedReducedMotion();
 
   const { scrollYProgress } = useScroll({
     target: spacerRef,
@@ -161,11 +163,16 @@ export default function CurtainVideoReveal({
                   className="w-full h-full object-cover brightness-[1.12] contrast-[1.03] saturate-[1.05]"
                 />
               ) : (
-                <img
-                  src={effectiveSrc}
-                  alt={effectiveQuote || "Kerala & South India"}
-                  className="w-full h-full object-cover select-none brightness-[1.12] contrast-[1.03] saturate-[1.05]"
-                />
+                <div className="relative w-full h-full">
+                  <Image
+                    src={effectiveSrc}
+                    alt={effectiveQuote || "Kerala & South India"}
+                    fill
+                    sizes="100vw"
+                    quality={75}
+                    className="object-cover select-none brightness-[1.12] contrast-[1.03] saturate-[1.05]"
+                  />
+                </div>
               )}
             </motion.div>
             <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-[#183D2B]/15 pointer-events-none" />
@@ -186,10 +193,13 @@ export default function CurtainVideoReveal({
       >
         {!showParallaxPortal && (
           <div className="absolute inset-0 z-0 overflow-hidden">
-            <img
+            <Image
               src={isVideo ? "/video/video-1-poster.webp" : effectiveSrc}
               alt={effectiveQuote || "Kerala & South India"}
-              className="w-full h-full object-cover brightness-[1.06]"
+              fill
+              sizes="100vw"
+              quality={75}
+              className="object-cover brightness-[1.06]"
             />
             <div className="absolute inset-0 bg-gradient-to-b from-black/15 via-transparent to-[#183D2B]/30" />
           </div>

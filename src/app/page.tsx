@@ -1,26 +1,30 @@
+import dynamic from "next/dynamic";
 import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
 import AboutUs from "@/components/AboutUs";
-import Destinations from "@/components/Destinations";
-import CuratedExperiences from "@/components/CuratedExperiences";
-import TravelWithJibu from "@/components/TravelWithJibu";
-import OurServices from "@/components/OurServices";
-import TravelJournal from "@/components/TravelJournal";
-import GoogleReviews from "@/components/GoogleReviews";
-import SocialMediaSection from "@/components/SocialMediaSection";
-import FAQ from "@/components/FAQ";
-import ContactUs from "@/components/ContactUs";
-import Footer from "@/components/Footer";
 import SmoothScroll from "@/components/SmoothScroll";
-import FloatingWhatsApp from "@/components/FloatingWhatsApp";
 import StackingSection from "@/components/StackingSection";
-import CurtainVideoReveal from "@/components/CurtainVideoReveal";
-import CurtainImageReveal from "@/components/CurtainImageReveal";
 import { INITIAL_FAQS } from "@/lib/seedData";
 import { getLiveWebsiteContent } from "@/lib/contentService";
 import { isPubliclyPublished } from "@/lib/businessConfig";
 import { generateFAQSchema } from "@/lib/schemas";
 import { SITE_URL } from "@/lib/seo";
+
+const Destinations = dynamic(() => import("@/components/Destinations"));
+const CuratedExperiences = dynamic(() => import("@/components/CuratedExperiences"));
+const TravelWithJibu = dynamic(() => import("@/components/TravelWithJibu"));
+const OurServices = dynamic(() => import("@/components/OurServices"));
+const TravelJournal = dynamic(() => import("@/components/TravelJournal"));
+const GoogleReviews = dynamic(() => import("@/components/GoogleReviews"));
+const SocialMediaSection = dynamic(() => import("@/components/SocialMediaSection"));
+const FAQ = dynamic(() => import("@/components/FAQ"));
+const ContactUs = dynamic(() => import("@/components/ContactUs"));
+const Footer = dynamic(() => import("@/components/Footer"));
+const FloatingWhatsApp = dynamic(() => import("@/components/FloatingWhatsApp"));
+const CurtainVideoReveal = dynamic(() => import("@/components/CurtainVideoReveal"));
+const CurtainImageReveal = dynamic(() => import("@/components/CurtainImageReveal"));
+
+export const revalidate = 300;
 
 export default async function Home() {
   const content = await getLiveWebsiteContent();
@@ -33,10 +37,10 @@ export default async function Home() {
     "@type": "WebPage",
     "@id": `${SITE_URL}/#webpage`,
     url: SITE_URL,
-    name: "Journeys by Jibu Thomas | Calicut & Kerala Private Tour Operator",
+    name: "Journeys by Jibu Thomas | Kerala Private Tour Operator",
     description:
-      "Owner-led Calicut (Kozhikode) & Kerala private tour operator run by Jibu Thomas. Tailor-made, chauffeur-driven holidays across Malabar, Kerala, Tamil Nadu & Karnataka.",
-    inLanguage: "en-IN",
+      "Owner-led Kerala private tour operator in Calicut by Jibu Thomas. Tailor-made chauffeur tours across Kerala, Wayanad & South India with handpicked stays.",
+    inLanguage: "en",
     isPartOf: { "@id": `${SITE_URL}/#website` },
     about: { "@id": `${SITE_URL}/#organization` },
   };

@@ -4,30 +4,31 @@ import ContactClient from "@/app/contact/ContactClient";
 import { generateBreadcrumbSchema, SITE_URL } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "Plan Your Private Kerala Journey — Custom Itinerary Desk",
+  title: "Plan Your Personalised Kerala Trip",
   description:
-    "Share your dates, preferred Kerala or South India destinations, pace, and stay preferences with Jibu Thomas in Calicut for a personalised chauffeur-driven itinerary.",
+    "Plan a personalised private Kerala or South India itinerary with Jibu Thomas. Share dates, group size, pace & stay preferences for a bespoke route quote.",
   keywords: [
-    "Plan Kerala itinerary",
+    "Personalised Kerala tours",
+    "Plan bespoke Kerala itinerary",
     "Custom Kerala holiday planner",
     "Calicut South India tour planner",
     "Private chauffeur Kerala trip",
-    "Tailor-made Kerala tour quote",
-    "Jibu Thomas trip planner",
+    "Wayanad custom itinerary inquiry",
   ],
   alternates: {
     canonical: "/plan-your-journey",
   },
   openGraph: {
-    title: "Plan Your Private Kerala Journey | Journeys by Jibu Thomas",
+    title: "Plan Your Personalised Kerala Trip | Journeys by Jibu Thomas",
     description:
       "Share your dates and travel preferences so Jibu Thomas can design a calm, private Kerala or South India route around you.",
     url: `${SITE_URL}/plan-your-journey`,
     type: "website",
     locale: "en_IN",
+    alternateLocale: ["en_GB", "en_US", "en_AU"],
     images: [
       {
-        url: "/images/loading-screen-bg.webp",
+        url: "/images/generated/hero-kerala.webp",
         width: 1200,
         height: 630,
         alt: "Plan your private Kerala journey with Jibu Thomas",
@@ -36,10 +37,10 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Plan Your Private Kerala Journey | Journeys by Jibu Thomas",
+    title: "Plan Your Personalised Kerala Trip | Journeys by Jibu Thomas",
     description:
-      "Custom Calicut, Kerala & South India private journey planning with Jibu Thomas.",
-    images: ["/images/loading-screen-bg.webp"],
+      "Custom Calicut, Wayanad, Kerala & South India private journey planning with Jibu Thomas.",
+    images: ["/images/generated/hero-kerala.webp"],
   },
 };
 
@@ -57,7 +58,7 @@ export default function PlanYourJourneyPage() {
           __html: JSON.stringify(breadcrumbSchema),
         }}
       />
-      <ContactClient />
+      <ContactClient mode="plan" />
     </>
   );
 }

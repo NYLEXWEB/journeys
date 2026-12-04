@@ -169,7 +169,7 @@ export default function HandpickedStays({
                 {/* Architectural Photo Frame */}
                 <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#183D2B]/10 border-b border-[#E9E0D2]">
                   <Image
-                    src={stay.image || "/images/WAYS TO TRAVEL & STAYS/30.jpg"}
+                    src={stay.image || "/images/ways-to-travel/30.jpg"}
                     alt={`${stay.name} in ${stay.location}`}
                     fill
                     sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
@@ -296,7 +296,7 @@ export default function HandpickedStays({
           >
             <div className="relative h-56 sm:h-64 w-full shrink-0 bg-[#183D2B]">
               <Image
-                src={selectedStay.image || "/images/WAYS TO TRAVEL & STAYS/30.jpg"}
+                src={selectedStay.image || "/images/ways-to-travel/30.jpg"}
                 alt={selectedStay.name}
                 fill
                 sizes="(max-width: 768px) 100vw, 672px"
@@ -360,6 +360,7 @@ export default function HandpickedStays({
                 )}
                 target="_blank"
                 rel="noopener noreferrer"
+                aria-label={`Ask Jibu on WhatsApp about ${selectedStay.name}`}
                 className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full border border-[#183D2B]/25 hover:bg-[#183D2B]/5 text-[#183D2B] text-xs uppercase tracking-[0.16em] font-semibold transition-colors"
               >
                 <WhatsAppIcon className="w-4 h-4 fill-[#25D366]" />

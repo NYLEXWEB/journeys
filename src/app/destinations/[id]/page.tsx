@@ -25,10 +25,10 @@ import {
   isPubliclyPublished,
   resolveContactInfo,
 } from "@/lib/businessConfig";
-import { generateBreadcrumbSchema, SITE_URL } from "@/lib/seo";
+import { clampSeoText, generateBreadcrumbSchema, SITE_URL } from "@/lib/seo";
 import { generateDestinationDetailSchema } from "@/lib/schemas";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 interface Props {
   params: Promise<{ id: string }>;
@@ -53,11 +53,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     };
   }
 
-  const placeTitle = `${dest.name}, ${dest.state} — Private Chauffeur Travel Guide`;
-  const desc =
-    dest.shortVibe ||
+  const placeTitle = `${dest.name}, ${dest.state} Travel Guide`;
+  const desc = clampSeoText(
     dest.overview ||
-    `Explore ${dest.name} (${dest.region}, ${dest.state}) with private chauffeur-driven journeys curated from Calicut by Jibu Thomas.`;
+      dest.shortVibe ||
+      `Explore ${dest.name} (${dest.region}, ${dest.state}) with private chauffeur-driven journeys curated from Calicut by Jibu Thomas.`
+  );
   const imgUrl = dest.image?.startsWith("http")
     ? dest.image
     : `${SITE_URL}${dest.image || "/images/generated/tea-plantation-approach.webp"}`;
@@ -66,11 +67,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: placeTitle,
     description: desc,
     keywords: [
-      `${dest.name} tour`,
-      `${dest.name} ${dest.state} private holiday`,
+      `${dest.name} private tours`,
+      `${dest.name} tour operator`,
+      `${dest.name} ${dest.state} travel guide`,
       `${dest.name} tour from Calicut`,
       `${dest.name} chauffeur tour`,
-      `${dest.region} ${dest.state} travel guide`,
+      `${dest.region} ${dest.state} holiday`,
       `Handpicked stays in ${dest.name}`,
       "Journeys by Jibu Thomas",
     ],
@@ -81,6 +83,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       url: `${SITE_URL}/destinations/${dest.id}`,
       type: "article",
       locale: "en_IN",
+      alternateLocale: ["en_GB", "en_US", "en_AU"],
       images: [{ url: imgUrl, width: 1200, height: 630, alt: `${dest.name}, ${dest.state}` }],
     },
     twitter: {
@@ -328,7 +331,7 @@ export default async function DestinationDetailPage({ params }: Props) {
                   >
                     <div className="relative h-44 bg-[#183D2B]">
                       <Image
-                        src={stay.image || "/images/WAYS TO TRAVEL & STAYS/30.jpg"}
+                        src={stay.image || "/images/ways-to-travel/30.jpg"}
                         alt={stay.name}
                         fill
                         sizes="(max-width: 768px) 100vw, 33vw"

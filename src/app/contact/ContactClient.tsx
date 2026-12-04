@@ -79,7 +79,8 @@ const STEPS = [
   { num: 4, title: "Your Details", subtitle: "How Jibu should reach you" },
 ] as const;
 
-export default function ContactClient() {
+export default function ContactClient({ mode = "plan" }: { mode?: "plan" | "contact" }) {
+  const isContactDesk = mode === "contact";
   const content = useWebsiteContent();
   const contact = resolveContactInfo(content.contactInfo);
   const whatsAppHref = buildWhatsAppUrl(contact);
@@ -292,16 +293,29 @@ export default function ContactClient() {
         {/* Header */}
         <header className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pb-10 border-b border-[#E9E0D2]">
           <span className="text-[11px] font-sans uppercase tracking-[0.22em] text-[#8B5E35] font-medium block mb-3">
-            Private Consultation
+            {isContactDesk ? "Calicut (Kozhikode) Travel Desk" : "Private Consultation"}
           </span>
           <h1 className="editorial-heading text-3xl min-[400px]:text-4xl sm:text-5xl lg:text-6xl max-w-4xl">
-            Let us plan a journey{" "}
-            <span className="editorial-accent">
-              shaped around you
-            </span>
+            {isContactDesk ? (
+              <>
+                Contact Jibu Thomas{" "}
+                <span className="editorial-accent">
+                  in Calicut, Kerala
+                </span>
+              </>
+            ) : (
+              <>
+                Let us plan a journey{" "}
+                <span className="editorial-accent">
+                  shaped around you
+                </span>
+              </>
+            )}
           </h1>
           <p className="mt-4 text-base sm:text-lg text-[#242424]/80 font-light leading-relaxed max-w-3xl">
-            Share your dates, preferred pace, and interests in four quick steps. Jibu Thomas personally reviews every enquiry and prepares an initial route suggestion.
+            {isContactDesk
+              ? "Reach our Kozhikode desk directly by WhatsApp, phone, or enquiry form for private tours across Wayanad, Kerala, Tamil Nadu, and Karnataka — welcoming guests worldwide."
+              : "Share your dates, preferred pace, and interests in four quick steps. Jibu Thomas personally reviews every enquiry and prepares an initial route suggestion."}
           </p>
         </header>
 

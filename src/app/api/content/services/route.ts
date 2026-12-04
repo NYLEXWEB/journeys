@@ -57,7 +57,7 @@ export async function POST(req: NextRequest) {
       shortVibe: shortVibe || "",
       description: description.trim(),
       points: Array.isArray(points) ? points : [],
-      image: image || "/images/WAYS TO TRAVEL & STAYS/29.jpg",
+      image: image || "/images/ways-to-travel/29.jpg",
       order: Number(order) || 0,
     });
 

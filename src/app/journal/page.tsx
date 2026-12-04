@@ -4,31 +4,38 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import FloatingWhatsApp from "@/components/FloatingWhatsApp";
 import JournalClient from "./JournalClient";
+import { getLiveWebsiteContent } from "@/lib/contentService";
+import { isPubliclyPublished } from "@/lib/businessConfig";
+import { INITIAL_FAQS } from "@/lib/seedData";
+import { generateJournalGuideSchema } from "@/lib/schemas";
 import { generateBreadcrumbSchema, SITE_URL } from "@/lib/seo";
 
+export const revalidate = 300;
+
 export const metadata: Metadata = {
-  title: "Kerala & South India Travel Planning Guide",
+  title: "Kerala Travel Guide & Planning FAQs",
   description:
-    "Unhurried, practical guidance on planning your trip across Calicut, Malabar, Kerala & South India: best seasons, realistic driving times, stays, and routes by Jibu Thomas.",
+    "Practical Kerala & South India travel advice: best seasons, monsoon & Ayurveda notes, realistic road pacing, houseboat guidance, and common traveller FAQs.",
   keywords: [
-    "Kerala travel guide",
-    "Best time to visit Kerala",
-    "How many days in Kerala",
-    "Munnar vs Wayanad",
+    "Kerala travel planning guide",
+    "Best time to visit Kerala and Wayanad",
+    "How to plan a personalised Kerala trip",
+    "Munnar vs Wayanad comparison",
     "Calicut Kozhikode travel tips",
-    "Kerala houseboat guide",
-    "Kerala family holiday planning",
+    "Kerala private houseboat FAQ",
+    "South India itinerary planning advice",
   ],
   alternates: {
     canonical: "/journal",
   },
   openGraph: {
-    title: "Kerala & South India Travel Planning Guide | Journeys by Jibu Thomas",
+    title: "Kerala Travel Guide & Planning FAQs | Journeys by Jibu Thomas",
     description:
-      "Practical guides to Kerala & Malabar: Munnar vs Wayanad, houseboat stays, monsoon seasons, and route pacing by a Calicut-based founder.",
+      "Practical travel planning guides to Kerala, Wayanad & Malabar: seasons, houseboats, driving pacing & FAQs by founder Jibu Thomas.",
     url: `${SITE_URL}/journal`,
     type: "website",
     locale: "en_IN",
+    alternateLocale: ["en_GB", "en_US", "en_AU"],
     images: [
       {
         url: "/images/generated/tea-plantation-approach.webp",
@@ -40,13 +47,18 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Kerala Travel Planning Guide | Journeys by Jibu Thomas",
-    description: "Practical editorial advice for planning slow-paced South India journeys.",
+    title: "Kerala Travel Guide & Planning FAQs | Journeys by Jibu Thomas",
+    description: "Practical editorial advice & FAQs for planning slow-paced South India journeys.",
     images: ["/images/generated/tea-plantation-approach.webp"],
   },
 };
 
-export default function JournalPage() {
+export default async function JournalPage() {
+  const content = await getLiveWebsiteContent();
+  const activeFaqs = (content.faqs?.length ? content.faqs : INITIAL_FAQS).filter((f: any) =>
+    isPubliclyPublished(f)
+  );
+  const journalGuideSchema = generateJournalGuideSchema(activeFaqs);
   const breadcrumbSchema = generateBreadcrumbSchema([
     { name: "Home", path: "/" },
     { name: "Travel Guide & Journal", path: "/journal" },
@@ -54,6 +66,12 @@ export default function JournalPage() {
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(journalGuideSchema),
+        }}
+      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{

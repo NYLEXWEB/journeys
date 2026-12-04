@@ -17,10 +17,10 @@ import {
   isPubliclyPublished,
   resolveContactInfo,
 } from "@/lib/businessConfig";
-import { generateBreadcrumbSchema, SITE_URL } from "@/lib/seo";
+import { clampSeoText, generateBreadcrumbSchema, SITE_URL } from "@/lib/seo";
 import { generateJourneyDetailSchema } from "@/lib/schemas";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 interface Props {
   params: Promise<{ id: string }>;
@@ -46,8 +46,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 
   const routeStr = Array.isArray(journey.route) ? journey.route.join(" – ") : String(journey.route || "");
-  const pageTitle = `${journey.title}${journey.duration ? ` (${journey.duration})` : ""} — Private Kerala Route`;
-  const desc = journey.shortVibe || journey.overview || routeStr;
+  const pageTitle = `${journey.title}${journey.duration ? ` (${journey.duration})` : ""}`;
+  const desc = clampSeoText(journey.overview || journey.shortVibe || routeStr);
   const imgUrl = journey.image?.startsWith("http")
     ? journey.image
     : `${SITE_URL}${journey.image || "/images/generated/houseboat-backwaters.webp"}`;
@@ -70,6 +70,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       url: `${SITE_URL}/journeys/${journey.id}`,
       type: "article",
       locale: "en_IN",
+      alternateLocale: ["en_GB", "en_US", "en_AU"],
       images: [{ url: imgUrl, width: 1200, height: 630, alt: journey.title }],
     },
     twitter: {
@@ -363,7 +364,7 @@ export default async function JourneyDetailPage({ params }: Props) {
                   >
                     <div className="relative h-44 bg-[#183D2B]">
                       <Image
-                        src={stay.image || "/images/WAYS TO TRAVEL & STAYS/30.jpg"}
+                        src={stay.image || "/images/ways-to-travel/30.jpg"}
                         alt={stay.name}
                         fill
                         sizes="(max-width: 768px) 100vw, 33vw"

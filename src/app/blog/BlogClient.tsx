@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { BookOpen, Clock, Search, ArrowLeft, ArrowUpRight } from "lucide-react";
@@ -29,6 +30,8 @@ interface Article {
 }
 
 export default function BlogClient() {
+  const searchParams = useSearchParams();
+  const initialQuery = searchParams?.get("q") || "";
   const content = useWebsiteContent();
   const contact = resolveContactInfo(content.contactInfo);
 
@@ -41,7 +44,7 @@ export default function BlogClient() {
     return published.length > 0 ? published : (JOURNAL_ARTICLES as Article[]);
   }, [content.journal]);
 
-  const [searchQuery, setSearchQuery] = useState("");
+  const [searchQuery, setSearchQuery] = useState(initialQuery);
   const [activeCategory, setActiveCategory] = useState("all");
 
   const categories = useMemo(() => {
@@ -207,9 +210,9 @@ export default function BlogClient() {
                     </div>
 
                     <Link href={`/blog/${art.id}`}>
-                      <h3 className="text-xl font-serif text-[#183D2B] leading-snug line-clamp-2 break-words group-hover:text-[#8B5E35] transition-colors">
+                      <h2 className="text-xl font-serif text-[#183D2B] leading-snug line-clamp-2 break-words group-hover:text-[#8B5E35] transition-colors">
                         {art.title}
-                      </h3>
+                      </h2>
                     </Link>
 
                     <p className="text-xs text-[#242424]/75 font-light leading-relaxed line-clamp-3 break-words">

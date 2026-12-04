@@ -1,7 +1,8 @@
 "use client";
 
 import React from "react";
-import { motion, useTransform, useReducedMotion, type MotionValue } from "framer-motion";
+import { motion, useTransform, type MotionValue } from "framer-motion";
+import { useHydratedReducedMotion } from "@/hooks/useHydratedReducedMotion";
 
 /**
  * Shared top and bottom organic #FFFCF5 SVG wave overlays for scroll curtain interludes.
@@ -72,7 +73,7 @@ export function CurtainCaptionOverlay({
   quote,
   scrollYProgress,
 }: CurtainCaptionOverlayProps) {
-  const shouldReduceMotion = useReducedMotion();
+  const shouldReduceMotion = useHydratedReducedMotion();
 
   const y = useTransform(scrollYProgress, [0, 0.5, 1], [6, 0, -6]);
   const opacity = useTransform(scrollYProgress, [0, 0.08, 0.92, 1], [0.85, 1, 1, 0.85]);

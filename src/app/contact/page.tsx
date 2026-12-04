@@ -4,14 +4,14 @@ import ContactClient from "./ContactClient";
 import { generateBreadcrumbSchema, SITE_URL } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "Contact & Direct Consultation — Calicut & Kerala Travel Desk",
+  title: "Contact Jibu Thomas — Kozhikode Desk",
   description:
-    "Speak directly with Jibu Thomas in Calicut (Kozhikode), Kerala. Plan private, chauffeur-driven holidays across Malabar, Kerala, Tamil Nadu & Karnataka via WhatsApp, phone, or enquiry form.",
+    "Contact Journeys by Jibu Thomas in Calicut (Kozhikode), Kerala. Direct WhatsApp, phone & consultation for private tours across Kerala, Wayanad & South India.",
   keywords: [
     "Contact Jibu Thomas Calicut",
     "Tour operator Kozhikode contact",
-    "Kerala travel consultation",
-    "Plan bespoke Kerala trip",
+    "Wayanad private tour consultation",
+    "Kerala travel desk Calicut",
     "Calicut private tour planner phone",
     "WhatsApp Kerala travel planner",
   ],
@@ -19,15 +19,16 @@ export const metadata: Metadata = {
     canonical: "/contact",
   },
   openGraph: {
-    title: "Contact & Private Consultation | Journeys by Jibu Thomas",
+    title: "Contact Jibu Thomas — Kozhikode Desk | Journeys by Jibu Thomas",
     description:
-      "Connect directly with Jibu Thomas in Calicut (Kozhikode) for tailor-made itineraries, handpicked stays, and private chauffeurs across Kerala.",
+      "Connect directly with Jibu Thomas in Calicut (Kozhikode) for tailor-made itineraries, handpicked stays, and private chauffeurs across Kerala & Wayanad.",
     url: `${SITE_URL}/contact`,
     type: "website",
     locale: "en_IN",
+    alternateLocale: ["en_GB", "en_US", "en_AU"],
     images: [
       {
-        url: "/images/loading-screen-bg.webp",
+        url: "/images/generated/hero-kerala.webp",
         width: 1200,
         height: 630,
         alt: "Contact Journeys by Jibu Thomas in Calicut, Kerala",
@@ -36,10 +37,10 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Contact & Consultation | Journeys by Jibu Thomas",
+    title: "Contact Jibu Thomas — Kozhikode Desk | Journeys by Jibu Thomas",
     description:
-      "Direct consultation with Jibu Thomas in Calicut for tailor-made Kerala & South India journeys.",
-    images: ["/images/loading-screen-bg.webp"],
+      "Direct consultation with Jibu Thomas in Calicut for tailor-made Kerala, Wayanad & South India journeys.",
+    images: ["/images/generated/hero-kerala.webp"],
   },
 };
 
@@ -56,7 +57,8 @@ export default function ContactPage() {
     url: `${SITE_URL}/contact`,
     name: "Contact Journeys by Jibu Thomas",
     description:
-      "Direct personal consultation with Jibu Thomas in Calicut (Kozhikode) for tailor-made Kerala holidays and private chauffeur journeys.",
+      "Direct personal consultation with Jibu Thomas in Calicut (Kozhikode) for tailor-made Kerala & Wayanad private chauffeur journeys.",
+    inLanguage: "en",
     isPartOf: { "@id": `${SITE_URL}/#website` },
     mainEntity: { "@id": `${SITE_URL}/#organization` },
   };
@@ -75,7 +77,7 @@ export default function ContactPage() {
           __html: JSON.stringify(breadcrumbSchema),
         }}
       />
-      <ContactClient />
+      <ContactClient mode="contact" />
     </>
   );
 }

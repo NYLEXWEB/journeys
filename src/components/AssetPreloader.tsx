@@ -1,169 +1,268 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
-import Image from "next/image";
-import { useRealtimeAssetLoader } from "@/hooks/useRealtimeAssetLoader";
+import React, { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 
-// Global in-memory flag for the client session.
-// In Next.js client-side SPA routing, this persists across all route transitions
-// and resets ONLY when the user does a full browser refresh (F5 / reload).
-let hasAppSessionLoaded = true;
+const SESSION_KEY = "jbjt_home_loaded";
+const SAFETY_TIMEOUT_MS = 6500;
 
-export function isAppSessionLoaded() {
-  return hasAppSessionLoaded;
+function readSessionLoaded(): boolean {
+  try {
+    return window.sessionStorage.getItem(SESSION_KEY) === "1";
+  } catch {
+    return false;
+  }
 }
 
-export function resetAppSessionLoaded() {
-  hasAppSessionLoaded = false;
+function markSessionLoaded(): void {
+  try {
+    window.sessionStorage.setItem(SESSION_KEY, "1");
+  } catch {
+    // Ignore storage restrictions in private browsing
+  }
+}
+
+function waitForImageElement(img: HTMLImageElement | null, timeoutMs: number): Promise<void> {
+  if (!img) return Promise.resolve();
+  if (img.complete && img.naturalWidth > 0) {
+    return typeof img.decode === "function" ? img.decode().catch(() => { }) : Promise.resolve();
+  }
+  return new Promise((resolve) => {
+    let settled = false;
+    const done = () => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      img.removeEventListener("load", onLoad);
+      img.removeEventListener("error", done);
+      resolve();
+    };
+    const onLoad = () => {
+      if (typeof img.decode === "function") {
+        img.decode().catch(() => { }).finally(done);
+      } else {
+        done();
+      }
+    };
+    const timer = setTimeout(done, timeoutMs);
+    img.addEventListener("load", onLoad, { once: true });
+    img.addEventListener("error", done, { once: true });
+  });
+}
+
+function waitForAboveFoldImages(): Promise<void> {
+  if (typeof document === "undefined") return Promise.resolve();
+  const foldLimit = window.innerHeight * 0.98;
+  const imgs = Array.from(document.querySelectorAll("img")).filter((img) => {
+    const rect = img.getBoundingClientRect();
+    return rect.width > 0 && rect.top < foldLimit;
+  });
+  if (imgs.length === 0) return Promise.resolve();
+  return Promise.all(imgs.map((img) => waitForImageElement(img, 2500))).then(() => undefined);
+}
+
+function waitForHeroVisual(): Promise<void> {
+  if (typeof document === "undefined") return Promise.resolve();
+  const hero = document.getElementById("hero");
+  if (!hero) return Promise.resolve();
+
+  const posterImg = hero.querySelector("img");
+  const video = hero.querySelector("video");
+
+  const posterPromise = waitForImageElement(posterImg, 3000);
+  if (!video) return posterPromise;
+
+  const videoPromise = new Promise<void>((resolve) => {
+    if (video.readyState >= 2) {
+      resolve();
+      return;
+    }
+    const done = () => {
+      clearTimeout(timer);
+      video.removeEventListener("loadeddata", done);
+      video.removeEventListener("canplay", done);
+      video.removeEventListener("error", done);
+      resolve();
+    };
+    const timer = setTimeout(done, 1500);
+    video.addEventListener("loadeddata", done, { once: true });
+    video.addEventListener("canplay", done, { once: true });
+    video.addEventListener("error", done, { once: true });
+  });
+
+  return Promise.all([posterPromise, videoPromise]).then(() => undefined);
+}
+
+function waitForWindowLoad(): Promise<void> {
+  if (typeof document === "undefined" || document.readyState === "complete") {
+    return Promise.resolve();
+  }
+  return new Promise((resolve) => {
+    window.addEventListener("load", () => resolve(), { once: true });
+  });
 }
 
 export default function AssetPreloader() {
-  // Non-blocking immediate first paint for instant Hero visibility and 0ms LCP delay
-  return null;
-}
+  const pathname = usePathname();
+  const [dismissed, setDismissed] = useState(false);
+  const [fadingOut, setFadingOut] = useState(false);
+  const [percent, setPercent] = useState(0);
+  const logoRef = useRef<HTMLImageElement>(null);
+  const startedRef = useRef(false);
 
-function AssetPreloaderInner() {
-  const { progress: realProgress, isLoading } = useRealtimeAssetLoader();
+  const isHome = pathname === "/";
 
-  const [displayProgress, setDisplayProgress] = useState<number>(0);
-  const [shouldFadeOut, setShouldFadeOut] = useState<boolean>(false);
-  const [hasFinished, setHasFinished] = useState<boolean>(false);
-
-  const animFrameRef = useRef<number | null>(null);
-
-  // Freeze background scrolling ONLY during active initial preloading
   useEffect(() => {
-    if (hasFinished || hasAppSessionLoaded) {
-      document.body.style.overflow = "";
-      document.documentElement.style.overflow = "";
-      document.body.classList.remove("modal-open");
-      document.documentElement.classList.remove("modal-open");
+    if (!isHome) {
+      startedRef.current = false;
+      document.documentElement.removeAttribute("data-home-loader");
       return;
     }
 
-    document.body.style.overflow = "hidden";
-    document.documentElement.style.overflow = "hidden";
-    document.body.classList.add("modal-open");
-    document.documentElement.classList.add("modal-open");
+    if (readSessionLoaded()) {
+      document.documentElement.removeAttribute("data-home-loader");
+      const frame = requestAnimationFrame(() => setDismissed(true));
+      return () => cancelAnimationFrame(frame);
+    }
 
-    return () => {
-      document.body.style.overflow = "";
-      document.documentElement.style.overflow = "";
-      document.body.classList.remove("modal-open");
-      document.documentElement.classList.remove("modal-open");
+    if (startedRef.current) return;
+    startedRef.current = true;
+
+    document.documentElement.setAttribute("data-home-loader", "active");
+
+    const prefersReducedMotion =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    let targetWeight = 0;
+    let displayPct = 0;
+    let allReady = false;
+    let finishing = false;
+    let rafId = 0;
+    let disposed = false;
+    let safetyTimer: ReturnType<typeof setTimeout> | null = null;
+    let fadeTimer: ReturnType<typeof setTimeout> | null = null;
+
+    const addProgress = (weight: number) => {
+      targetWeight = Math.min(100, targetWeight + weight);
     };
-  }, [hasFinished]);
 
-  // Smooth progress interpolator: ensures continuous progression
-  // tracking real network assets while guaranteeing a polished luxury feel
-  useEffect(() => {
-    if (hasFinished || hasAppSessionLoaded) return;
+    const completeSequence = () => {
+      if (finishing || disposed) return;
+      finishing = true;
+      allReady = true;
+      targetWeight = 100;
+      setPercent(100);
+      markSessionLoaded();
 
-    let currentVal = 0;
-    const startTime = performance.now();
-    // Elegant, smooth glide for initial entry
-    const minGlideDuration = 1100;
+      requestAnimationFrame(() => {
+        if (disposed) return;
+        document.documentElement.removeAttribute("data-home-loader");
+        setFadingOut(true);
+        fadeTimer = setTimeout(
+          () => {
+            if (!disposed) setDismissed(true);
+          },
+          prefersReducedMotion ? 100 : 180
+        );
+      });
+    };
 
-    const updateInterval = () => {
-      const elapsed = performance.now() - startTime;
-      const timeRatio = Math.min(1, elapsed / minGlideDuration);
-
-      // Target from both time pacing and actual real network asset loader
-      const networkTarget = Math.round(realProgress * 100);
-      const timeTarget = Math.round(timeRatio * 100);
-
-      // Combined target: tracks network progress while keeping smooth animation
-      const combinedTarget = Math.max(timeTarget, networkTarget);
-
-      if (currentVal < combinedTarget) {
-        const step = Math.max(0.8, (combinedTarget - currentVal) * 0.15);
-        currentVal = Math.min(100, currentVal + step);
-        setDisplayProgress(currentVal);
+    const tick = () => {
+      if (disposed) return;
+      const ceiling = allReady ? 100 : Math.min(96, targetWeight);
+      if (displayPct < ceiling) {
+        const delta = ceiling - displayPct;
+        const step = allReady ? Math.max(12, delta * 0.5) : Math.max(2.5, delta * 0.28);
+        displayPct = Math.min(ceiling, displayPct + step);
+        setPercent(Math.round(displayPct));
       }
 
-      if (currentVal < 100 || isLoading) {
-        animFrameRef.current = requestAnimationFrame(updateInterval);
-      } else {
-        // Reached 100% and all network assets are complete
-        setDisplayProgress(100);
-        // Brief pause at 100% so the user sees the completed state
-        setTimeout(() => {
-          setShouldFadeOut(true);
-          setTimeout(() => {
-            hasAppSessionLoaded = true;
-            setHasFinished(true);
-            document.body.style.overflow = "";
-            document.documentElement.style.overflow = "";
-            document.body.classList.remove("modal-open");
-            document.documentElement.classList.remove("modal-open");
-          }, 500);
-        }, 200);
+      if (allReady && displayPct >= 99.5) {
+        completeSequence();
+        return;
       }
+
+      rafId = requestAnimationFrame(tick);
     };
 
-    animFrameRef.current = requestAnimationFrame(updateInterval);
+    rafId = requestAnimationFrame(tick);
+
+    const fontsTask = (
+      typeof document !== "undefined" && "fonts" in document
+        ? document.fonts.ready.catch(() => { })
+        : Promise.resolve()
+    ).then(() => addProgress(25));
+
+    const logoTask = waitForImageElement(logoRef.current, 2000).then(() => addProgress(15));
+    const heroTask = waitForHeroVisual().then(() => addProgress(30));
+    const foldImagesTask = waitForAboveFoldImages().then(() => addProgress(15));
+    const loadTask = waitForWindowLoad().then(() => addProgress(15));
+
+    Promise.all([fontsTask, logoTask, heroTask, foldImagesTask, loadTask]).then(() => {
+      if (disposed) return;
+      allReady = true;
+      targetWeight = 100;
+      if (prefersReducedMotion) {
+        completeSequence();
+      }
+    });
+
+    const elapsedSinceNav = typeof performance !== "undefined" ? performance.now() : 0;
+    const remainingSafetyMs = Math.max(800, SAFETY_TIMEOUT_MS - elapsedSinceNav);
+    safetyTimer = setTimeout(() => {
+      completeSequence();
+    }, remainingSafetyMs);
 
     return () => {
-      if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
+      disposed = true;
+      cancelAnimationFrame(rafId);
+      if (safetyTimer) clearTimeout(safetyTimer);
+      if (fadeTimer) clearTimeout(fadeTimer);
+      document.documentElement.removeAttribute("data-home-loader");
     };
-  }, [realProgress, isLoading, hasFinished]);
+  }, [isHome]);
 
-  if (hasFinished || hasAppSessionLoaded) {
+  if (!isHome || dismissed) {
     return null;
   }
 
-  const pctInt = Math.min(100, Math.max(0, Math.round(displayProgress)));
-
   return (
     <div
-      className={`fixed inset-0 z-[99999] flex flex-col items-center justify-center select-none bg-[#FFFCF5] px-6 transition-opacity duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-        shouldFadeOut ? "opacity-0 pointer-events-none" : "opacity-100"
-      }`}
-      style={{ width: "100vw", height: "100vh" }}
-      aria-live="polite"
-      aria-busy={!shouldFadeOut}
+      id="home-session-loader"
+      role="progressbar"
+      aria-label="Loading Home page"
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={percent}
+      aria-busy={!fadingOut}
+      aria-hidden={fadingOut}
+      className={`fixed inset-0 z-[99999] flex-col items-center justify-center select-none bg-[#FFFCF5] px-6 transition-opacity duration-200 ease-out motion-reduce:duration-100 ${fadingOut ? "opacity-0 pointer-events-none" : "opacity-100"
+        }`}
     >
-      {/* Soft Luxury Warm Radial Ambient Vignette */}
-      <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_center,rgba(233,224,210,0.4)_0%,transparent_75%)]" />
+      <div className="flex flex-col items-center w-full max-w-[260px]">
+        <img
+          ref={logoRef}
+          src="/images/logo.webp"
+          alt="Journeys by Jibu Thomas"
+          width={240}
+          height={92}
+          loading="eager"
+          decoding="sync"
+          fetchPriority="high"
+          className="w-44 sm:w-52 h-auto object-contain mb-7"
+        />
 
-      {/* Center Stage: Minimalist Logo + Progress Bar */}
-      <div className="relative z-10 flex flex-col items-center justify-center max-w-sm w-full">
-        {/* Official Brand Logo */}
-        <div className="relative w-56 sm:w-64 h-20 sm:h-22 mb-7 sm:mb-9 flex items-center justify-center">
-          <Image
-            src="/images/logo.webp"
-            alt="Journeys by Jibu Thomas"
-            width={256}
-            height={88}
-            priority
-            sizes="(max-width: 768px) 220px, 260px"
-            className="w-auto h-16 sm:h-20 object-contain drop-shadow-sm"
+        <div className="w-44 sm:w-52 h-[3px] rounded-full bg-[#E9E0D2] overflow-hidden">
+          <div
+            className="h-full w-full rounded-full bg-gradient-to-r from-[#183D2B] via-[#2A5B40] to-[#8B5E35] origin-left transition-transform duration-150 ease-out motion-reduce:transition-none"
+            style={{ transform: `scaleX(${Math.max(0, Math.min(100, percent)) / 100})` }}
           />
         </div>
 
-        {/* Clearly Visible Minimalist Progress Bar */}
-        <div className="w-full flex flex-col items-center">
-          {/* Progress Track */}
-          <div className="w-full h-2 sm:h-2.5 bg-[#E9E0D2] rounded-full p-[2px] border border-[#D8C7B5] shadow-inner overflow-hidden">
-            <div
-              className="h-full rounded-full bg-gradient-to-r from-[#8B5E35] via-[#183D2B] to-[#8B5E35] relative overflow-hidden transition-all duration-150 ease-out shadow-[0_0_10px_rgba(24,61,43,0.3)]"
-              style={{ width: `${pctInt}%` }}
-            >
-              {/* Subtle Shimmer Light Sweep */}
-              <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/40 to-transparent -translate-x-full animate-[shimmer_1.8s_infinite]" />
-            </div>
-          </div>
-
-          {/* Percentage & Status Label */}
-          <div className="flex items-center justify-between w-full mt-3 px-1">
-            <span className="text-[10px] sm:text-[11px] uppercase tracking-[0.22em] text-[#8B5E35] font-sans font-medium">
-              {pctInt < 100 ? "Loading Experiences" : "Welcome to Journeys"}
-            </span>
-            <span className="font-mono text-xs sm:text-sm font-semibold text-[#183D2B] tabular-nums tracking-wider">
-              {pctInt}%
-            </span>
-          </div>
-        </div>
+        <span className="mt-3 font-sans text-[11px] font-medium text-[#183D2B] tabular-nums tracking-[0.16em]">
+          {percent}%
+        </span>
       </div>
     </div>
   );

@@ -9,9 +9,9 @@ import {
   useSpring,
   useTransform,
   useMotionValueEvent,
-  useReducedMotion,
   type MotionValue,
 } from "framer-motion";
+import { useHydratedReducedMotion } from "@/hooks/useHydratedReducedMotion";
 import {
   ArrowUpRight,
   ArrowUp,
@@ -174,8 +174,8 @@ function MobileDeckCard({
     isLast
       ? [0, 1]
       : index === 0
-      ? [0, exitEnd * 0.45, exitEnd * 0.92]
-      : [0, activePoint, activePoint + (exitEnd - activePoint) * 0.45, activePoint + (exitEnd - activePoint) * 0.92],
+        ? [0, exitEnd * 0.45, exitEnd * 0.92]
+        : [0, activePoint, activePoint + (exitEnd - activePoint) * 0.45, activePoint + (exitEnd - activePoint) * 0.92],
     isLast ? [1, 1] : index === 0 ? [1, 1, 0] : [1, 1, 1, 0]
   );
 
@@ -254,7 +254,7 @@ function MobileDeckCard({
 
 function MobileJourneyDeck({ journeys }: { journeys: JourneyItem[] }) {
   const deckRef = useRef<HTMLDivElement>(null);
-  const shouldReduceMotion = useReducedMotion();
+  const shouldReduceMotion = useHydratedReducedMotion();
   const [activeIdx, setActiveIdx] = useState(0);
 
   const { scrollYProgress } = useScroll({
@@ -356,13 +356,12 @@ function MobileJourneyDeck({ journeys }: { journeys: JourneyItem[] }) {
             {journeys.map((j, idx) => (
               <div
                 key={j.id}
-                className={`h-[3px] transition-all duration-300 ${
-                  idx === activeIdx
+                className={`h-[3px] transition-all duration-300 ${idx === activeIdx
                     ? "flex-[2.2] bg-[#183D2B]"
                     : idx < activeIdx
-                    ? "flex-1 bg-[#8B5E35]"
-                    : "flex-1 bg-[#E9E0D2]"
-                }`}
+                      ? "flex-1 bg-[#8B5E35]"
+                      : "flex-1 bg-[#E9E0D2]"
+                  }`}
               />
             ))}
           </div>
@@ -416,11 +415,10 @@ export default function TravelWithJibu() {
                 type="button"
                 suppressHydrationWarning
                 onClick={() => setActiveTab("signature")}
-                className={`relative px-4 py-2 rounded-full text-xs font-sans transition-colors cursor-pointer whitespace-nowrap ${
-                  activeTab === "signature"
+                className={`relative px-4 py-2 rounded-full text-xs font-sans transition-colors cursor-pointer whitespace-nowrap ${activeTab === "signature"
                     ? "text-white font-medium"
                     : "text-[#242424]/75 hover:text-[#183D2B]"
-                }`}
+                  }`}
               >
                 {activeTab === "signature" && (
                   <motion.span
@@ -435,11 +433,10 @@ export default function TravelWithJibu() {
                 type="button"
                 suppressHydrationWarning
                 onClick={() => setActiveTab("bespoke")}
-                className={`relative px-4 py-2 rounded-full text-xs font-sans transition-colors cursor-pointer whitespace-nowrap ${
-                  activeTab === "bespoke"
+                className={`relative px-4 py-2 rounded-full text-xs font-sans transition-colors cursor-pointer whitespace-nowrap ${activeTab === "bespoke"
                     ? "text-white font-medium"
                     : "text-[#242424]/75 hover:text-[#183D2B]"
-                }`}
+                  }`}
               >
                 {activeTab === "bespoke" && (
                   <motion.span

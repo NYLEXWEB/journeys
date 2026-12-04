@@ -6,12 +6,12 @@ import FloatingWhatsApp from "@/components/FloatingWhatsApp";
 import BlogClient from "./BlogClient";
 import { generateBreadcrumbSchema, SITE_URL } from "@/lib/seo";
 
-export const revalidate = 60;
+export const revalidate = 300;
 
 export const metadata: Metadata = {
-  title: "Kerala Travel Blog & Malabar Stories",
+  title: "Kerala & Malabar Travel Stories Blog",
   description:
-    "Stories, seasonal travel notes, packing advice, and regional guides across Calicut (Kozhikode), Malabar, Kerala, and South India — curated by Jibu Thomas.",
+    "Read Kerala travel stories, Munnar & houseboat guides, monsoon packing tips, and Malabar heritage walks from Calicut-based founder Jibu Thomas.",
   keywords: [
     "Kerala travel blog",
     "Malabar travel stories",
@@ -26,12 +26,13 @@ export const metadata: Metadata = {
     canonical: "/blog",
   },
   openGraph: {
-    title: "Kerala Travel Blog & Malabar Stories | Journeys by Jibu Thomas",
+    title: "Kerala & Malabar Travel Stories Blog | Journeys by Jibu Thomas",
     description:
-      "Kerala & Malabar travel stories, destination notes, and seasonal planning guidance by Jibu Thomas.",
+      "Kerala & Malabar travel stories, destination notes, and seasonal field insights by Jibu Thomas.",
     url: `${SITE_URL}/blog`,
     type: "website",
     locale: "en_IN",
+    alternateLocale: ["en_GB", "en_US", "en_AU"],
     images: [
       {
         url: "/images/generated/tea-plantation-approach.webp",
@@ -43,7 +44,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Kerala Travel Blog & Malabar Stories | Journeys by Jibu Thomas",
+    title: "Kerala & Malabar Travel Stories Blog | Journeys by Jibu Thomas",
     description: "Travel stories and field perspectives across Kerala & South India.",
     images: ["/images/generated/tea-plantation-approach.webp"],
   },

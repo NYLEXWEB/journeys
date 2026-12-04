@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { motion, useInView, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { motion, useInView, useScroll, useTransform } from "framer-motion";
+import { useHydratedReducedMotion } from "@/hooks/useHydratedReducedMotion";
 
 const EDITORIAL_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
@@ -53,7 +54,7 @@ export function HeadingReveal({
 }: HeadingRevealProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const isVisible = useReliableReveal(containerRef);
-  const shouldReduceMotion = useReducedMotion();
+  const shouldReduceMotion = useHydratedReducedMotion();
 
   if (shouldReduceMotion) {
     return <div className={className}>{children}</div>;
@@ -73,7 +74,7 @@ export function HeadingReveal({
           delay,
           ease: EDITORIAL_EASE,
         }}
-        style={{ transformOrigin: "center bottom", willChange: "transform" }}
+        style={{ transformOrigin: "center bottom" }}
         className="transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
       >
         {children}
@@ -104,7 +105,7 @@ export function SectionHeader({
 }: SectionHeaderProps) {
   const headerRef = useRef<HTMLDivElement>(null);
   const isVisible = useReliableReveal(headerRef);
-  const shouldReduceMotion = useReducedMotion();
+  const shouldReduceMotion = useHydratedReducedMotion();
 
   return (
     <div ref={headerRef} className={`group/header ${className}`}>
@@ -181,7 +182,7 @@ export function TextReveal({
 }: TextRevealProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const isVisible = useReliableReveal(containerRef);
-  const shouldReduceMotion = useReducedMotion();
+  const shouldReduceMotion = useHydratedReducedMotion();
 
   if (shouldReduceMotion) {
     return <div className={className}>{children}</div>;
@@ -201,7 +202,6 @@ export function TextReveal({
           delay,
           ease: EDITORIAL_EASE,
         }}
-        style={{ willChange: "transform, opacity" }}
       >
         {children}
       </motion.div>
@@ -225,7 +225,7 @@ export function PhotoReveal({
 }: PhotoRevealProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const isVisible = useReliableReveal(containerRef);
-  const shouldReduceMotion = useReducedMotion();
+  const shouldReduceMotion = useHydratedReducedMotion();
 
   if (shouldReduceMotion) {
     return <div className={className}>{children}</div>;
@@ -255,7 +255,6 @@ export function PhotoReveal({
           delay,
           ease: EDITORIAL_EASE,
         }}
-        style={{ willChange: "transform, opacity" }}
       >
         {children}
       </motion.div>
@@ -276,7 +275,7 @@ export function ParallaxPhoto({
   className = "",
 }: ParallaxPhotoProps) {
   const ref = useRef<HTMLDivElement>(null);
-  const shouldReduceMotion = useReducedMotion();
+  const shouldReduceMotion = useHydratedReducedMotion();
 
   const { scrollYProgress } = useScroll({
     target: ref,
@@ -367,7 +366,7 @@ export function StaggerItem({
 }: StaggerItemProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const isVisible = useReliableReveal(containerRef);
-  const shouldReduceMotion = useReducedMotion();
+  const shouldReduceMotion = useHydratedReducedMotion();
 
   if (shouldReduceMotion) {
     return <div className={className}>{children}</div>;
@@ -397,7 +396,6 @@ export function StaggerItem({
           delay: Math.min(index * 0.06, 0.3),
           ease: EDITORIAL_EASE,
         }}
-        style={{ willChange: "transform, opacity" }}
       >
         {children}
       </motion.div>

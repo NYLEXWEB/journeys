@@ -9,9 +9,9 @@ import { generateJourneysSchema } from "@/lib/schemas";
 import { generateBreadcrumbSchema, LOCAL_SEO_KEYWORDS, SITE_URL } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "Tailor-Made Kerala & South India Private Chauffeur Itineraries",
+  title: "Bespoke Kerala & South India Tours",
   description:
-    "Explore private chauffeur-driven multi-day routes across Calicut, Malabar, Munnar, Wayanad, Alleppey, Kochi, Tamil Nadu & Karnataka — planned personally by Jibu Thomas.",
+    "Explore tailor-made Kerala & South India private chauffeur itineraries—from Wayanad and Munnar hills to Alleppey backwaters, heritage trails & family trips.",
   keywords: [
     ...LOCAL_SEO_KEYWORDS.coreLocal.slice(0, 10),
     ...LOCAL_SEO_KEYWORDS.southIndiaAndThemes.slice(0, 8),
@@ -20,12 +20,13 @@ export const metadata: Metadata = {
     canonical: "/journeys",
   },
   openGraph: {
-    title: "Tailor-Made Kerala & South India Private Journeys | Journeys by Jibu Thomas",
+    title: "Bespoke Kerala & South India Tours | Journeys by Jibu Thomas",
     description:
-      "Handcrafted multi-day private chauffeur itineraries across Kerala, Malabar, Tamil Nadu, and Karnataka with handpicked character stays.",
+      "Handcrafted multi-day private chauffeur itineraries across Kerala, Wayanad, Tamil Nadu, and Karnataka with handpicked character stays.",
     url: `${SITE_URL}/journeys`,
     type: "website",
     locale: "en_IN",
+    alternateLocale: ["en_GB", "en_US", "en_AU"],
     images: [
       {
         url: "/images/generated/houseboat-backwaters.webp",
@@ -37,9 +38,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Tailor-Made Kerala & South India Journeys | Journeys by Jibu Thomas",
+    title: "Bespoke Kerala & South India Tours | Journeys by Jibu Thomas",
     description:
-      "Privately planned chauffeur-driven South India itineraries from Calicut by founder Jibu Thomas.",
+      "Privately planned chauffeur-driven Kerala, Wayanad & South India itineraries by Jibu Thomas.",
     images: ["/images/generated/houseboat-backwaters.webp"],
   },
 };

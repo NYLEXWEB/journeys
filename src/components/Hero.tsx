@@ -3,7 +3,8 @@
 import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
+import { useHydratedReducedMotion } from "@/hooks/useHydratedReducedMotion";
 import { ArrowUpRight, Pause, Play, ChevronLeft, ChevronRight } from "lucide-react";
 import { useWebsiteContent } from "@/hooks/useWebsiteContent";
 
@@ -68,11 +69,12 @@ export default function Hero() {
       ? content.heroSlides
       : STATIC_HERO_SLIDES;
 
-  const shouldReduceMotion = useReducedMotion();
+  const shouldReduceMotion = useHydratedReducedMotion();
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const [isHeroVisible, setIsHeroVisible] = useState(true);
   const [shouldStreamVideo, setShouldStreamVideo] = useState(false);
+  const [shouldPreloadNext, setShouldPreloadNext] = useState(false);
   const heroSectionRef = useRef<HTMLElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
   const centerContentRef = useRef<HTMLDivElement>(null);
@@ -121,13 +123,35 @@ export default function Hero() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  // Defer video streaming briefly until after initial LCP poster paint
+  // Defer video streaming until initial poster & hero paint settle so it does not block LCP/FCP
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setShouldStreamVideo(true);
-    }, 350);
-    return () => clearTimeout(timer);
+    let cancelled = false;
+    const startStream = () => {
+      if (!cancelled) setShouldStreamVideo(true);
+    };
+
+    const timer = setTimeout(startStream, 1200);
+    const onInteract = () => {
+      clearTimeout(timer);
+      startStream();
+    };
+
+    window.addEventListener("pointerdown", onInteract, { once: true, passive: true });
+    window.addEventListener("scroll", onInteract, { once: true, passive: true });
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+      window.removeEventListener("pointerdown", onInteract);
+      window.removeEventListener("scroll", onInteract);
+    };
   }, []);
+
+  // Preload next slide only after the first active video has settled
+  useEffect(() => {
+    if (!shouldStreamVideo) return;
+    const timer = setTimeout(() => setShouldPreloadNext(true), 2500);
+    return () => clearTimeout(timer);
+  }, [shouldStreamVideo]);
 
   // Pause hero videos when scrolled off-screen
   useEffect(() => {
@@ -218,9 +242,9 @@ export default function Hero() {
               src.toLowerCase().endsWith(".mov") ||
               src.includes("/video/");
 
-            // Only keep active or next slide mounted to avoid downloading 4 streams simultaneously
-            const isNearby = isActive || idx === (currentIndex + 1) % heroSlides.length;
-            if (!isNearby) return null;
+            // Only keep active slide mounted initially; mount next slide only after first video settles
+            const isNext = idx === (currentIndex + 1) % heroSlides.length;
+            if (!isActive && !(shouldPreloadNext && isNext)) return null;
 
             if (!isVideo) {
               return (
@@ -249,8 +273,8 @@ export default function Hero() {
                 playsInline
                 loop
                 aria-hidden="true"
-                preload={isActive ? "auto" : "none"}
-                className={`absolute inset-0 w-full h-full object-cover transition-all duration-[1400ms] ease-out ${
+                preload={isActive ? "metadata" : "none"}
+                className={`absolute inset-0 w-full h-full object-cover transition-[opacity,transform] duration-[1400ms] ease-out ${
                   isActive ? "opacity-95 scale-100 z-10" : "opacity-0 scale-105 z-0 pointer-events-none"
                 }`}
               />
@@ -294,45 +318,25 @@ export default function Hero() {
             {/* Required Primary Headline with smooth baseline unfold */}
             <h1 className="text-3xl min-[400px]:text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-serif font-light text-[#FFFCF5] tracking-[-0.02em] leading-[1.1] drop-shadow-[0_4px_24px_rgba(0,0,0,0.65)] max-w-4xl">
               <span className="block overflow-hidden py-1 -my-1">
-                <motion.span
-                  initial={shouldReduceMotion ? false : { y: "75%", skewY: 2 }}
-                  animate={{ y: "0%", skewY: 0 }}
-                  transition={{ duration: 0.85, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
-                  className="block origin-bottom-left line-clamp-2 break-words"
-                >
+                <span className="block origin-bottom-left line-clamp-2 break-words hero-unfold-line-1">
                   {content?.about?.heroTitleLead || "Kerala & South India,"}
-                </motion.span>
+                </span>
               </span>
               <span className="block overflow-hidden py-1 -my-1">
-                <motion.span
-                  initial={shouldReduceMotion ? false : { y: "75%", skewY: 2 }}
-                  animate={{ y: "0%", skewY: 0 }}
-                  transition={{ duration: 0.92, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}
-                  className="block italic font-normal text-[#E9E0D2] origin-bottom-left line-clamp-2 break-words"
-                >
+                <span className="block italic font-normal text-[#E9E0D2] origin-bottom-left line-clamp-2 break-words hero-unfold-line-2">
                   {content?.about?.heroTitleAccent || "thoughtfully planned around you."}
-                </motion.span>
+                </span>
               </span>
             </h1>
 
             {/* Required Supporting Copy */}
-            <motion.p
-              initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.72, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
-              className="text-sm sm:text-base md:text-lg text-white/95 font-light leading-relaxed max-w-2xl line-clamp-3 break-words drop-shadow-[0_2px_12px_rgba(0,0,0,0.75)]"
-            >
+            <p className="text-sm sm:text-base md:text-lg text-white/95 font-light leading-relaxed max-w-2xl line-clamp-3 break-words drop-shadow-[0_2px_12px_rgba(0,0,0,0.75)] hero-fade-copy">
               {content?.about?.heroDescription ||
                 "Private, personalised journeys. Handpicked stays. Authentic local experiences. Personally curated by Jibu Thomas."}
-            </motion.p>
+            </p>
 
             {/* Clear CTA Hierarchy with bottom-up kinetic wipe */}
-            <motion.div
-              initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.72, delay: 0.44, ease: [0.22, 1, 0.36, 1] }}
-              className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3.5 sm:gap-4 w-full sm:w-auto"
-            >
+            <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3.5 sm:gap-4 w-full sm:w-auto hero-fade-cta">
               <Link
                 href="/plan-your-journey"
                 className="btn-kinetic group w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-[#FFFCF5] text-[#183D2B] hover:text-[#FFFCF5] text-xs uppercase tracking-[0.18em] font-semibold shadow-lg"
@@ -348,7 +352,7 @@ export default function Hero() {
               >
                 <span>Discover Kerala</span>
               </Link>
-            </motion.div>
+            </div>
           </div>
         </div>
 

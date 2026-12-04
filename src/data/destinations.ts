@@ -8,6 +8,10 @@ export interface DestinationItem {
   shortVibe: string;
   overview: string;
   highlights: string[];
+  bestTimeToVisit?: string;
+  suggestedDuration?: string;
+  practicalGuidance?: string;
+  faqs?: { question: string; answer: string }[];
 }
 
 export type DestinationCategory = "all" | "kerala" | "tamil-nadu" | "karnataka";
@@ -31,6 +35,16 @@ export const DESTINATIONS_DATA: DestinationItem[] = [
     overview:
       "Perched high in the Western Ghats at 1,600 metres, Munnar is South India's premier highland retreat. Endless emerald tea plantations, cool mountain air, and private heritage planters' bungalows nestled in cloud-shrouded valleys.",
     highlights: ["Private Tea Estate Walks", "Top Station Sunrise Vistas", "Restored Colonial Bungalows"],
+    bestTimeToVisit: "September to May (cool, misty winter mornings Dec–Feb)",
+    suggestedDuration: "2 to 3 Nights",
+    practicalGuidance:
+      "Allow around 4 to 4.5 hours by private chauffeur from Kochi Airport (COK) or Fort Kochi along winding ghat roads with viewpoint stops.",
+    faqs: [
+      {
+        question: "How many nights should we spend in Munnar on a private Kerala tour?",
+        answer: "Two to three nights lets you explore tea ridges early in the morning, visit peaceful valleys outside peak mid-day crowds, and relax in a hillside bungalow without constant packing.",
+      },
+    ],
   },
   {
     id: "wayanad",
@@ -41,8 +55,22 @@ export const DESTINATIONS_DATA: DestinationItem[] = [
     image: "/images/DESTINATIONS/2.jpg",
     shortVibe: "Ancient caves, cardamom valleys & quiet forest hideaways.",
     overview:
-      "A lush highland paradise in northern Kerala known for its ancient Edakkal caves, dense bio-diverse rainforests, organic cardamom plantations, and secluded eco-resorts tucked beneath the canopy.",
+      "A lush highland sanctuary in northern Kerala above Calicut (Kozhikode), celebrated for prehistoric Edakkal cave carvings, biodiverse rainforest ridges, spice and coffee estates, and quiet eco-lodges.",
     highlights: ["Cardamom Plantation Treks", "Edakkal Cave Heritage", "Wildlife & Bird Sanctuaries"],
+    bestTimeToVisit: "October to May for dry forest trails; June–September for misty monsoon retreats",
+    suggestedDuration: "3 to 4 Nights",
+    practicalGuidance:
+      "Reachable in roughly 2.5 to 3 hours from Calicut International Airport (CCJ) or Kannur Airport (CNN) via the scenic Thamarassery Churam ghat pass, and ~4.5 hours from Bengaluru Airport (BLR) via Bandipur/Kabini.",
+    faqs: [
+      {
+        question: "What are the best places to experience in Wayanad with a private driver?",
+        answer: "Key experiences include guided spice and coffee estate walks in Vythiri or Kalpetta, early-morning climbs to the Neolithic Edakkal Caves, Banasura foothill viewpoints, and seasonal wildlife drives across Muthanga or Kabini.",
+      },
+      {
+        question: "Can we start a Wayanad private tour directly from Calicut (Kozhikode)?",
+        answer: "Yes. Based in Kozhikode, Journeys by Jibu Thomas arranges seamless private chauffeur transfers up the Thamarassery Pass directly into Wayanad, often paired with Kannur or Coorg.",
+      },
+    ],
   },
   {
     id: "thekkady",
@@ -201,7 +229,7 @@ export const DESTINATIONS_DATA: DestinationItem[] = [
     image: "/images/DESTINATIONS/15.jpg",
     shortVibe: "Mullayanagiri peaks, Baba Budan coffee hills & mountain streams.",
     overview:
-      "Widely celebrated as the historic birthplace of Indian coffee. Dramatic mountain ridges including Mullayanagiri, remote estate walks, and crisp highland air (note: beach photo slot pending replacement).",
+      "Widely celebrated as the historic birthplace of Indian coffee. Dramatic mountain ridges including Mullayanagiri, remote estate walks, and crisp highland air.",
     highlights: ["Mullayanagiri Peak Walks", "Heritage Coffee Plantation Trails", "Quiet Estate Stays"],
   },
   {
@@ -229,6 +257,16 @@ export const DESTINATIONS_DATA: DestinationItem[] = [
     overview:
       "The historic spice capital of the Malabar coast and home base of Journeys by Jibu Thomas. Known for warm hospitality, Beypore wooden boat-building traditions, quiet beaches, and iconic Malabar culinary heritage.",
     highlights: ["Malabar Culinary Trails", "Beypore Uru Boatyards", "Kappad & Kozhikode Coast"],
+    bestTimeToVisit: "October to March (pleasant coastal evenings and Malabar winter)",
+    suggestedDuration: "2 Nights (Gateway to Wayanad & North Kerala)",
+    practicalGuidance:
+      "Served by Calicut International Airport (CCJ), ~45 minutes from city heritage hotels and 2.5–3 hours from Wayanad's hill estates.",
+    faqs: [
+      {
+        question: "Why start a North Kerala or Wayanad tour from Kozhikode (Calicut)?",
+        answer: "Calicut International Airport (CCJ) connects directly with major hubs while placing you right beside Malabar food walks, Beypore boatyards, and the scenic climb into Wayanad.",
+      },
+    ],
   },
   {
     id: "kannur",

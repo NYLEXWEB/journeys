@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import Lenis from "lenis";
+import type Lenis from "lenis";
 
 export default function SmoothScroll({ children }: { children: React.ReactNode }) {
   useEffect(() => {
@@ -29,7 +29,10 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
     let isDisposed = false;
     let handleAnchorClick: ((e: MouseEvent) => void) | null = null;
 
-    const initLenis = () => {
+    const initLenis = async () => {
+      if (isDisposed) return;
+
+      const { default: Lenis } = await import("lenis");
       if (isDisposed) return;
 
       document.documentElement.classList.add("lenis", "lenis-smooth");

@@ -489,6 +489,7 @@ export default function GoogleReviews() {
                 href={buildWhatsAppUrl(contact)}
                 target="_blank"
                 rel="noopener noreferrer"
+                aria-label="Ask Jibu on WhatsApp about South India guest journeys and reviews"
                 className="inline-flex items-center gap-2 px-5 py-3 rounded-full border border-[#183D2B]/25 hover:bg-[#183D2B]/5 text-[#183D2B] text-xs uppercase tracking-[0.16em] font-semibold transition-colors"
               >
                 <WhatsAppIcon className="w-4 h-4 fill-[#25D366]" />

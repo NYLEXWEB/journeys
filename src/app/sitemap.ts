@@ -3,7 +3,7 @@ import { SITE_URL } from "@/lib/seo";
 import { getLiveWebsiteContent } from "@/lib/contentService";
 import { isPubliclyPublished } from "@/lib/businessConfig";
 
-export const revalidate = 60;
+export const revalidate = 300;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();

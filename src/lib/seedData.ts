@@ -96,7 +96,7 @@ export const INITIAL_SERVICES = [
     number: "01",
     title: "Private Chauffeur-Driven Journeys",
     shortVibe: "Comfortable air-conditioned vehicles with experienced local chauffeurs.",
-    image: "/images/WAYS TO TRAVEL & STAYS/29.jpg",
+    image: "/images/ways-to-travel/29.jpg",
     description: "Travel through South India in comfortable, air-conditioned private vehicles with experienced local chauffeurs who know the mountain passes, backwater roads, and scenic detours.",
     points: [
       "Comfortable SUVs, sedans, and family vans suited to your group size",
@@ -111,7 +111,7 @@ export const INITIAL_SERVICES = [
     number: "02",
     title: "Handpicked Stays & Accommodation",
     shortVibe: "Plantation bungalows, backwater retreats & characterful boutique stays.",
-    image: "/images/WAYS TO TRAVEL & STAYS/30.jpg",
+    image: "/images/ways-to-travel/30.jpg",
     description: "We select properties for character, setting, and hospitality rather than size—from hillside plantation bungalows and lakeside resorts to traditional backwater vessels and quiet coastal hideaways.",
     points: [
       "Heritage planters' bungalows set amidst Western Ghats tea and coffee estates",
@@ -126,7 +126,7 @@ export const INITIAL_SERVICES = [
     number: "03",
     title: "Family & Senior-Friendly Travel Planning",
     shortVibe: "Gentle travel pace, accessible rooms & multi-generational comfort.",
-    image: "/images/WAYS TO TRAVEL & STAYS/31.jpg",
+    image: "/images/ways-to-travel/31.jpg",
     description: "South India should be enjoyed without exhausting long drives or rushed early departures. We plan balanced daily distances, ground-floor or step-free room requests, and gentle schedules ideal for children and older parents alike.",
     points: [
       "Balanced daily travel distances with unhurried comfort stops",
@@ -141,7 +141,7 @@ export const INITIAL_SERVICES = [
     number: "04",
     title: "Special-Interest & Thematic Journeys",
     shortVibe: "Wellness retreats, spice culinary trails, wildlife & living traditions.",
-    image: "/images/WAYS TO TRAVEL & STAYS/32.jpg",
+    image: "/images/ways-to-travel/32.jpg",
     description: "Whether your interest lies in traditional Ayurvedic rejuvenation, birdwatching in forested foothills, regional South Indian cooking, or temple architecture, we shape routes around what matters most to you.",
     points: [
       "Traditional Ayurvedic wellness retreats tailored to your stay length",
@@ -156,7 +156,7 @@ export const INITIAL_SERVICES = [
     number: "05",
     title: "Personal Support & Ground Coordination",
     shortVibe: "You remain directly connected with Jibu throughout your journey.",
-    image: "/images/WAYS TO TRAVEL & STAYS/33.jpg",
+    image: "/images/ways-to-travel/33.jpg",
     description: "From arrival transfers at Kochi, Trivandrum, or regional airports until your departure flight, our Kerala team coordinates logistics closely so you can adjust plans smoothly whenever needed.",
     points: [
       "Warm airport arrival transfers and seamless luggage coordination",
@@ -412,5 +412,19 @@ export const INITIAL_FAQS: FAQItem[] = [
     answer: "Planning begins with a personal conversation about your dates, mobility or dietary needs, budget, and preferred travel pace. We share practical driving-time expectations, confirm vetted stays and licensed chauffeurs suited to road safety across Kerala and neighbouring states, and stay reachable for support before and during your trip.",
     category: "Booking & Safety",
     order: 5,
+  },
+  {
+    id: "faq-wayanad-calicut",
+    question: "Can Journeys by Jibu Thomas arrange private tours in Wayanad from Calicut Airport?",
+    answer: "Yes. Based in Calicut (Kozhikode), we regularly plan private chauffeur-driven Wayanad holidays starting with direct pickups from Calicut International Airport (CCJ), Kannur (CNN), or Bengaluru (BLR), weaving spice and coffee estate stays with forest trails, Edakkal Caves, and northern Malabar coastlines.",
+    category: "Wayanad & North Kerala",
+    order: 6,
+  },
+  {
+    id: "faq-international-guests",
+    question: "Do you plan private Kerala and South India tours for UK, US, Australian, and European travellers?",
+    answer: "Yes. International visitors from the UK, United States, Australia, Germany, France, and elsewhere can share preferred travel dates, dietary or step-free stay notes, and arrival airports (Kochi, Calicut, Trivandrum, Bengaluru, or Chennai) via WhatsApp or the consultation form to receive a tailored itinerary.",
+    category: "International Travellers",
+    order: 7,
   },
 ];

@@ -162,6 +162,84 @@
   }
 }
 
+/* Compositor-only hero entrance animations (no JS hydration delay for LCP) */
+@keyframes hero-unfold {
+  0% {
+    transform: translate3d(0, 75%, 0) skewY(2deg);
+  }
+
+  100% {
+    transform: translate3d(0, 0, 0) skewY(0deg);
+  }
+}
+
+@keyframes hero-fade-up {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.hero-unfold-line-1 {
+  animation: hero-unfold 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.06s both;
+}
+
+.hero-unfold-line-2 {
+  animation: hero-unfold 0.92s cubic-bezier(0.22, 1, 0.36, 1) 0.18s both;
+}
+
+.hero-fade-copy {
+  animation: hero-fade-up 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.3s both;
+}
+
+.hero-fade-cta {
+  animation: hero-fade-up 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.44s both;
+}
+
+html[data-home-loader="active"] .hero-unfold-line-1,
+html[data-home-loader="active"] .hero-unfold-line-2,
+html[data-home-loader="active"] .hero-fade-copy,
+html[data-home-loader="active"] .hero-fade-cta {
+  animation: none;
+  opacity: 0;
+}
+
+html[data-home-loader="active"] .hero-unfold-line-1,
+html[data-home-loader="active"] .hero-unfold-line-2 {
+  opacity: 1;
+  transform: translate3d(0, 75%, 0) skewY(2deg);
+}
+
+#home-session-loader {
+  display: none;
+}
+
+html[data-home-loader="active"] #home-session-loader {
+  display: flex;
+}
+
+html[data-home-loader="active"],
+html[data-home-loader="active"] body {
+  overflow: hidden !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .hero-unfold-line-1,
+  .hero-unfold-line-2,
+  .hero-fade-copy,
+  .hero-fade-cta {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
 /* Tactile editorial underline hover sweep */
 .editorial-link {
   position: relative;
@@ -419,30 +497,6 @@ html.modal-open {
 .animate-ken-burns {
   animation: ken-burns-slow 16s ease-in-out infinite alternate;
   will-change: transform;
-}
-
-/* Preloader shimmer */
-@keyframes shimmer {
-  0% {
-    transform: translateX(-100%);
-  }
-
-  100% {
-    transform: translateX(200%);
-  }
-}
-
-.preloader-bg-responsive {
-  background-image: url('/images/loading-screen-bg.webp');
-  background-size: cover;
-  background-repeat: no-repeat;
-  background-position: center 55%;
-}
-
-@media (max-width: 768px) {
-  .preloader-bg-responsive {
-    background-position: center center;
-  }
 }
 
 /* Fine scrollbar */

@@ -18,31 +18,42 @@ export const BRAND_NAME = siteConfig.brand.name;
 export const FOUNDER_NAME = "Jibu Thomas";
 export const FOUNDER_TITLE = "Founder & Travel Curator";
 
-/** High-intent Local SEO, Calicut/Malabar, Kerala & South India keyword clusters. */
+/** Truncates text cleanly on a word boundary for crisp 140–160 char meta descriptions. */
+export function clampSeoText(text?: string, maxLen = 156): string {
+  const clean = String(text || "").replace(/\s+/g, " ").trim();
+  if (!clean || clean.length <= maxLen) return clean;
+  const sliced = clean.slice(0, maxLen - 1);
+  const lastSpace = sliced.lastIndexOf(" ");
+  return `${(lastSpace > 80 ? sliced.slice(0, lastSpace) : sliced).replace(/[,:;.\-]+$/, "")}…`;
+}
+
+/** High-intent Local SEO, Calicut/Malabar, Wayanad, Kerala & South India keyword clusters. */
 export const LOCAL_SEO_KEYWORDS = {
   coreLocal: [
+    "Kerala private tour operator",
+    "Private tour operator in Kerala",
+    "Kerala tour operator",
+    "Personalised Kerala tours",
+    "Kerala bespoke travel",
     "Tour operator in Calicut",
     "Travel agency in Kozhikode",
-    "Calicut travel planner",
     "Kozhikode tour operator",
+    "Wayanad private tour operator",
+    "Wayanad private tours",
+    "Wayanad local travel expert",
     "Malabar tour operator",
-    "North Kerala private tour planner",
-    "Calicut private chauffeur tours",
-    "Calicut airport pickup Kerala tour",
-    "Kerala tour operator",
-    "Best travel agency in Kerala",
-    "Private tour operator Kerala",
     "Tailor-made Kerala holidays",
     "Chauffeur-driven Kerala tours",
     "Kerala private car and driver",
-    "South India private tour operator",
-    "Kochi airport pickup Kerala tour",
-    "Trivandrum airport Kerala tours",
+    "South India private tours",
+    "South India tour operator",
+    "Personalised South India itineraries",
     "Journeys by Jibu Thomas",
     "Jibu Thomas Kerala travel",
   ],
   keralaPlaces: [
-    "Wayanad tour from Calicut",
+    "Wayanad nature tours from Calicut",
+    "Wayanad travel experiences",
     "Munnar tea plantation holidays",
     "Alleppey private houseboat tours",
     "Kumarakom backwater retreats",
@@ -54,20 +65,20 @@ export const LOCAL_SEO_KEYWORDS = {
     "Varkala cliff beach holiday",
     "Kovalam serene coastal stay",
     "Athirappilly waterfalls tour",
-    "Vagamon & Marari beach escapes",
+    "Calicut airport pickup Wayanad tour",
   ],
   southIndiaAndThemes: [
     "South India heritage tour from Kerala",
     "Kerala Tamil Nadu Karnataka circuit",
     "Mysore Coorg private car tour from Calicut",
     "Madurai Rameswaram Chettinad tour",
-    "Ooty Kodaikanal hill station package",
+    "Ooty Kodaikanal hill station route",
     "Hampi UNESCO heritage tour",
     "Kerala family holiday senior friendly",
     "Kerala romantic honeymoon private tour",
     "Malabar food trails & spice tours",
     "Kerala Ayurveda & wellness retreats",
-    "Monsoon travel Kerala itineraries",
+    "Private Kerala tours for UK US Australia visitors",
     "Handpicked Kerala tea bungalows",
   ],
 } as const;
@@ -83,6 +94,11 @@ const LOCAL_CITIES_SERVED = [
   "Calicut",
   "Malabar",
   "Wayanad",
+  "Kalpetta",
+  "Sulthan Bathery",
+  "Mananthavady",
+  "Vythiri",
+  "Thamarassery",
   "Kannur",
   "Thalassery",
   "Bekal",
@@ -94,6 +110,7 @@ const LOCAL_CITIES_SERVED = [
   "Kumarakom",
   "Thekkady",
   "Mararikulam",
+  "Kollam",
   "Varkala",
   "Kovalam",
   "Thiruvananthapuram",
@@ -115,7 +132,7 @@ export const BUSINESS_INFO = {
   alternateName: "Journeys by Jibu",
   url: SITE_URL,
   logo: `${SITE_URL}/images/logo.webp`,
-  image: `${SITE_URL}/images/loading-screen-bg.webp`,
+  image: `${SITE_URL}/images/generated/hero-kerala.webp`,
   telephone: siteConfig.contact.phoneDisplay,
   email: siteConfig.contact.email,
   founder: {
@@ -124,8 +141,22 @@ export const BUSINESS_INFO = {
     name: FOUNDER_NAME,
     jobTitle: FOUNDER_TITLE,
     description:
-      "Founder & Travel Curator based in Calicut (Kozhikode), Kerala, specialising in personalised, private, chauffeur-driven journeys across Malabar, Kerala, and South India.",
+      "Founder & Travel Curator based in Calicut (Kozhikode), Kerala, specialising in personalised, private, chauffeur-driven journeys across Wayanad, Malabar, Kerala, and South India.",
     url: `${SITE_URL}/about`,
+    homeLocation: {
+      "@type": "Place",
+      name: "Calicut (Kozhikode), Kerala, India",
+    },
+    worksFor: {
+      "@id": `${SITE_URL}/#organization`,
+    },
+    knowsAbout: [
+      "Kerala Private Chauffeur Tours",
+      "Wayanad & Calicut Regional Travel",
+      "Malabar Heritage & Culinary Routes",
+      "Backwater Kettuvallam Stays & Highland Estates",
+      "South India Tailor-Made Itineraries",
+    ],
   },
   address: {
     "@type": "PostalAddress",
@@ -214,7 +245,7 @@ export function buildRootJsonLdGraph(content?: any) {
     "@context": "https://schema.org",
     "@graph": [
       {
-        "@type": ["TravelAgency", "LocalBusiness", "ProfessionalService"],
+        "@type": ["TravelAgency", "LocalBusiness"],
         "@id": `${SITE_URL}/#organization`,
         name: BRAND_NAME,
         legalName: BRAND_NAME,
@@ -223,7 +254,7 @@ export function buildRootJsonLdGraph(content?: any) {
         logo: BUSINESS_INFO.logo,
         image: BUSINESS_INFO.image,
         description:
-          "Owner-led Calicut (Kozhikode) and Kerala private travel company run by Jibu Thomas. Personalised, chauffeur-driven holidays across Malabar, Kerala, Tamil Nadu, and Karnataka with handpicked character stays.",
+          "Owner-led Calicut (Kozhikode) and Kerala private tour operator led by Jibu Thomas. Personalised, chauffeur-driven holidays across Wayanad, Malabar, Kerala, Tamil Nadu, and Karnataka with handpicked character stays.",
         slogan: siteConfig.brand.tagline,
         founder: {
           ...BUSINESS_INFO.founder,
@@ -260,7 +291,7 @@ export function buildRootJsonLdGraph(content?: any) {
             contactType: "customer service",
             telephone: contact.phoneNumber,
             email: contact.email,
-            areaServed: ["IN", "Worldwide"],
+            areaServed: ["IN", "GB", "US", "AU", "DE", "FR", "Worldwide"],
             availableLanguage: ["English", "Malayalam", "Hindi"],
           },
         ],
@@ -312,7 +343,7 @@ export function buildRootJsonLdGraph(content?: any) {
         "@id": `${SITE_URL}/#website`,
         url: SITE_URL,
         name: BRAND_NAME,
-        inLanguage: "en-IN",
+        inLanguage: "en",
         publisher: {
           "@id": `${SITE_URL}/#organization`,
         },

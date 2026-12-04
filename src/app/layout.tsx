@@ -36,7 +36,7 @@ const newsreader = Newsreader({
 // Vercel Edge Caching with ISR: pages are served instantly from Vercel's global CDN Edge,
 // eliminating serverless function cold starts and reducing navigation latency to 0ms.
 // The cache is automatically revalidated in background every 60s and purged instantly on Admin updates.
-export const revalidate = 60;
+export const revalidate = 300;
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -47,11 +47,11 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Journeys by Jibu Thomas | Calicut & Kerala Private Tour Operator",
+    default: "Journeys by Jibu Thomas | Kerala Private Tour Operator",
     template: "%s | Journeys by Jibu Thomas",
   },
   description:
-    "Owner-led Calicut (Kozhikode) & Kerala private tour operator run by Jibu Thomas. Tailor-made, chauffeur-driven holidays across Malabar, Wayanad, Munnar, Alleppey, Kochi & South India with handpicked stays.",
+    "Owner-led Kerala private tour operator in Calicut by Jibu Thomas. Tailor-made chauffeur tours across Kerala, Wayanad & South India with handpicked stays.",
   keywords: ALL_LOCAL_KEYWORDS,
   authors: [{ name: "Jibu Thomas", url: `${SITE_URL}/about` }],
   creator: "Jibu Thomas",
@@ -66,29 +66,29 @@ export const metadata: Metadata = {
     canonical: "/",
   },
   openGraph: {
-    title: "Journeys by Jibu Thomas | Calicut, Malabar & Kerala Private Tour Operator",
+    title: "Journeys by Jibu Thomas | Kerala Private Tour Operator",
     description:
-      "Tailor-made, private chauffeur-driven journeys across Calicut, Malabar, Kerala, Tamil Nadu & Karnataka — planned personally by Jibu Thomas.",
+      "Tailor-made, private chauffeur-driven journeys across Calicut, Wayanad, Kerala, Tamil Nadu & Karnataka — curated personally by Jibu Thomas.",
     url: SITE_URL,
     siteName: "Journeys by Jibu Thomas",
     locale: "en_IN",
-    alternateLocale: ["en_US", "en_GB"],
+    alternateLocale: ["en_GB", "en_US", "en_AU"],
     type: "website",
     images: [
       {
-        url: "/images/loading-screen-bg.webp",
+        url: "/images/generated/hero-kerala.webp",
         width: 1200,
         height: 630,
-        alt: "Journeys by Jibu Thomas — Calicut & Kerala Private Tour Operator",
+        alt: "Journeys by Jibu Thomas — Kerala & Wayanad Private Tour Operator",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Journeys by Jibu Thomas | Calicut & Kerala Private Tour Operator",
+    title: "Journeys by Jibu Thomas | Kerala Private Tour Operator",
     description:
-      "Private, chauffeur-driven Kerala & South India journeys from Calicut (Kozhikode) curated personally by Jibu Thomas.",
-    images: ["/images/loading-screen-bg.webp"],
+      "Private, chauffeur-driven Kerala, Wayanad & South India journeys from Calicut personally planned by Jibu Thomas.",
+    images: ["/images/generated/hero-kerala.webp"],
   },
   robots: {
     index: true,
@@ -125,7 +125,11 @@ export default async function RootLayout({
       className={`${inter.variable} ${plusJakarta.variable} ${newsreader.variable} antialiased`}
     >
       <head>
-        <link rel="preconnect" href="https://5qf3311jjg.ufs.sh" crossOrigin="anonymous" />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{if(window.location.pathname==="/"&&!window.sessionStorage.getItem("jbjt_home_loaded")){document.documentElement.setAttribute("data-home-loader","active")}}catch(e){}})();`,
+          }}
+        />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(rootJsonLd) }}

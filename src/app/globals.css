@@ -45,10 +45,15 @@
   }
 }
 
-/* Editorial serif voice using Newsreader alongside clean sans body copy */
+/* Unified slim Google/Apple sans-serif typography matching .editorial-heading */
 .font-serif {
-  font-family: var(--font-serif), "Newsreader", "Georgia", serif !important;
-  letter-spacing: -0.014em;
+  font-family: var(--apple-google-font) !important;
+  font-weight: 300;
+  word-spacing: 0.02em;
+}
+
+.font-serif:not([class*="tracking-"]) {
+  letter-spacing: -0.022em;
 }
 
 .font-sans,
@@ -58,10 +63,12 @@
 
 /* Harmonized dual-voice section & page heading pairing with rich luxury dual-tone gradients */
 @keyframes editorial-gold-shimmer {
+
   0%,
   100% {
     background-position: 0% 50%;
   }
+
   50% {
     background-position: 100% 50%;
   }
@@ -74,13 +81,11 @@
   word-spacing: 0.02em;
   line-height: 1.13;
   text-wrap: balance;
-  background-image: linear-gradient(
-    120deg,
-    #0A1C13 0%,
-    #183D2B 38%,
-    #2A6145 72%,
-    #122E20 100%
-  );
+  background-image: linear-gradient(120deg,
+      #0A1C13 0%,
+      #183D2B 38%,
+      #2A6145 72%,
+      #122E20 100%);
   background-size: 200% auto;
   background-position: 0% 50%;
   -webkit-background-clip: text;
@@ -107,14 +112,12 @@
   font-size: 1.09em;
   letter-spacing: -0.01em;
   padding-inline: 0.04em 0.14em;
-  background-image: linear-gradient(
-    115deg,
-    #6B421D 0%,
-    #9C6B38 26%,
-    #D6A868 50%,
-    #9B6A37 74%,
-    #5C3716 100%
-  );
+  background-image: linear-gradient(115deg,
+      #6B421D 0%,
+      #9C6B38 26%,
+      #D6A868 50%,
+      #9B6A37 74%,
+      #5C3716 100%);
   background-size: 230% auto;
   background-position: 0% 50%;
   -webkit-background-clip: text;
@@ -227,11 +230,9 @@
 }
 
 .spotlight-sheen {
-  background: radial-gradient(
-    420px circle at var(--mx, 50%) var(--my, 50%),
-    rgba(255, 252, 245, 0.16),
-    transparent 65%
-  );
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%),
+      rgba(255, 252, 245, 0.16),
+      transparent 65%);
   opacity: 0;
   transition: opacity 0.4s ease;
   pointer-events: none;
@@ -362,6 +363,7 @@ html.modal-open {
   0% {
     transform: translate3d(0, 0, 0);
   }
+
   100% {
     transform: translate3d(-50%, 0, 0);
   }
@@ -371,6 +373,7 @@ html.modal-open {
   0% {
     transform: translate3d(-50%, 0, 0);
   }
+
   100% {
     transform: translate3d(0, 0, 0);
   }
@@ -403,9 +406,11 @@ html.modal-open {
   0% {
     transform: scale(1) translate3d(0, 0, 0);
   }
+
   50% {
     transform: scale(1.04) translate3d(-0.4%, -0.4%, 0);
   }
+
   100% {
     transform: scale(1) translate3d(0, 0, 0);
   }
@@ -421,6 +426,7 @@ html.modal-open {
   0% {
     transform: translateX(-100%);
   }
+
   100% {
     transform: translateX(200%);
   }
@@ -461,6 +467,7 @@ html.modal-open {
   0% {
     stroke-dashoffset: 0;
   }
+
   100% {
     stroke-dashoffset: -40;
   }
@@ -485,12 +492,14 @@ html.modal-open {
 
 /* Respect reduced motion globally */
 @media (prefers-reduced-motion: reduce) {
+
   .animate-marquee-left,
   .animate-marquee-right,
   .animate-ken-burns,
   .travel-motif:hover .travel-dash-animated {
     animation: none !important;
   }
+
   *,
   *::before,
   *::after {

@@ -10,7 +10,7 @@ This document tracks every provisional value, pending owner decision, asset repl
 
 | Field | Current Provisional Value | Status / Action Needed |
 | :--- | :--- | :--- |
-| Primary Phone / WhatsApp | `+91 94470 00123` (`919447000123`) | **TODO (Owner)**: Replace provisional number in `src/config/siteConfig.ts` (`siteConfig.contact`) with Jibu Thomas's verified business line. Also note one remaining phone occurrence in `src/lib/seo.ts:21` was left untouched as SEO structured data is out of scope. |
+| Primary Phone / WhatsApp | `+91 98470 30110` (`919847030110`) | Confirmed official business phone & WhatsApp line in `src/config/siteConfig.ts` (`siteConfig.contact`) and structured data (`src/lib/seo.ts`). |
 | Official Enquiry Email | `contact@journeysbyjibuthomas.com` | Active default in `siteConfig.contact.email`. A one-line comment inside `src/config/siteConfig.ts` explains how to switch to `hello@journeysbyjibuthomas.com` once live. |
 | Street / Office Address | `Calicut (Kozhikode), Kerala, India` | **TODO (Owner)**: Add verified street address / registration office details if required for legal notices once finalized. |
 | Social Channels | Instagram, Facebook, YouTube, X, Threads (`""`) | Empty strings (`""`) in `siteConfig.social`. The **"Follow Our Journeys"** strip and Footer automatically show only non-empty verified URLs; fill URLs in `siteConfig.social` (and/or CMS Footer Manager) once channels are live. |

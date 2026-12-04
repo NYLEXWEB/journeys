@@ -20,10 +20,7 @@ import { SectionHeader, TextReveal } from "./motion/EditorialReveal";
 export default function ContactUs() {
   const content = useWebsiteContent();
   const contact = resolveContactInfo(content.contactInfo);
-  const whatsAppHref = buildWhatsAppUrl(
-    contact,
-    contact.whatsappPrefill || "Hello Jibu, I would like to consult about a journey to Kerala."
-  );
+  const whatsAppHref = buildWhatsAppUrl(contact);
 
   const [formData, setFormData] = useState({
     fullName: "",

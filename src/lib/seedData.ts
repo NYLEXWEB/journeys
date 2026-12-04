@@ -71,7 +71,7 @@ export const INITIAL_CONTACT_INFO = {
   email: siteConfig.contact.email,
   address: siteConfig.contact.address,
   conciergeTitle: "Direct Consultation with Jibu Thomas",
-  conciergeSubtitle: "Personalised South India travel planning",
+  conciergeSubtitle: "Personalised Kerala, India & international travel planning",
   conciergeNote:
     "Personalised assistance before, during and throughout your journey, with dedicated on-trip support.",
 };
@@ -84,7 +84,7 @@ export const INITIAL_FOOTER_CONTENT = {
   socialLinks: [
     {
       platform: "WhatsApp",
-      url: `https://wa.me/${siteConfig.contact.whatsappNumber}`,
+      url: `https://wa.me/${siteConfig.contact.whatsappNumber}?text=${encodeURIComponent(siteConfig.contact.whatsappMessage)}`,
       active: true,
     },
   ],

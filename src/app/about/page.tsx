@@ -58,10 +58,7 @@ export default async function AboutPage() {
   const content = await getLiveWebsiteContent();
   const about = content?.about || {};
   const contact = resolveContactInfo(content?.contactInfo);
-  const whatsAppHref = buildWhatsAppUrl(
-    contact,
-    "Hello Jibu, I would like to plan a private journey in Kerala or South India."
-  );
+  const whatsAppHref = buildWhatsAppUrl(contact);
 
   const storyImage = about.storyImage || "/images/generated/tea-plantation-approach.webp";
   const founderPortraitUrl = resolveFounderPortrait(about.jibuImage);

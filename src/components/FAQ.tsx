@@ -15,7 +15,7 @@ export default function FAQ() {
   const contact = resolveContactInfo(content?.contactInfo);
   const whatsAppHref = buildWhatsAppUrl(
     contact,
-    "Hello Jibu, I have a question regarding planning a Kerala journey."
+    "Hello Jibu, I have a question regarding planning a journey — in Kerala, across India, or internationally."
   );
 
   const faqs: FAQItem[] = useMemo(() => {

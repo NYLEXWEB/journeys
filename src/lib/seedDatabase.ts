@@ -25,6 +25,8 @@ import {
   INITIAL_ABOUT,
 } from "./seedData";
 
+import { sanitizeContactDocument } from "./businessConfig";
+
 let hasCheckedSeed = false;
 
 export async function seedInitialDataIfEmpty(): Promise<void> {
@@ -41,6 +43,22 @@ export async function seedInitialDataIfEmpty(): Promise<void> {
     }
 
     if (destCount > 0) {
+      const existingContact = await ContactInfoModel.findOne().catch(() => null);
+      if (existingContact) {
+        const sanitized = sanitizeContactDocument(existingContact.toObject());
+        if (
+          sanitized.whatsappNumber !== existingContact.whatsappNumber ||
+          sanitized.phoneNumber !== existingContact.phoneNumber ||
+          sanitized.phoneDisplay !== existingContact.phoneDisplay ||
+          sanitized.whatsappMessage !== existingContact.whatsappMessage
+        ) {
+          existingContact.whatsappNumber = sanitized.whatsappNumber;
+          existingContact.phoneNumber = sanitized.phoneNumber;
+          existingContact.phoneDisplay = sanitized.phoneDisplay;
+          existingContact.whatsappMessage = sanitized.whatsappMessage;
+          await existingContact.save().catch(() => {});
+        }
+      }
       hasCheckedSeed = true;
       return;
     }

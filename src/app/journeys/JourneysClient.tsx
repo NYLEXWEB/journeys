@@ -102,10 +102,7 @@ export default function JourneysClient() {
       ? journeysData
       : journeysData.filter((j: any) => matchesJourneyCategory(j, selectedCategory));
 
-  const jibuGeneralWhatsApp = buildWhatsAppUrl(
-    contact,
-    "Hello Jibu, I am interested in planning a tailored journey to Kerala or South India."
-  );
+  const jibuGeneralWhatsApp = buildWhatsAppUrl(contact);
 
   return (
     <div className="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 space-y-16 sm:space-y-20">

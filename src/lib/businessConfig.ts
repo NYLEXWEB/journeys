@@ -33,13 +33,51 @@ export interface ResolvedFooterContent {
   socialLinks: ResolvedSocialLink[];
 }
 
+const LEGACY_PLACEHOLDER_DIGITS = new Set(["919447000123", "9447000123"]);
+const LEGACY_KERALA_DEFAULT_MESSAGES = new Set([
+  "Hello Jibu, I would like to enquire about planning a journey to Kerala.",
+  "Hello Jibu, I would like to enquire about a custom Kerala itinerary.",
+  "Hello Jibu, I would like to consult about a journey to Kerala.",
+]);
+
+export function sanitizeContactDocument(cmsContact?: any) {
+  const c = cmsContact || {};
+  const waDigits = String(c.whatsappNumber || "").replace(/[^0-9]/g, "");
+  const phoneDigits = String(c.phoneNumber || "").replace(/[^0-9]/g, "");
+  const displayDigits = String(c.phoneDisplay || c.displayPhone || "").replace(/[^0-9]/g, "");
+  const rawMsg = typeof c.whatsappMessage === "string"
+    ? c.whatsappMessage.trim()
+    : typeof c.whatsappPrefill === "string"
+    ? c.whatsappPrefill.trim()
+    : "";
+
+  return {
+    ...c,
+    whatsappNumber:
+      !waDigits || LEGACY_PLACEHOLDER_DIGITS.has(waDigits)
+        ? siteConfig.contact.whatsappNumber
+        : waDigits,
+    phoneNumber:
+      !phoneDigits || LEGACY_PLACEHOLDER_DIGITS.has(phoneDigits)
+        ? siteConfig.contact.phoneNumber
+        : c.phoneNumber,
+    phoneDisplay:
+      !displayDigits || LEGACY_PLACEHOLDER_DIGITS.has(displayDigits)
+        ? siteConfig.contact.phoneDisplay
+        : c.phoneDisplay || c.displayPhone,
+    whatsappMessage:
+      !rawMsg || LEGACY_KERALA_DEFAULT_MESSAGES.has(rawMsg)
+        ? siteConfig.contact.whatsappMessage
+        : rawMsg,
+  };
+}
+
 /**
- * Centralises business contact resolution from CMS while preventing inconsistent
- * hardcoded placeholders across components. All pending unverified fields remain
- * centrally tracked in the manual approval checklist.
+ * Centralises business contact resolution from CMS while ensuring stale placeholder
+ * phone values or single-region default greetings never override the verified line.
  */
 export function resolveContactInfo(cmsContact?: any): ResolvedContactInfo {
-  const c = cmsContact || {};
+  const c = sanitizeContactDocument(cmsContact);
   const whatsappNumber = (
     c.whatsappNumber ||
     INITIAL_CONTACT_INFO.whatsappNumber ||
@@ -68,7 +106,7 @@ export function resolveContactInfo(cmsContact?: any): ResolvedContactInfo {
     address: c.address || INITIAL_CONTACT_INFO.address || siteConfig.contact.address,
     officeHours: c.officeHours || siteConfig.contact.consultationHours,
     conciergeTitle: c.conciergeTitle || "Direct Personal Support",
-    conciergeSubtitle: c.conciergeSubtitle || "Personalised South India travel planning",
+    conciergeSubtitle: c.conciergeSubtitle || "Personalised Kerala, India & international travel planning",
     conciergeNote:
       c.conciergeNote ||
       c.consultationNote ||
@@ -89,7 +127,8 @@ export function resolveContactInfo(cmsContact?: any): ResolvedContactInfo {
 }
 
 export function buildWhatsAppUrl(contact: ResolvedContactInfo, customMessage?: string): string {
-  const cleanNum = contact.whatsappNumber.replace(/[^0-9]/g, "");
+  const cleanNum =
+    (contact.whatsappNumber || "").replace(/[^0-9]/g, "") || siteConfig.contact.whatsappNumber;
   const text = encodeURIComponent(customMessage || contact.whatsappMessage);
   return `https://wa.me/${cleanNum}?text=${text}`;
 }
@@ -112,34 +151,45 @@ export function resolveFooterContent(cmsFooter?: any): ResolvedFooterContent {
     ? f.socialLinks
     : INITIAL_FOOTER_CONTENT.socialLinks;
 
-  // Exclude bare root domains (e.g. https://instagram.com) that do not point to a verified brand profile
-  const verifiedSocials = rawSocials.filter((s) => {
-    if (!s?.active || !s?.url) return false;
-    try {
-      const u = new URL(s.url);
-      if (
-        [
-          "instagram.com",
-          "www.instagram.com",
-          "facebook.com",
-          "www.facebook.com",
-          "youtube.com",
-          "www.youtube.com",
-          "x.com",
-          "www.x.com",
-          "twitter.com",
-          "www.twitter.com",
-          "threads.net",
-          "www.threads.net",
-        ].includes(u.hostname)
-      ) {
-        return u.pathname.length > 1;
+  const verifiedSocials = rawSocials
+    .filter((s) => {
+      if (!s?.active || !s?.url) return false;
+      try {
+        const u = new URL(s.url);
+        if (
+          [
+            "instagram.com",
+            "www.instagram.com",
+            "facebook.com",
+            "www.facebook.com",
+            "youtube.com",
+            "www.youtube.com",
+            "x.com",
+            "www.x.com",
+            "twitter.com",
+            "www.twitter.com",
+            "threads.net",
+            "www.threads.net",
+          ].includes(u.hostname)
+        ) {
+          return u.pathname.length > 1;
+        }
+        return true;
+      } catch {
+        return false;
       }
-      return true;
-    } catch {
-      return false;
-    }
-  });
+    })
+    .map((s) => {
+      if (typeof s.url === "string" && s.url.includes("919447000123")) {
+        return {
+          ...s,
+          url: `https://wa.me/${siteConfig.contact.whatsappNumber}?text=${encodeURIComponent(
+            siteConfig.contact.whatsappMessage
+          )}`,
+        };
+      }
+      return s;
+    });
 
   return {
     brandName: sanitizeBrand(rawBrand),

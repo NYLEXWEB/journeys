@@ -123,7 +123,7 @@ export default function Footer() {
             </Link>
 
             <a
-              href={buildWhatsAppUrl(contact, "Hello Jibu, I would like to plan a journey to Kerala.")}
+              href={buildWhatsAppUrl(contact)}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-white/10 hover:bg-white/20 text-[#FFFCF5] text-[11px] uppercase tracking-[0.16em] font-medium border border-white/15 transition-all duration-300 hover:-translate-y-0.5"

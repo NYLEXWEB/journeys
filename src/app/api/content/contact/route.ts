@@ -4,20 +4,21 @@ import { verifyAuthRequest } from "@/lib/auth";
 import { ContactInfoModel } from "@/models/ContactInfo";
 import { INITIAL_CONTACT_INFO } from "@/lib/seedData";
 import { invalidateContentCache } from "@/lib/contentService";
+import { sanitizeContactDocument } from "@/lib/businessConfig";
 
 export async function GET() {
   try {
     const db = await connectToDatabase();
     if (!db) {
-      return NextResponse.json({ contact: INITIAL_CONTACT_INFO, isLiveDb: false });
+      return NextResponse.json({ contact: sanitizeContactDocument(INITIAL_CONTACT_INFO), isLiveDb: false });
     }
     const contact = await ContactInfoModel.findOne().lean();
     return NextResponse.json({
-      contact: contact || INITIAL_CONTACT_INFO,
+      contact: sanitizeContactDocument(contact || INITIAL_CONTACT_INFO),
       isLiveDb: true,
     });
   } catch (err: any) {
-    return NextResponse.json({ contact: INITIAL_CONTACT_INFO, error: err.message }, { status: 500 });
+    return NextResponse.json({ contact: sanitizeContactDocument(INITIAL_CONTACT_INFO), error: err.message }, { status: 500 });
   }
 }
 

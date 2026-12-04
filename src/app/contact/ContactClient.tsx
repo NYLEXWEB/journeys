@@ -82,10 +82,7 @@ const STEPS = [
 export default function ContactClient() {
   const content = useWebsiteContent();
   const contact = resolveContactInfo(content.contactInfo);
-  const whatsAppHref = buildWhatsAppUrl(
-    contact,
-    "Hello Jibu, I would like to discuss planning a private journey in Kerala or South India."
-  );
+  const whatsAppHref = buildWhatsAppUrl(contact);
 
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
   const [formData, setFormData] = useState({

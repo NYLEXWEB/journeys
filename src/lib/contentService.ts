@@ -1,7 +1,11 @@
 import { revalidatePath } from "next/cache";
 import { connectToDatabase } from "@/lib/db";
 import { seedInitialDataIfEmpty } from "@/lib/seedDatabase";
-import { isGenuinePublishedReview, isPubliclyPublished } from "@/lib/businessConfig";
+import {
+  isGenuinePublishedReview,
+  isPubliclyPublished,
+  sanitizeContactDocument,
+} from "@/lib/businessConfig";
 import {
   INITIAL_HERO_SLIDES,
   INITIAL_DESTINATIONS,
@@ -200,7 +204,7 @@ export async function getLiveWebsiteContent(): Promise<WebsiteContentData> {
       ),
       stays: stays || [],
       reviews: reviews || [],
-      contactInfo: contactInfoDoc || INITIAL_CONTACT_INFO,
+      contactInfo: sanitizeContactDocument(contactInfoDoc || INITIAL_CONTACT_INFO),
       footerContent: footerContentDoc || INITIAL_FOOTER_CONTENT,
       services: applyNumberedSectionImages(
         services.length ? services : INITIAL_SERVICES,

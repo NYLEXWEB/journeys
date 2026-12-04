@@ -631,7 +631,7 @@ export default function Navbar() {
 
               <div className="flex flex-col items-center gap-3 text-xs text-[#E9E0D2]/85">
                 <a
-                  href={buildWhatsAppUrl(contact, "Hello Jibu, I would like to plan a private journey to Kerala.")}
+                  href={buildWhatsAppUrl(contact)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 hover:text-white transition-colors py-1"

@@ -16,14 +16,15 @@ export const siteConfig = {
   },
 
   contact: {
-    // PROVISIONAL: Pending final confirmation from Jibu Thomas.
+    // Confirmed official business phone & WhatsApp line for Jibu Thomas.
     // Note: Preferred mailbox may change to "hello@journeysbyjibuthomas.com" — switching is a one-line edit below.
-    isProvisional: true,
+    isProvisional: false,
     email: "contact@journeysbyjibuthomas.com",
-    phoneNumber: "+919447000123",
-    phoneDisplay: "+91 94470 00123",
-    whatsappNumber: "919447000123",
-    whatsappMessage: "Hello Jibu, I would like to enquire about planning a journey to Kerala.",
+    phoneNumber: "+919847030110",
+    phoneDisplay: "+91 98470 30110",
+    whatsappNumber: "919847030110",
+    whatsappMessage:
+      "Hello Jibu, I would like to enquire about planning a tailor-made journey — in Kerala, across India, or internationally.",
     address: "Calicut (Kozhikode), Kerala, India",
     consultationHours: "Mon – Sat · 09:00 – 19:00 IST",
   },
